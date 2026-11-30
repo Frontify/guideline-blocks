@@ -118,15 +118,16 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
                             (textShown || hasParameter) && 'tw-pb-4',
                             'tw-flex tw-flex-col tw-relative',
                         ])}
-                        style={
-                            {
-                                '--curve-duration': `${duration}s`,
-                                '--curve-easing': `cubic-bezier(${parametersString})`,
-                                ...(hasBorder &&
-                                    getBorderStyles(borderStyle, borderWidth, borderColor || DEFAULT_BORDER_COLOR)),
-                                ...getRadiusStyles(radiusChoice, hasRadius, radiusValue),
-                            } as CSSProperties
-                        }
+                        style={{
+                            ...(hasMotion &&
+                                ({
+                                    '--curve-duration': `${duration}s`,
+                                    '--curve-easing': `cubic-bezier(${parametersString})`,
+                                } as CSSProperties)),
+                            ...(hasBorder &&
+                                getBorderStyles(borderStyle, borderWidth, borderColor || DEFAULT_BORDER_COLOR)),
+                            ...getRadiusStyles(radiusChoice, hasRadius, radiusValue),
+                        }}
                     >
                         <AnimationCurveFlyout
                             animationCurve={localAnimationCurve}
