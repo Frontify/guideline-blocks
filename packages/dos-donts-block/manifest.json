@@ -102,6 +102,14 @@
 
             "hasStrikethrough": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
 
+            "isGroupedByType": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "groupArrangement": {
+                "type": "string",
+                "enum": ["stacked", "sideBySide"],
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+
             "columns": {
                 "type": "string",
                 "enum": ["1", "2", "3", "4"],

@@ -2,7 +2,15 @@
 
 import { AssetFixture, type BlockStory, blockMeta } from '@frontify/guideline-blocks-storybook';
 
-import { BlockMode, DoDontImageHeight, DoDontStyle, DoDontType, ImageFitChoice, type Item } from './types';
+import {
+    BlockMode,
+    DoDontImageHeight,
+    DoDontStyle,
+    DoDontType,
+    GroupArrangement,
+    ImageFitChoice,
+    type Item,
+} from './types';
 
 import definition from './index';
 
@@ -41,10 +49,22 @@ const items: Item[] = [
     },
 ];
 
+// One Do more than Don'ts, added last: grouping has to pull it up to the other Dos.
+const unevenItems: Item[] = [
+    ...items,
+    {
+        id: 'do-3',
+        type: DoDontType.Do,
+        title: 'Use the full lockup',
+        body: body('Show the logomark together with the wordmark wherever the space allows it.'),
+        alt: 'Logomark and wordmark shown together',
+    },
+];
+
 const itemImages = {
     appBridge: {
         blockAssets: Object.fromEntries(
-            items.map((item, index) => [item.id, [AssetFixture.image(index, 4000 + index)]])
+            unevenItems.map((item, index) => [item.id, [AssetFixture.image(index, 4000 + index)]])
         ),
     },
 };
@@ -78,6 +98,24 @@ export const CustomColorsImageFit: BlockStory = {
         doColor: { red: 79, green: 70, blue: 229, alpha: 1 },
         hasCustomDontColor: true,
         dontColor: { red: 219, green: 39, blue: 119, alpha: 1 },
+    },
+    parameters: itemImages,
+};
+
+export const GroupedStacked: BlockStory = {
+    args: {
+        items: unevenItems,
+        isGroupedByType: true,
+        groupArrangement: GroupArrangement.Stacked,
+    },
+};
+
+export const GroupedSideBySide: BlockStory = {
+    args: {
+        items: unevenItems,
+        mode: BlockMode.TEXT_AND_IMAGE,
+        isGroupedByType: true,
+        groupArrangement: GroupArrangement.SideBySide,
     },
     parameters: itemImages,
 };
