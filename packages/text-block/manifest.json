@@ -17,17 +17,20 @@
             "columnNumber": {
                 "type": "string",
                 "enum": ["1", "2", "3", "4"],
+                "default": "1",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "isColumnGutterCustom": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "columnGutterSimple": {
                 "type": "string",
                 "enum": ["Auto", "S", "M", "L"],
+                "default": "Auto",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },

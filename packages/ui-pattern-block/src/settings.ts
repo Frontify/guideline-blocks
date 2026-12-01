@@ -1,7 +1,6 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import {
-    Radius,
     appendUnit,
     defineSettings,
     getBackgroundSettings,
@@ -10,8 +9,10 @@ import {
     numericalOrPixelRule,
     presetCustomValue,
 } from '@frontify/guideline-blocks-settings';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
 
-import { BACKGROUND_COLOR_DEFAULT_VALUE, BORDER_COLOR_DEFAULT_VALUE } from './helpers';
+import manifest from '../manifest.json';
+
 import {
     Alignment,
     Height,
@@ -19,6 +20,7 @@ import {
     Preprocessor,
     SandpackTemplate,
     SandpackTheme,
+    type Settings,
     TextAlignment,
     heightValues,
     paddingValues,
@@ -27,16 +29,17 @@ import {
 const PADDING_CHOICE_ID = 'paddingChoice';
 const PADDING_CUSTOM_ID = 'paddingCustom';
 
-const BORDER_SETTING = getBorderSettings({ defaultColor: BORDER_COLOR_DEFAULT_VALUE, defaultValue: true });
+const BORDER_SETTING = getBorderSettings();
 
 export const ATTACHMENTS_ASSET_ID = 'attachments';
 
-export const settings = defineSettings({
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
+
+const settingsStructure = defineSettings({
     main: [
         {
             id: 'sandpackTemplate',
             type: 'dropdown',
-            defaultValue: SandpackTemplate.Vanilla,
             size: 'large',
             choices: [
                 {
@@ -72,7 +75,6 @@ export const settings = defineSettings({
             id: 'preprocessor',
             type: 'segmentedControls',
             label: 'CSS preprocessor',
-            defaultValue: Preprocessor.None,
             // oxlint-disable-next-line typescript/no-base-to-string
             show: (bundle) => bundle.getBlock('sandpackTemplate')?.value?.toString() === SandpackTemplate.Vanilla,
             choices: [
@@ -98,13 +100,11 @@ export const settings = defineSettings({
                 {
                     id: 'showResponsivePreview',
                     type: 'switch',
-                    defaultValue: true,
                     label: 'Show responsive preview',
                 },
                 {
                     id: 'showResetButton',
                     type: 'switch',
-                    defaultValue: false,
                     label: 'Show reset button',
                 },
             ],
@@ -117,7 +117,6 @@ export const settings = defineSettings({
                 {
                     id: 'showSandboxLink',
                     type: 'switch',
-                    defaultValue: false,
                     label: 'Show sandbox link',
                 },
             ],
@@ -130,20 +129,17 @@ export const settings = defineSettings({
                 {
                     id: 'showCode',
                     type: 'switch',
-                    defaultValue: true,
                     label: 'Show code',
                 },
                 {
                     id: 'isCodeEditable',
                     type: 'switch',
-                    defaultValue: false,
                     label: 'Editable',
                     show: (bundle) => !!bundle.getBlock('showCode')?.value,
                 },
                 {
                     id: 'shouldCollapseCodeByDefault',
                     type: 'switch',
-                    defaultValue: false,
                     label: 'Collapse by default',
                     show: (bundle) => !!bundle.getBlock('showCode')?.value,
                 },
@@ -157,19 +153,16 @@ export const settings = defineSettings({
                 {
                     id: 'showNpmDependencies',
                     type: 'switch',
-                    defaultValue: false,
                     label: 'Show NPM dependencies',
                 },
                 {
                     id: 'showExternalDependencies',
                     type: 'switch',
-                    defaultValue: false,
                     label: 'Show external dependencies',
                 },
                 {
                     id: 'shouldCollapseDependenciesByDefault',
                     type: 'switch',
-                    defaultValue: false,
                     label: 'Collapse by default',
                 },
             ],
@@ -185,7 +178,6 @@ export const settings = defineSettings({
                     id: 'labelPosition',
                     type: 'segmentedControls',
                     label: 'Alignment',
-                    defaultValue: TextAlignment.Top,
                     choices: [
                         {
                             value: TextAlignment.Bottom,
@@ -209,7 +201,6 @@ export const settings = defineSettings({
                     type: 'segmentedControls',
                     label: 'Alignment',
                     info: "Some settings won't apply if the container is too narrow.",
-                    defaultValue: Alignment.Left,
                     choices: [
                         {
                             value: Alignment.Left,
@@ -224,7 +215,6 @@ export const settings = defineSettings({
                 {
                     id: 'hasCustomPadding',
                     type: 'switch',
-                    defaultValue: false,
                     switchLabel: 'Custom',
                     label: 'Padding',
                     info: 'The spacing around the preview.',
@@ -242,7 +232,6 @@ export const settings = defineSettings({
                         {
                             id: PADDING_CHOICE_ID,
                             type: 'segmentedControls',
-                            defaultValue: Padding.None,
                             choices: [
                                 {
                                     value: Padding.None,
@@ -269,7 +258,6 @@ export const settings = defineSettings({
                     label: 'Height',
                     type: 'switch',
                     switchLabel: 'Custom',
-                    defaultValue: false,
                     onChange: (bundle) => presetCustomValue(bundle, 'heightChoice', 'customHeightValue', heightValues),
 
                     on: [
@@ -277,7 +265,6 @@ export const settings = defineSettings({
                             id: 'customHeightValue',
                             type: 'input',
                             rules: [numericalOrPixelRule],
-                            defaultValue: '60px',
                             placeholder: '60px',
                             onChange: (bundle) => appendUnit(bundle, 'customHeightValue'),
                         },
@@ -286,7 +273,6 @@ export const settings = defineSettings({
                         {
                             id: 'heightChoice',
                             type: 'segmentedControls',
-                            defaultValue: Height.Auto,
                             choices: [
                                 {
                                     value: Height.Auto,
@@ -319,7 +305,6 @@ export const settings = defineSettings({
                 {
                     id: 'sandpackTheme',
                     type: 'dropdown',
-                    defaultValue: SandpackTheme.GithubLight,
                     size: 'small',
                     label: 'Snippet color scheme',
                     choices: [
@@ -379,10 +364,12 @@ export const settings = defineSettings({
                         },
                     ],
                 },
-                getBackgroundSettings({ defaultColor: BACKGROUND_COLOR_DEFAULT_VALUE, label: 'Pattern background' }),
+                getBackgroundSettings({ label: 'Pattern background' }),
                 BORDER_SETTING,
-                getBorderRadiusSettings({ defaultRadius: Radius.Medium, dependentSettingId: BORDER_SETTING.id }),
+                getBorderRadiusSettings({ dependentSettingId: BORDER_SETTING.id }),
             ],
         },
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

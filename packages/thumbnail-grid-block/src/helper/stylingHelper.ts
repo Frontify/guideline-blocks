@@ -4,7 +4,7 @@ import { merge } from '@frontify/fondue/rte';
 import { getBorderStyles, radiusStyleMap, toRgbaString } from '@frontify/guideline-blocks-settings';
 import { type CSSProperties } from 'react';
 
-import { DEFAULT_BORDER_COLOR } from '../settings';
+import { DEFAULTS } from '../settings';
 import {
     CaptionPosition,
     HorizontalAlignment,
@@ -74,7 +74,7 @@ const getImageStyle = (blockSettings: Settings): CSSProperties => {
     } = blockSettings;
 
     const color = hasBackground && backgroundColor ? toRgbaString(backgroundColor) : undefined;
-    const border = hasBorder ? getBorderStyles(borderStyle, borderWidth, borderColor || DEFAULT_BORDER_COLOR) : {};
+    const border = hasBorder ? getBorderStyles(borderStyle, borderWidth, borderColor || DEFAULTS.borderColor) : {};
     const borderRadius = hasRadius ? radiusValue : radiusStyleMap[radiusChoice ?? 'none'];
 
     return {

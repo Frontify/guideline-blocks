@@ -142,51 +142,56 @@
             "sandpackTemplate": {
                 "type": "string",
                 "enum": ["vanilla", "static", "react", "angular", "svelte", "vue"],
+                "default": "vanilla",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "preprocessor": {
                 "type": "string",
                 "enum": ["None", "SCSS", "LESS"],
+                "default": "None",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
 
-            "showResponsivePreview": { "$ref": "#/$defs/switch" },
-            "showResetButton": { "$ref": "#/$defs/switch" },
-            "showSandboxLink": { "$ref": "#/$defs/switch" },
-            "showCode": { "$ref": "#/$defs/switch" },
-            "isCodeEditable": { "$ref": "#/$defs/switch" },
-            "shouldCollapseCodeByDefault": { "$ref": "#/$defs/switch" },
-            "showNpmDependencies": { "$ref": "#/$defs/switch" },
-            "showExternalDependencies": { "$ref": "#/$defs/switch" },
-            "shouldCollapseDependenciesByDefault": { "$ref": "#/$defs/switch" },
+            "showResponsivePreview": { "$ref": "#/$defs/switch", "default": true },
+            "showResetButton": { "$ref": "#/$defs/switch", "default": false },
+            "showSandboxLink": { "$ref": "#/$defs/switch", "default": false },
+            "showCode": { "$ref": "#/$defs/switch", "default": true },
+            "isCodeEditable": { "$ref": "#/$defs/switch", "default": false },
+            "shouldCollapseCodeByDefault": { "$ref": "#/$defs/switch", "default": false },
+            "showNpmDependencies": { "$ref": "#/$defs/switch", "default": false },
+            "showExternalDependencies": { "$ref": "#/$defs/switch", "default": false },
+            "shouldCollapseDependenciesByDefault": { "$ref": "#/$defs/switch", "default": false },
 
             "labelPosition": {
                 "type": "string",
                 "enum": ["Top", "Bottom"],
+                "default": "Top",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "alignment": {
                 "type": "string",
                 "enum": ["Left", "Center"],
+                "default": "Left",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
 
-            "hasCustomPadding": { "$ref": "#/$defs/switch" },
+            "hasCustomPadding": { "$ref": "#/$defs/switch", "default": false },
             "paddingCustom": { "$ref": "#/$defs/pixelValue" },
-            "paddingChoice": { "$ref": "#/$defs/sizeChoice" },
+            "paddingChoice": { "$ref": "#/$defs/sizeChoice", "default": "None" },
 
-            "isCustomHeight": { "$ref": "#/$defs/switch" },
+            "isCustomHeight": { "$ref": "#/$defs/switch", "default": false },
             "customHeightValue": {
                 "type": "string",
+                "default": "60px",
                 "pattern": "^([0-9]+px|auto)$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "heightChoice": { "$ref": "#/$defs/heightChoice" },
+            "heightChoice": { "$ref": "#/$defs/heightChoice", "default": "Auto" },
 
             "sandpackTheme": {
                 "type": "string",
@@ -210,25 +215,30 @@
                     "NightOwl",
                     "SandpackDark"
                 ],
+                "default": "GithubLight",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
 
-            "hasBackground": { "$ref": "#/$defs/switch" },
-            "backgroundColor": { "$ref": "#/$defs/color" },
+            "hasBackground": { "$ref": "#/$defs/switch", "default": false },
+            "backgroundColor": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 241, "green": 241, "blue": 241, "alpha": 1 }
+            },
 
-            "hasBorder": { "$ref": "#/$defs/switch" },
+            "hasBorder": { "$ref": "#/$defs/switch", "default": true },
             "borderStyle": {
                 "type": "string",
                 "enum": ["Solid", "Dashed", "Dotted"],
+                "default": "Solid",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "borderWidth": { "$ref": "#/$defs/pixelValue" },
-            "borderColor": { "$ref": "#/$defs/color" },
+            "borderWidth": { "$ref": "#/$defs/pixelValue", "default": "1px" },
+            "borderColor": { "$ref": "#/$defs/color", "default": { "red": 8, "green": 8, "blue": 8, "alpha": 0.15 } },
 
-            "hasRadius": { "$ref": "#/$defs/switch" },
-            "radiusChoice": { "$ref": "#/$defs/sizeChoice" },
+            "hasRadius": { "$ref": "#/$defs/switch", "default": false },
+            "radiusChoice": { "$ref": "#/$defs/sizeChoice", "default": "Medium" },
             "radiusValue": { "$ref": "#/$defs/pixelValue" },
 
             "files": {

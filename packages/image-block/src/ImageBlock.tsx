@@ -32,16 +32,31 @@ import { DownloadAndAttachments } from './components/DownloadAndAttachments';
 import { Image } from './components/Image';
 import { ImageCaption } from './components/ImageCaption';
 import { UploadPlaceholder } from './components/UploadPlaceholder';
-import { DEFAULT_IMAGE_BLOCK_SETTINGS } from './const';
 import { getDownloadAriaLabel } from './helpers/getDownloadAriaLabel';
-import { ALLOWED_EXTENSIONS, ATTACHMENTS_ASSET_ID, IMAGE_ID } from './settings';
+import { ALLOWED_EXTENSIONS, ATTACHMENTS_ASSET_ID, DEFAULTS, IMAGE_ID } from './settings';
 import { CaptionPosition, type Settings, imageRatioValues, mapCaptionPositionClasses } from './types';
+
+const COMPONENT_DEFAULTS = {
+    backgroundColor: DEFAULTS.backgroundColor,
+    borderColor: DEFAULTS.borderColor,
+    hasBackground: DEFAULTS.hasBackground,
+    hasCustomPadding: DEFAULTS.hasCustomPadding,
+    paddingChoice: DEFAULTS.paddingChoice,
+    positioning: DEFAULTS.positioning,
+    ratio: DEFAULTS.ratio,
+    hasCustomRatio: DEFAULTS.hasCustomRatio,
+    ratioChoice: DEFAULTS.ratioChoice,
+    autosizing: DEFAULTS.autosizing,
+    alignment: DEFAULTS.alignment,
+    horizontalAlignment: DEFAULTS.horizontalAlignment,
+    hasLink: DEFAULTS.hasLink,
+};
 
 export const ImageBlock = ({ appBridge }: BlockProps) => {
     const { assetViewerEnabled: isAssetViewerEnabled, assetDownloadEnabled: isAssetDownloadable } =
         useBlockPrivacySettings(appBridge, { assetViewerId: 'assetViewerEnabled', downloadableId: 'downloadable' });
     const [_blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
-    const blockSettings = { ...DEFAULT_IMAGE_BLOCK_SETTINGS, ..._blockSettings };
+    const blockSettings = { ...COMPONENT_DEFAULTS, ..._blockSettings };
     // oxlint-disable-next-line @eslint-react/use-state
     const [titleKey, setTitleKey] = useState(generateRandomId());
     const { openAssetChooser, closeAssetChooser } = useAssetChooser(appBridge);

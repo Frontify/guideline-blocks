@@ -12,8 +12,10 @@ import {
     numericalOrPixelRule,
     presetCustomValue,
 } from '@frontify/guideline-blocks-settings';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
 
-import { DEFAULT_IMAGE_BLOCK_SETTINGS } from './const';
+import manifest from '../manifest.json';
+
 import { aspectRatioFormatRule, aspectRatioNumberRule } from './helpers/ruleValidations';
 import {
     Autosizing,
@@ -22,6 +24,7 @@ import {
     ImageAspectRatio,
     Padding,
     Ratio,
+    type Settings,
     VerticalAlignment,
     imageAspectRatioValues,
     paddingValues,
@@ -42,23 +45,9 @@ export const ALLOWED_EXTENSIONS = [
     ...FileExtensionSets.Templates,
 ];
 
-const {
-    hasLink,
-    hasCustomRatio,
-    ratioChoice,
-    autosizing,
-    alignment,
-    horizontalAlignment,
-    hasCustomPadding,
-    paddingChoice,
-    positioning,
-    ratio,
-    hasBackground,
-    backgroundColor,
-    borderColor,
-} = DEFAULT_IMAGE_BLOCK_SETTINGS;
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
 
-export const settings = defineSettings({
+const settingsStructure = defineSettings({
     basics: [
         {
             id: IMAGE_ID,
@@ -73,7 +62,6 @@ export const settings = defineSettings({
             id: 'hasLink',
             type: 'switch',
             label: 'Link',
-            defaultValue: hasLink,
             showForTranslations: true,
             on: [
                 {
@@ -94,7 +82,6 @@ export const settings = defineSettings({
                 {
                     id: 'hasCustomRatio',
                     type: 'switch',
-                    defaultValue: hasCustomRatio,
                     switchLabel: 'Custom',
                     label: 'Ratio',
                     info: 'Easily unify your assets across multiple blocks with a set aspect ratio.',
@@ -112,7 +99,6 @@ export const settings = defineSettings({
                         {
                             id: RATIO_CHOICE_ID,
                             type: 'segmentedControls',
-                            defaultValue: ratioChoice,
                             choices: [
                                 { value: ImageAspectRatio.RatioNone, label: 'None' },
                                 { value: ImageAspectRatio.Ratio1To1, label: '1:1' },
@@ -128,7 +114,6 @@ export const settings = defineSettings({
                     type: 'segmentedControls',
                     label: 'Auto sizing',
                     info: 'Choose how the asset scales. None fits it up to its original size, Fit scales it to fit the block size, and Fill crops it to cover all available space.',
-                    defaultValue: autosizing,
                     choices: [
                         { value: Autosizing.None, label: 'None' },
                         { value: Autosizing.Fit, label: 'Fit' },
@@ -143,7 +128,6 @@ export const settings = defineSettings({
                         {
                             id: 'alignment',
                             type: 'dropdown',
-                            defaultValue: alignment,
                             disabled: (bundle) =>
                                 bundle.getBlock('useFocalPoint')?.value === true &&
                                 bundle.getBlock('autosizing')?.value === Autosizing.Fill,
@@ -156,7 +140,6 @@ export const settings = defineSettings({
                         {
                             id: 'horizontalAlignment',
                             type: 'dropdown',
-                            defaultValue: horizontalAlignment,
                             disabled: (bundle) =>
                                 bundle.getBlock('useFocalPoint')?.value === true &&
                                 bundle.getBlock('autosizing')?.value === Autosizing.Fill,
@@ -182,7 +165,6 @@ export const settings = defineSettings({
                 {
                     id: 'hasCustomPadding',
                     type: 'switch',
-                    defaultValue: hasCustomPadding,
                     switchLabel: 'Custom',
                     label: 'Padding',
                     info: 'The spacing around the image.',
@@ -200,7 +182,6 @@ export const settings = defineSettings({
                         {
                             id: PADDING_CHOICE_ID,
                             type: 'segmentedControls',
-                            defaultValue: paddingChoice,
                             choices: [
                                 {
                                     value: Padding.None,
@@ -234,7 +215,6 @@ export const settings = defineSettings({
                     label: 'Positioning',
                     info: "Some settings won't apply if the container is too narrow.",
                     type: 'segmentedControls',
-                    defaultValue: positioning,
                     choices: [
                         { value: CaptionPosition.Below, icon: 'MediaObjectTextBottom' },
                         { value: CaptionPosition.Above, icon: 'MediaObjectTextTop' },
@@ -246,7 +226,6 @@ export const settings = defineSettings({
                     id: 'ratio',
                     label: 'Ratio',
                     type: 'segmentedControls',
-                    defaultValue: ratio,
                     show: (bundle) =>
                         bundle.getBlock(POSITIONING_ID)?.value === CaptionPosition.Left ||
                         bundle.getBlock(POSITIONING_ID)?.value === CaptionPosition.Right,
@@ -264,16 +243,14 @@ export const settings = defineSettings({
             id: HAS_BACKGROUND_ID,
             type: 'switch',
             label: 'Background',
-            defaultValue: hasBackground,
             on: [
                 {
                     id: 'backgroundColor',
                     type: 'colorInput',
-                    defaultValue: backgroundColor,
                 },
             ],
         },
-        getBorderSettings({ defaultColor: borderColor }),
+        getBorderSettings(),
         {
             ...getBorderRadiusSettings({
                 id: 'cornerRadius',
@@ -298,3 +275,5 @@ export const settings = defineSettings({
         getSecurityDownloadableSetting(),
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

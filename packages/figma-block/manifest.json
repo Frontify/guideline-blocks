@@ -51,21 +51,25 @@
             "figmaPreviewId": {
                 "type": "string",
                 "enum": ["image", "live"],
+                "default": "image",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "hasLimitedOptions": {
                 "type": "boolean",
+                "default": true,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "isCustomHeight": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "heightValue": {
                 "type": "string",
+                "default": "400px",
                 "pattern": "^(auto|[0-9]+px)$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
@@ -73,54 +77,65 @@
             "heightChoice": {
                 "type": "string",
                 "enum": ["Small", "Medium", "Large"],
+                "default": "Medium",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "allowFullScreen": {
                 "type": "boolean",
+                "default": true,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "allowZooming": {
                 "type": "boolean",
+                "default": true,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "showFigmaLink": {
                 "type": "boolean",
+                "default": true,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "hasBackground": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "backgroundColor": {
-                "$ref": "#/$defs/color"
+                "$ref": "#/$defs/color",
+                "default": { "red": 16, "green": 16, "blue": 16 }
             },
             "hasBorder": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "borderStyle": {
                 "type": "string",
                 "enum": ["dotted", "dashed", "solid"],
+                "default": "solid",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "borderWidth": {
                 "type": "string",
+                "default": "1px",
                 "pattern": "^[0-9]+px$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "borderColor": {
-                "$ref": "#/$defs/color"
+                "$ref": "#/$defs/color",
+                "default": { "red": 0, "green": 0, "blue": 0 }
             },
             "hasRadius": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -133,6 +148,7 @@
             "radiusChoice": {
                 "type": "string",
                 "enum": ["None", "Small", "Medium", "Large"],
+                "default": "None",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             }

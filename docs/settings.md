@@ -31,7 +31,8 @@ record form; use the record form.
 
 Every setting extends `BaseBlock`: `id` (the persisted key), `label`, `info` (tooltip), `defaultValue`,
 `showForTranslations` (editable on translated pages), `show(bundle)`, `onChange(bundle)`. `label`, `info` and
-`choices` may be values, functions of the bundle, or async functions of the bundle.
+`choices` may be values, functions of the bundle, or async functions of the bundle. In this repo `defaultValue` is
+not written by hand: `withSchemaDefaults(manifest, settingsStructure)` fills it from the manifest's `default`.
 
 | `type`               | Value                                             | Extras                                                                                      |
 | -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -81,7 +82,8 @@ same derived writes.
 
 ## Ready-made setting groups
 
-`getBorderSettings({ id?, defaultValue?, defaultColor?, switchLabel? })`, `getBorderRadiusSettings({ id?, radiusStyleMap? })`,
+`getBorderSettings({ id?, defaultValue?, defaultColor?, switchLabel? })` (here the `default*` options stay unset:
+`withSchemaDefaults` overrides them from the manifest), `getBorderRadiusSettings({ id?, radiusStyleMap? })`,
 `getBorderRadiusExtendedSettings`, `getPaddingSettings` / `getPaddingExtendedSettings`, `getMarginSettings` /
 `getMarginExtendedSettings`, `getGutterSettings({ id, dependentSettingId, spacingChoiceId, spacingCustomId, defaultValueChoices })`,
 `getBackgroundSettings`. They generate switches with nested `on`/`off` blocks and well-known ids; an `id` option

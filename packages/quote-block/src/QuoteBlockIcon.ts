@@ -3,7 +3,8 @@
 import { type Asset } from '@frontify/app-bridge';
 import { type FC } from 'react';
 
-import { QuoteSize, type QuoteStyle, quoteSizeMap } from './types';
+import { DEFAULTS } from './settings';
+import { type QuoteSize, type QuoteStyle, quoteSizeMap } from './types';
 import { quoteIconMap } from './utilities';
 
 export type QuoteBlockIconProps = {
@@ -25,6 +26,6 @@ export const QuoteBlockIcon: FC<QuoteBlockIconProps> = ({
     sizeChoice,
     position = 'top',
 }) => {
-    const size = isCustomSize ? (sizeValue ?? '') : quoteSizeMap[sizeChoice ?? QuoteSize.LargeSize];
+    const size = isCustomSize ? (sizeValue ?? '') : quoteSizeMap[sizeChoice ?? DEFAULTS.sizeChoice];
     return quoteIconMap(size, color, customIcon, position)[quoteStyle];
 };

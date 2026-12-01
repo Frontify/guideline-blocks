@@ -6,12 +6,7 @@ import { StyleProvider } from '@frontify/guideline-blocks-shared';
 
 import blockScope from '../block-scope.json';
 
-import {
-    ALIGNMENT_DEFAULT_VALUE,
-    COLOR_DEFAULT_RGBA_VALUE,
-    HEIGHT_DEFAULT_VALUE,
-    STYLE_DEFAULT_VALUE,
-} from './settings';
+import { DEFAULTS } from './settings';
 import css from './styles.module.css';
 import {
     DividerStyle,
@@ -31,7 +26,7 @@ export const DividerBlock = ({ appBridge }: BlockProps) => {
                 className={joinClassNames([
                     'tw-flex',
                     css.dividerBlock,
-                    dividerAlignmentClasses[blockSettings.alignment ?? ALIGNMENT_DEFAULT_VALUE],
+                    dividerAlignmentClasses[blockSettings.alignment ?? DEFAULTS.alignment],
                 ])}
             >
                 <div
@@ -41,7 +36,7 @@ export const DividerBlock = ({ appBridge }: BlockProps) => {
                         width: blockSettings.isWidthCustom ? blockSettings.widthCustom : blockSettings.widthSimple,
                         height: blockSettings.isHeightCustom
                             ? blockSettings.heightCustom
-                            : dividerHeightValues[blockSettings.heightSimple ?? HEIGHT_DEFAULT_VALUE],
+                            : dividerHeightValues[blockSettings.heightSimple ?? DEFAULTS.heightSimple],
                     }}
                 >
                     <hr
@@ -50,7 +45,7 @@ export const DividerBlock = ({ appBridge }: BlockProps) => {
                             'tw-border-t tw-m-0 tw-w-full',
                             dividerStyleClasses[
                                 blockSettings.isLine === DividerStyle.Solid
-                                    ? (blockSettings.style ?? STYLE_DEFAULT_VALUE)
+                                    ? (blockSettings.style ?? DEFAULTS.style)
                                     : DividerStyle.NoLine
                             ],
                         ])}
@@ -58,7 +53,7 @@ export const DividerBlock = ({ appBridge }: BlockProps) => {
                             borderTopWidth: blockSettings.thickness,
                             borderTopColor: blockSettings.color
                                 ? toRgbaString(blockSettings.color)
-                                : toRgbaString(COLOR_DEFAULT_RGBA_VALUE),
+                                : toRgbaString(DEFAULTS.color),
                         }}
                     />
                 </div>

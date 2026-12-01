@@ -49,7 +49,7 @@ app ids for this handling; ask the web-app team to add a new block's `appId`.
 block), renders the sections, and saves every change through the same bridge as the block, so the block
 re-renders via `useBlockSettings`. `defaultValue`s are merged into the stored settings when the structure is
 applied (on insert; on every load in local development), but a block inserted before a setting existed will not
-have it: **always fall back in code** (image-block spreads `DEFAULT_IMAGE_BLOCK_SETTINGS` under the stored settings).
+have it: **always fall back in code** to `DEFAULTS` from `settings.ts`, the manifest's `default` values.
 
 **Lifecycle.** `onBlockCreated` / `onBlockDeleted` from `defineBlock` are awaited around insertion and deletion.
 No block in this repo uses them.

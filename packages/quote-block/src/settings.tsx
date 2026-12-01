@@ -11,6 +11,9 @@ import {
     numericalOrPixelRule,
     presetCustomValue,
 } from '@frontify/guideline-blocks-settings';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
+
+import manifest from '../manifest.json';
 
 import { IconDoubleQuotesDown } from './foundation/IconDoubleQuotesDown';
 import { IconDoubleQuotesUp } from './foundation/IconDoubleQuotesUp';
@@ -24,6 +27,7 @@ import {
     QuoteSize,
     QuoteStyle,
     QuoteType,
+    type Settings,
     TextAlignment,
     quoteSizeMap,
 } from './types';
@@ -88,14 +92,15 @@ const QUOTE_STYLE_CHOICES = [
 
 export const DEFAULT_COLOR_VALUE = { red: 179, green: 181, blue: 181, alpha: 1, name: 'Light Grey' };
 
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
+
 const isSelected = (bundle: Bundle, choice: QuoteType): boolean => bundle.getBlock(QUOTE_TYPE_ID)?.value === choice;
 
-export const settings = defineSettings({
+const settingsStructure = defineSettings({
     main: [
         {
             id: QUOTE_TYPE_ID,
             type: 'dropdown',
-            defaultValue: QuoteType.QuotationMarks,
             size: 'large',
             choices: [
                 {
@@ -123,7 +128,6 @@ export const settings = defineSettings({
                     type: 'switch',
                     label: 'Left',
                     switchLabel: 'Custom',
-                    defaultValue: false,
                     on: [
                         {
                             id: CUSTOM_QUOTE_STYLE_LEFT_ID,
@@ -139,7 +143,6 @@ export const settings = defineSettings({
                         {
                             id: QUOTE_STYLE_LEFT_ID,
                             type: 'dropdown',
-                            defaultValue: QuoteStyle.DoubleUp,
                             choices: QUOTE_STYLE_CHOICES,
                         },
                     ],
@@ -149,7 +152,6 @@ export const settings = defineSettings({
                     type: 'switch',
                     label: 'Right',
                     switchLabel: 'Custom',
-                    defaultValue: false,
                     on: [
                         {
                             id: CUSTOM_QUOTE_STYLE_RIGHT_ID,
@@ -165,7 +167,6 @@ export const settings = defineSettings({
                         {
                             id: QUOTE_STYLE_RIGHT_ID,
                             type: 'dropdown',
-                            defaultValue: QuoteStyle.None,
                             choices: QUOTE_STYLE_CHOICES,
                         },
                     ],
@@ -179,7 +180,6 @@ export const settings = defineSettings({
             id: 'showAuthor',
             type: 'switch',
             label: 'Show author',
-            defaultValue: false,
             on: [
                 {
                     id: 'authorName',
@@ -192,7 +192,6 @@ export const settings = defineSettings({
             id: 'textAlignment',
             type: 'segmentedControls',
             label: 'Text alignment',
-            defaultValue: TextAlignment.Left,
             choices: [
                 {
                     icon: 'TextAlignmentLeft',
@@ -214,7 +213,6 @@ export const settings = defineSettings({
             type: 'segmentedControls',
             label: 'Quotation marks anchoring',
             info: "Some settings won't apply if the container is too narrow.",
-            defaultValue: QuotationMarksAnchoring.FullWidth,
             choices: [
                 {
                     label: 'Full width',
@@ -240,7 +238,6 @@ export const settings = defineSettings({
                     label: 'Size',
                     type: 'switch',
                     switchLabel: 'Custom',
-                    defaultValue: false,
                     onChange: (bundle) => presetCustomValue(bundle, SIZE_CHOICE_ID, SIZE_VALUE_ID, quoteSizeMap),
                     on: [
                         {
@@ -255,7 +252,6 @@ export const settings = defineSettings({
                         {
                             id: SIZE_CHOICE_ID,
                             type: 'segmentedControls',
-                            defaultValue: QuoteSize.LargeSize,
                             choices: [
                                 {
                                     label: 'S',
@@ -279,13 +275,11 @@ export const settings = defineSettings({
                     type: 'switch',
                     size: 'small',
                     info: 'The default color is derived from the “Quote” heading style, which can be defined in the design settings.',
-                    defaultValue: false,
                     on: [
                         {
                             id: 'quotesColor',
                             label: 'Color',
                             type: 'colorInput',
-                            defaultValue: DEFAULT_COLOR_VALUE,
                         },
                     ],
                 },
@@ -295,7 +289,6 @@ export const settings = defineSettings({
             id: ACCENT_LINE_SWITCH_ID,
             label: 'Accent line',
             type: 'switch',
-            defaultValue: true,
             show: (bundle) => isSelected(bundle, QuoteType.Indentation),
             on: [
                 {
@@ -308,7 +301,6 @@ export const settings = defineSettings({
                         {
                             id: 'lineType',
                             type: 'dropdown',
-                            defaultValue: LineType.Solid,
                             choices: [
                                 {
                                     value: LineType.Solid,
@@ -327,7 +319,6 @@ export const settings = defineSettings({
                         {
                             id: LINE_WIDTH_VALUE_ID,
                             type: 'input',
-                            defaultValue: '2px',
                             rules: [numericalOrPixelRule],
                             placeholder: 'e.g. 3px',
                         },
@@ -339,12 +330,10 @@ export const settings = defineSettings({
                     type: 'switch',
                     size: 'small',
                     info: 'The default color is derived from the “Quote” heading style, which can be defined in the design settings.',
-                    defaultValue: false,
                     on: [
                         {
                             id: 'accentLineColor',
                             type: 'colorInput',
-                            defaultValue: DEFAULT_COLOR_VALUE,
                         },
                     ],
                 },
@@ -352,3 +341,5 @@ export const settings = defineSettings({
         },
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

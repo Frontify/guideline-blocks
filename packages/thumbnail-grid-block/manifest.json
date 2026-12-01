@@ -94,26 +94,39 @@
             "columnCount": {
                 "type": "string",
                 "enum": ["1", "2", "3", "4", "5"],
+                "default": "3",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
 
-            "hasCustomSpacing": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "hasCustomSpacing": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "spacingCustom": { "$ref": "#/$defs/pixelValue" },
-            "spacingChoice": { "$ref": "#/$defs/gutterChoice" },
+            "spacingChoice": { "$ref": "#/$defs/gutterChoice", "default": "M" },
 
             "imagePosition": {
                 "type": "string",
                 "enum": ["Below", "Above", "Right", "Left"],
+                "default": "Right",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
 
-            "hasCustomImageWidth": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "hasCustomImageWidth": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "customImageWidth": { "$ref": "#/$defs/percentValue" },
             "imageWidthPreset": {
                 "type": "string",
                 "enum": ["25%", "33%", "50%", "75%"],
+                "default": "25%",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -121,35 +134,51 @@
             "verticalImageAlignment": {
                 "type": "string",
                 "enum": ["start", "center", "end"],
+                "default": "start",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "horizontalImageAlignment": {
                 "type": "string",
                 "enum": ["left", "center", "right"],
+                "default": "left",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
 
-            "hasBackground": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "hasBackground": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "backgroundColor": { "$ref": "#/$defs/color" },
 
-            "hasBorder": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "borderStyle": { "$ref": "#/$defs/borderStyle" },
-            "borderWidth": { "$ref": "#/$defs/pixelValue" },
-            "borderColor": { "$ref": "#/$defs/color" },
+            "hasBorder": { "type": "boolean", "default": false, "frontify-api-read": true, "frontify-api-write": true },
+            "borderStyle": { "$ref": "#/$defs/borderStyle", "default": "Solid" },
+            "borderWidth": { "$ref": "#/$defs/pixelValue", "default": "1px" },
+            "borderColor": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 234, "green": 235, "blue": 235, "alpha": 1 }
+            },
 
-            "hasRadius": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "radiusChoice": { "$ref": "#/$defs/sizeChoice" },
+            "hasRadius": { "type": "boolean", "default": false, "frontify-api-read": true, "frontify-api-write": true },
+            "radiusChoice": { "$ref": "#/$defs/sizeChoice", "default": "None" },
             "radiusValue": { "$ref": "#/$defs/pixelValue" },
 
             "security": {
                 "type": "string",
                 "enum": ["Global", "Custom"],
+                "default": "Global",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "assetViewerEnabled": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "assetViewerEnabled": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
 
             "items": {
                 "type": "array",

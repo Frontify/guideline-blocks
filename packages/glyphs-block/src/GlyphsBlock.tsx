@@ -8,14 +8,14 @@ import { type ReactElement } from 'react';
 import blockScope from '../block-scope.json';
 
 import { getRadiusValue } from './helpers';
-import { BLACK_COLOR, DEFAULT_CHARS, WHITE_COLOR } from './settings';
+import { DEFAULTS } from './settings';
 import { type BlockProps, type Settings } from './types';
 
 export const GlyphsBlock = ({ appBridge }: BlockProps): ReactElement => {
     const [blockSettings] = useBlockSettings<Settings>(appBridge);
 
     const {
-        chars = DEFAULT_CHARS,
+        chars = DEFAULTS.chars,
         hasBackground,
         backgroundColor,
         fontColor,
@@ -39,10 +39,10 @@ export const GlyphsBlock = ({ appBridge }: BlockProps): ReactElement => {
 
         const style = {
             ...(hasBackground && {
-                backgroundColor: toRgbaString(backgroundColor || WHITE_COLOR),
+                backgroundColor: toRgbaString(backgroundColor || DEFAULTS.backgroundColor),
             }),
             ...(hasBorder && {
-                outline: `${toRgbaString(borderColor || BLACK_COLOR)} ${borderStyle} ${borderWidth}`,
+                outline: `${toRgbaString(borderColor || DEFAULTS.borderColor)} ${borderStyle} ${borderWidth}`,
             }),
             ...(index === 0 && {
                 borderTopLeftRadius: getRadiusValue(radiusChoice, hasRadius, radiusValue),
@@ -78,8 +78,8 @@ export const GlyphsBlock = ({ appBridge }: BlockProps): ReactElement => {
                 style={{
                     fontWeight: blockSettings.fontWeight,
                     fontSize: blockSettings.fontSize,
-                    fontFamily: fontFamily || 'inherit',
-                    color: toRgbaString(fontColor || BLACK_COLOR),
+                    fontFamily: fontFamily || DEFAULTS.fontFamily,
+                    color: toRgbaString(fontColor || DEFAULTS.fontColor),
                     ...(hasBorder && {
                         gap: borderWidth,
                         padding: borderWidth,

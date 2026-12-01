@@ -11,6 +11,9 @@ import {
     numericalOrPixelRule,
     presetCustomValue,
 } from '@frontify/guideline-blocks-settings';
+import { withSchemaDefaults } from '@frontify/guideline-blocks-shared';
+
+import manifest from '../manifest.json';
 
 import { Alignment, Appearance, Icon, Padding, Type, Width, leftRightPaddingMap, topBottomPaddingMap } from './types';
 
@@ -21,12 +24,11 @@ const PADDING_RIGHT_ID = 'paddingRight';
 const PADDING_BOTTOM_ID = 'paddingBottom';
 export const ICON_ASSET_ID = 'icon';
 
-export const settings = defineSettings({
+const settingsStructure = defineSettings({
     main: [
         {
             id: 'type',
             type: 'dropdown',
-            defaultValue: Type.Info,
             size: 'large',
             choices: [
                 {
@@ -57,7 +59,6 @@ export const settings = defineSettings({
             id: 'appearance',
             type: 'segmentedControls',
             label: 'Appearance',
-            defaultValue: Appearance.Light,
             info: 'Defines how the accent color is shown on this block. Select between a subtle and more prominent style.',
             choices: [
                 {
@@ -74,7 +75,6 @@ export const settings = defineSettings({
         {
             id: 'iconSwitch',
             type: 'switch',
-            defaultValue: false,
             switchLabel: 'Custom',
             info: 'Custom icons will always display the same way, they were created. To tweak icon colors, apply the changes in the icon, then upload it again.',
             label: 'Icon',
@@ -91,7 +91,6 @@ export const settings = defineSettings({
                 {
                     id: 'iconType',
                     type: 'segmentedControls',
-                    defaultValue: Icon.None,
                     choices: [
                         {
                             label: 'None',
@@ -124,7 +123,6 @@ export const settings = defineSettings({
                     id: 'width',
                     type: 'segmentedControls',
                     label: 'Width',
-                    defaultValue: Width.FullWidth,
                     info: "Determines the width of the content. Some settings won't apply if the container is too narrow.",
                     choices: [
                         {
@@ -142,7 +140,6 @@ export const settings = defineSettings({
                     type: 'segmentedControls',
                     label: 'Alignment',
                     info: "Some settings won't apply if the container is too narrow.",
-                    defaultValue: Alignment.Left,
                     show: (bundle) => bundle.getBlock('width')?.value === Width.HugContents,
                     choices: [
                         {
@@ -165,7 +162,6 @@ export const settings = defineSettings({
                 {
                     id: 'hasCustomPadding',
                     type: 'switch',
-                    defaultValue: false,
                     switchLabel: 'Custom',
                     label: 'Padding',
                     info: 'The spacing around UI elements to create more negative space',
@@ -216,7 +212,6 @@ export const settings = defineSettings({
                         {
                             id: PADDING_CHOICE_ID,
                             type: 'segmentedControls',
-                            defaultValue: Padding.M,
                             choices: [
                                 {
                                     value: Padding.S,
@@ -254,3 +249,5 @@ export const settings = defineSettings({
         },
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

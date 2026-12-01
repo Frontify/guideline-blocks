@@ -36,6 +36,7 @@ assets and templates are stored separately under keys the block chooses.
    `pnpm exec blocks-release add` as part of the change (see Releasing). No entry, no release.
 3. **`settings.ts`, `types.ts` and `manifest.json#settingsSchema` describe the same thing; change all three.**
    The manifest has `additionalProperties: false`, so a key the block writes but the manifest omits fails validation.
+   **Defaults live only in the manifest** (`"default"` on the property); `settings.ts` and the component import them.
 4. **Every source file starts with** `/* (c) Copyright Frontify Ltd., all rights reserved. */` **and two blank lines.**
 5. **`<StyleProvider scope={blockScope.scope}>` is the root of every block.** Without it no `tw-` utility applies.
 6. **An empty block renders nothing in view mode**, and editing affordances show only when `useEditorState` is `true`.
@@ -97,11 +98,19 @@ Imports come from three layers: `@frontify/app-bridge` (`AppBridgeBlock`, hooks,
 ## Conventions
 
 **Component.** `const isEditing = useEditorState(appBridge)` and
-`const [settings, setSettings] = useBlockSettings<Settings>(appBridge)`; spread defaults under the stored settings,
+`const [settings, setSettings] = useBlockSettings<Settings>(appBridge)`; fall back to `DEFAULTS` for stored settings,
 because blocks inserted before a setting existed lack it. `setSettings` takes a partial that the host deep-merges
 (objects merge, arrays and primitives replace, nothing deletes: write `null`/`''`) and throws outside edit mode (the
 hook swallows it), so gate writes on `isEditing`. Edit-mode chrome is `BlockItemWrapper` (toolbar) and
 `BlockInjectButton` (empty state); view-only chrome is `DownloadButton`, attachments and the asset viewer.
+
+**Defaults.** The JSON Schema `default` of a `settingsSchema` property is the one place a setting's default is
+written: the platform and the MCP read it from the published schema. `settings.ts` declares no `defaultValue`;
+it ends with `export const settings = withSchemaDefaults(manifest, settingsStructure)`, which sets every setting's
+`defaultValue` by id, including the ones `getBorderSettings` and the other helpers create. The component falls back
+to `DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest)` (exported from `settings.ts`), whose keys
+are typed from the manifest. `packages/shared/src/utils/settingsDefaults.spec.ts` checks every block: defaults are
+valid against the schema, and no sidebar default is missing from the manifest.
 
 **Assets.** The asset key is the exported setting-id constant, so the sidebar's `assetInput` and the block's own
 chooser write the same slot. Open choosers per click through `useAssetChooser` (the host drops `assetsChosen`

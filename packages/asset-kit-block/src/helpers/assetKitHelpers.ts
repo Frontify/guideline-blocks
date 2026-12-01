@@ -3,17 +3,17 @@
 import { getBackgroundColorStyles, getBorderStyles, getRadiusStyles } from '@frontify/guideline-blocks-settings';
 import { type CSSProperties } from 'react';
 
-import { BACKGROUND_COLOR_DEFAULT_VALUE, BORDER_COLOR_DEFAULT_VALUE } from '../settings';
+import { DEFAULTS } from '../settings';
 import { type Settings } from '../types';
 
 export const thumbnailStyle = (blockSetting: Settings): CSSProperties => {
     const {
         hasBackgroundThumbnails,
-        backgroundColorThumbnails = BACKGROUND_COLOR_DEFAULT_VALUE,
+        backgroundColorThumbnails = DEFAULTS.backgroundColorThumbnails,
         hasBorder_thumbnails,
         borderStyle_thumbnails,
         borderWidth_thumbnails,
-        borderColor_thumbnails = BORDER_COLOR_DEFAULT_VALUE,
+        borderColor_thumbnails = DEFAULTS.borderColor_thumbnails,
         hasRadius_thumbnails,
         radiusChoice_thumbnails,
         radiusValue_thumbnails,
@@ -21,12 +21,12 @@ export const thumbnailStyle = (blockSetting: Settings): CSSProperties => {
 
     return {
         ...(hasBackgroundThumbnails &&
-            getBackgroundColorStyles(backgroundColorThumbnails || BACKGROUND_COLOR_DEFAULT_VALUE)),
+            getBackgroundColorStyles(backgroundColorThumbnails || DEFAULTS.backgroundColorThumbnails)),
         ...(hasBorder_thumbnails &&
             getBorderStyles(
                 borderStyle_thumbnails,
                 borderWidth_thumbnails,
-                borderColor_thumbnails || BACKGROUND_COLOR_DEFAULT_VALUE
+                borderColor_thumbnails || DEFAULTS.backgroundColorThumbnails
             )),
         ...getRadiusStyles(radiusChoice_thumbnails, hasRadius_thumbnails, radiusValue_thumbnails),
     };
@@ -35,19 +35,19 @@ export const thumbnailStyle = (blockSetting: Settings): CSSProperties => {
 export const blockStyle = (blockSetting: Settings): CSSProperties => {
     const {
         hasBackgroundBlocks,
-        backgroundColorBlocks = BACKGROUND_COLOR_DEFAULT_VALUE,
+        backgroundColorBlocks = DEFAULTS.backgroundColorBlocks,
         hasBorder_blocks,
         borderStyle_blocks,
         borderWidth_blocks,
-        borderColor_blocks = BORDER_COLOR_DEFAULT_VALUE,
+        borderColor_blocks = DEFAULTS.borderColor_blocks,
         hasRadius_blocks,
         radiusChoice_blocks,
         radiusValue_blocks,
     } = blockSetting;
     return {
-        ...(hasBackgroundBlocks && getBackgroundColorStyles(backgroundColorBlocks || BACKGROUND_COLOR_DEFAULT_VALUE)),
+        ...(hasBackgroundBlocks && getBackgroundColorStyles(backgroundColorBlocks || DEFAULTS.backgroundColorBlocks)),
         ...(hasBorder_blocks &&
-            getBorderStyles(borderStyle_blocks, borderWidth_blocks, borderColor_blocks || BORDER_COLOR_DEFAULT_VALUE)),
+            getBorderStyles(borderStyle_blocks, borderWidth_blocks, borderColor_blocks || DEFAULTS.borderColor_blocks)),
         ...getRadiusStyles(radiusChoice_blocks, hasRadius_blocks, radiusValue_blocks),
     };
 };

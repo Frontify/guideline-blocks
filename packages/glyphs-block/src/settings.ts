@@ -8,24 +8,23 @@ import {
     getBorderSettings,
     numericalOrPixelRule,
 } from '@frontify/guideline-blocks-settings';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
+
+import manifest from '../manifest.json';
 
 import { getFontWeights, getFonts } from './helpers';
+import { type Settings } from './types';
 
-export const DEFAULT_CHARS =
-    'Aa, Bb, Cc, Dd, Ee, Ff, Gg, Hh, Ii, Jj, Kk, Ll, Mm, Nn, Oo, Pp, Qq, Rr, Ss, Tt, Uu, Vv, Ww, Xx, Yy, Zz, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9';
-
-export const BLACK_COLOR = { red: 0, green: 0, blue: 0, alpha: 1, name: 'Black' };
-export const WHITE_COLOR = { red: 255, green: 255, blue: 255, alpha: 1, name: 'White' };
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
 
 const HAS_BACKGROUND_ID = 'hasBackground';
 const FONT_FAMILY_ID = 'fontFamily';
 const FONT_SIZE_ID = 'fontSize';
 
-export const settings = defineSettings({
+const settingsStructure = defineSettings({
     basics: [
         {
             id: FONT_FAMILY_ID,
-            defaultValue: 'inherit',
             type: 'dropdown',
             label: 'Family',
             info: 'Select a font family from the project.',
@@ -40,7 +39,6 @@ export const settings = defineSettings({
             id: 'chars',
             type: 'textarea',
             label: 'Characters',
-            defaultValue: DEFAULT_CHARS,
             placeholder: 'e.g. A,B,C',
             info: 'Add characters with a comma between them.',
         },
@@ -55,7 +53,6 @@ export const settings = defineSettings({
                 {
                     id: 'fontWeight',
                     type: 'dropdown',
-                    defaultValue: 'normal',
                     choices: async (bundle): Promise<Choice[]> => {
                         const appBridge = bundle.getAppBridge();
                         const selectedFont = bundle.getBlock(FONT_FAMILY_ID)?.value as string;
@@ -67,7 +64,6 @@ export const settings = defineSettings({
                 {
                     id: FONT_SIZE_ID,
                     type: 'input',
-                    defaultValue: '40px',
                     placeholder: 'e.g. 40px',
                     rules: [numericalOrPixelRule],
                     onChange: (bundle) => appendUnit(bundle, FONT_SIZE_ID),
@@ -76,7 +72,6 @@ export const settings = defineSettings({
                 {
                     id: 'fontColor',
                     type: 'colorInput',
-                    defaultValue: BLACK_COLOR,
                 },
             ],
             layout: 'columns',
@@ -85,16 +80,16 @@ export const settings = defineSettings({
             id: HAS_BACKGROUND_ID,
             type: 'switch',
             label: 'Background',
-            defaultValue: false,
             on: [
                 {
                     id: 'backgroundColor',
                     type: 'colorInput',
-                    defaultValue: WHITE_COLOR,
                 },
             ],
         },
-        getBorderSettings({ defaultValue: true, defaultColor: BLACK_COLOR }),
+        getBorderSettings(),
         getBorderRadiusSettings(),
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);
