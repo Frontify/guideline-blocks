@@ -1,8 +1,6 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import { DndContext, type DragEndEvent, DragOverlay, closestCenter } from '@dnd-kit/core';
-import { restrictToParentElement } from '@dnd-kit/modifiers';
-import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortable';
+import { arrayMove } from '@dnd-kit/sortable';
 import {
     type Asset,
     AssetChooserObjectType,
@@ -20,7 +18,7 @@ import {
     FileExtensionSets,
     joinClassNames,
 } from '@frontify/guideline-blocks-settings';
-import { generateRandomId, StyleProvider, useDndSensors } from '@frontify/guideline-blocks-shared';
+import { generateRandomId, StyleProvider } from '@frontify/guideline-blocks-shared';
 import throttle from 'lodash-es/throttle';
 import { type FC, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
@@ -28,12 +26,21 @@ import blockScope from '../block-scope.json';
 
 import { AssetsContext, AssetsProvider } from './AssetsProvider';
 import { AddDoDontButtons } from './components/AddDoDontButtons';
+import { SortableDoDontGrid } from './components/SortableDoDontGrid';
 import { CONTAINER_SMALL_LIMIT, DONT_ICON_ASSET_KEY, DO_ICON_ASSET_KEY } from './const';
-import { DoDontItem, SortableDoDontItem } from './DoDontItem';
 import { getDoDontContainerStyle } from './helpers/getDoDontContainerStyle';
 import { getDoDontGridStyle } from './helpers/getDoDontGridStyle';
 import { useDoDontColorStyle } from './hooks/useDoDontColorStyle';
-import { BlockMode, type ChangeType, DoDontType, type Item, type Settings, type ValueType } from './types';
+import { DEFAULTS } from './settings';
+import {
+    BlockMode,
+    type ChangeType,
+    DoDontType,
+    GroupArrangement,
+    type Item,
+    type Settings,
+    type ValueType,
+} from './types';
 
 export const DosDontsBlockWrapper = ({ appBridge }: BlockProps) => {
     const [blockSettings] = useBlockSettings<Settings>(appBridge);
@@ -67,12 +74,17 @@ const placeholderItems = [
     },
 ];
 
+// Dos come first: on top when stacked, in the left column when side by side.
+const GROUPS = [
+    { type: DoDontType.Do, label: 'Dos', testId: 'dos-donts-group-do', sideBySideClassName: 'tw-col-start-1' },
+    { type: DoDontType.Dont, label: "Don'ts", testId: 'dos-donts-group-dont', sideBySideClassName: 'tw-col-start-2' },
+];
+
 export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
     const [blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
     const { blockAssets, addAssetIdsToKey, deleteAssetIdsFromKey, updateAssetIdsFromKey } = useContext(AssetsContext);
     const { openAssetChooser, closeAssetChooser } = useAssetChooser(appBridge);
     const isEditing = useEditorState(appBridge);
-    const wrapperRef = useRef<HTMLDivElement>(null);
     const [isUploadLoading, setIsUploadLoading] = useState(false);
     const [selectedType, setSelectedType] = useState<DoDontType | undefined>();
     const [selectedAssets, setSelectedAssets] = useState<Asset[] | undefined>();
@@ -84,7 +96,6 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
     const [uploadFile, { results: uploadResults, doneAll }] = useAssetUpload(appBridge, {
         onUploadProgress: () => !isUploadLoading && setIsUploadLoading(true),
     });
-    const [activeId, setActiveId] = useState<string | undefined>(undefined);
     const {
         items = [],
         doColor: customDoColor,
@@ -96,6 +107,8 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         dontIconChoice,
         hasStrikethrough,
         columns,
+        isGroupedByType = DEFAULTS.isGroupedByType,
+        groupArrangement = DEFAULTS.groupArrangement,
         isCustomImageHeight,
         customImageHeightValue,
         imageDisplay,
@@ -116,7 +129,6 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         resolvedBorderColor,
     } = getDoDontContainerStyle(blockSettings);
 
-    const sensors = useDndSensors(parseInt(columnGap ?? '0'), parseInt(rowGap ?? '0'));
     const doIconAsset = blockAssets?.[DO_ICON_ASSET_KEY];
     const dontIconAsset = blockAssets?.[DONT_ICON_ASSET_KEY];
     const [localItems, setLocalItems] = useState<Item[]>(items.length === 0 ? placeholderItems : items);
@@ -282,29 +294,20 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         [setBlockSettings]
     );
 
-    const handleDragStart = (event: DragEndEvent) => {
-        const { active } = event;
+    const handleDragStart = () => saveItems(localItems);
 
-        saveItems(localItems);
-        setActiveId(active.id as string);
-    };
+    // Grouped items are sorted in the one `items` array as well: moving an item to the position of an item of
+    // the same type reorders its group and leaves the order of the other group untouched.
+    const handleSort = (activeId: string, overId: string) => {
+        const oldIndex = localItems.findIndex((i) => i.id === activeId);
+        const newIndex = localItems.findIndex((i) => i.id === overId);
+        const sortedItems = arrayMove(localItems, oldIndex, newIndex);
 
-    const handleDragEnd = (event: DragEndEvent) => {
-        const { active, over } = event;
+        setLocalItems(sortedItems);
 
-        if (over && active.id !== over.id) {
-            const oldIndex = localItems.findIndex((i) => i.id === active.id);
-            const newIndex = localItems.findIndex((i) => i.id === over.id);
-            const sortedItems = arrayMove(localItems, oldIndex, newIndex);
-
-            setLocalItems(sortedItems);
-
-            setBlockSettings({
-                items: sortedItems,
-            }).catch(console.error);
-        }
-
-        setActiveId(undefined);
+        setBlockSettings({
+            items: sortedItems,
+        }).catch(console.error);
     };
 
     const getDoDontItemProps = (item: Item) => ({
@@ -345,7 +348,6 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         radiusValue,
         borderWidth,
         updateAssetIdsFromKey,
-        activeId,
     });
 
     const onOpenAssetChooser = () => {
@@ -368,39 +370,65 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         setSelectedType(undefined);
     };
 
-    const activeItem = localItems.find((x) => x.id === activeId);
+    const gridProps = {
+        getItemProps: getDoDontItemProps,
+        columnGap,
+        rowGap,
+        onDragStart: handleDragStart,
+        onSort: handleSort,
+    };
+
+    // Grouping is a render-time view on `items`; a group without items is not rendered at all.
+    const groups = GROUPS.map((group) => ({
+        ...group,
+        items: localItems.filter((item) => item.type === group.type),
+    })).filter((group) => group.items.length > 0);
+    const isSideBySide = groupArrangement === GroupArrangement.SideBySide;
+    const sideBySideRowCount = Math.max(1, ...groups.map((group) => group.items.length));
 
     return (
         <StyleProvider scope={blockScope.scope}>
             <div ref={containerRef} className="tw-@container">
-                <DndContext
-                    sensors={sensors}
-                    collisionDetection={closestCenter}
-                    onDragStart={handleDragStart}
-                    onDragEnd={handleDragEnd}
-                    modifiers={[restrictToParentElement]}
-                >
-                    <SortableContext items={localItems} strategy={rectSortingStrategy}>
-                        <div
-                            data-test-id="dos-donts-block"
-                            ref={wrapperRef}
-                            className={joinClassNames(['tw-grid', gridClassName])}
-                            style={{
-                                columnGap,
-                                rowGap,
-                            }}
-                        >
-                            {localItems.map((item) => (
-                                <SortableDoDontItem key={item.id} {...getDoDontItemProps(item)} />
-                            ))}
-                        </div>
-                    </SortableContext>
-                    {activeItem ? (
-                        <DragOverlay>
-                            <DoDontItem key={activeItem.id} isDragging {...getDoDontItemProps(activeItem)} />
-                        </DragOverlay>
-                    ) : null}
-                </DndContext>
+                {isGroupedByType ? (
+                    <div
+                        data-test-id="dos-donts-block"
+                        className={isSideBySide ? 'tw-grid tw-grid-cols-2' : 'tw-flex tw-flex-col'}
+                        style={
+                            isSideBySide
+                                ? { columnGap, rowGap, gridTemplateRows: `repeat(${sideBySideRowCount}, auto)` }
+                                : { rowGap }
+                        }
+                    >
+                        {groups.map((group) => (
+                            <SortableDoDontGrid
+                                key={group.type}
+                                {...gridProps}
+                                items={group.items}
+                                label={group.label}
+                                testId={group.testId}
+                                // Side by side, both columns take their rows from the wrapper, so the nth Do and
+                                // the nth Don't start at the same height whatever their content.
+                                className={joinClassNames(
+                                    isSideBySide
+                                        ? [
+                                              'tw-grid tw-grid-cols-1 tw-grid-rows-subgrid tw-row-span-full',
+                                              group.sideBySideClassName,
+                                          ]
+                                        : ['tw-grid', gridClassName]
+                                )}
+                                style={isSideBySide ? { rowGap } : { columnGap, rowGap }}
+                            />
+                        ))}
+                    </div>
+                ) : (
+                    <SortableDoDontGrid
+                        {...gridProps}
+                        items={localItems}
+                        testId="dos-donts-block"
+                        className={joinClassNames(['tw-grid', gridClassName])}
+                        style={{ columnGap, rowGap }}
+                    />
+                )}
                 {isEditing && (
                     <div className="tw-w-full tw-flex tw-gap-3 tw-mt-9 tw-flex-wrap">
                         {mode === BlockMode.TEXT_AND_IMAGE && (

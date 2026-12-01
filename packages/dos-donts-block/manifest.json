@@ -111,6 +111,20 @@
                 "frontify-api-write": true
             },
 
+            "isGroupedByType": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "groupArrangement": {
+                "type": "string",
+                "enum": ["stacked", "sideBySide"],
+                "default": "stacked",
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+
             "columns": {
                 "type": "string",
                 "enum": ["1", "2", "3", "4"],

@@ -1,6 +1,7 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import {
+    type Bundle,
     type Radius,
     appendUnit,
     defineSettings,
@@ -20,6 +21,7 @@ import {
     DoDontSpacing,
     DoDontStyle,
     GUTTER_VALUES,
+    GroupArrangement,
     IMAGE_HEIGHT_VALUES,
     ImageFitChoice,
     ItemIconChoice,
@@ -27,6 +29,11 @@ import {
 } from './types';
 
 export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
+
+// Side by side gives each type one column, so the column count does not apply while it is on.
+const isGroupedSideBySide = (bundle: Bundle): boolean =>
+    !!bundle.getBlock('isGroupedByType')?.value &&
+    bundle.getBlock('groupArrangement')?.value === GroupArrangement.SideBySide;
 
 const settingsStructure = defineSettings({
     main: [
@@ -135,10 +142,32 @@ const settingsStructure = defineSettings({
             label: 'Items',
             blocks: [
                 {
+                    id: 'isGroupedByType',
+                    label: "Group Dos and Don'ts",
+                    type: 'switch',
+                    on: [
+                        {
+                            id: 'groupArrangement',
+                            type: 'segmentedControls',
+                            choices: [
+                                {
+                                    value: GroupArrangement.Stacked,
+                                    label: 'Stacked',
+                                },
+                                {
+                                    value: GroupArrangement.SideBySide,
+                                    label: 'Side by side',
+                                },
+                            ],
+                        },
+                    ],
+                },
+                {
                     id: 'columns',
                     label: 'Columns',
                     type: 'segmentedControls',
                     info: "The number of columns for Dos and Don'ts. Some settings won't apply if the container is too narrow.",
+                    show: (bundle) => !isGroupedSideBySide(bundle),
                     choices: [
                         {
                             value: '1',
@@ -162,8 +191,9 @@ const settingsStructure = defineSettings({
                     id: 'keepSideBySide',
                     label: 'Always show side by side',
                     type: 'switch',
-                    // oxlint-disable-next-line typescript/no-base-to-string
-                    show: (bundle) => bundle.getBlock('columns')?.value?.toString() === '2',
+                    show: (bundle) =>
+                        // oxlint-disable-next-line typescript/no-base-to-string
+                        bundle.getBlock('columns')?.value?.toString() === '2' && !isGroupedSideBySide(bundle),
                 },
                 {
                     id: 'isCustomColumnGutter',
@@ -171,7 +201,7 @@ const settingsStructure = defineSettings({
                     type: 'switch',
                     switchLabel: 'Custom',
                     info: "An official nerd's term for 'column gap'",
-                    show: (bundle) => bundle.getBlock('columns')?.value !== '1',
+                    show: (bundle) => bundle.getBlock('columns')?.value !== '1' || isGroupedSideBySide(bundle),
                     onChange: (bundle) =>
                         presetCustomValue(bundle, 'columnGutterChoice', 'customColumnGutterValue', GUTTER_VALUES),
                     on: [

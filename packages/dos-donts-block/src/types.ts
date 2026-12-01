@@ -17,6 +17,9 @@ export type Settings = {
 
     hasStrikethrough: boolean;
 
+    isGroupedByType?: boolean;
+    groupArrangement?: GroupArrangement;
+
     columns: string;
     keepSideBySide: boolean;
 
@@ -172,6 +175,11 @@ export type Item = {
 export enum DoDontType {
     Do = 'Do',
     Dont = 'Dont',
+}
+
+export enum GroupArrangement {
+    Stacked = 'stacked',
+    SideBySide = 'sideBySide',
 }
 
 export enum DoDontStyle {
