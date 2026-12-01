@@ -18,8 +18,6 @@ allowBuilds:
   esbuild: true
   msw: true
 minimumReleaseAgeExclude:
-  - '@frontify/guideline-blocks-settings@4.0.0-alpha.18'
-  - '@frontify/app-bridge@4.0.0-alpha.83'
   - '@frontify/fondue-charts@9.0.0'
   - '@frontify/fondue-components@35.0.0'
   - '@frontify/fondue-icons@0.31.0'

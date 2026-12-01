@@ -9,7 +9,7 @@ in use are the ones pinned in the `package.json` files and named in the version 
 (See commits like "chore(deps): bump app-bridge to 4.0.0-alpha.81 and guideline-blocks-settings to 4.0.0-alpha.15".)
 
 1. Read the CHANGELOGs in `../brand-sdk/packages/app-bridge` and `…/guideline-blocks-settings` for every
-   version in between; alphas contain breaking changes. Check which Fondue range the new
+   version in between; majors and prereleases contain breaking changes. Check which Fondue range the new
    guideline-blocks-settings declares as a peer dependency and bump `@frontify/fondue` to match.
 2. Update the version in **every** block `package.json`, `packages/shared`, `packages/storybook`,
    `examples/asset-upload`, the root (`@frontify/fondue`), and the `minimumReleaseAgeExclude` list in
@@ -20,7 +20,19 @@ in use are the ones pinned in the `package.json` files and named in the version 
    (`pnpm exec blocks-release add --all --notes "…"`) when behaviour changes.
 4. Update the version baseline paragraph in `AGENTS.md`, and any doc that names a version or a behaviour that changed.
 
-## Notes from the last bump (2026-11-16)
+## Notes from the stable 4.0.0 bump (2026-12-01)
+
+- app-bridge 4.0.0 and guideline-blocks-settings 4.0.0 ship the same JavaScript and types as 4.0.0-alpha.83 and
+  4.0.0-alpha.18. Only `@frontify/guideline-blocks-settings/styles` differs: the Fondue component CSS and tokens it
+  bundles moved from rc.0 to rc.3, which the shared `styles.css` already imported from Fondue directly. No block
+  behaviour changed, so no release entry was added.
+- The 4.0.0 CHANGELOG entries list every change since 3.x, not the changes since the last alpha. To see what a
+  re-pin from a prerelease really changes, `npm pack` both versions and diff the extracted `dist/` folders.
+- A release that passes pnpm's release-age check needs no `minimumReleaseAgeExclude` entry; delete the entries of
+  versions that are no longer installed.
+- brand-sdk retired its `dev` line on 2026-11-26: `main` is the current line and publishes under `latest`.
+
+## Notes from the Fondue 14 bump (2026-11-16)
 
 - Fondue 14 removed the root `@frontify/fondue` entry and `@frontify/fondue/styles`; the `components`, `icons`,
   `rte` and `tokens` subpaths and the `dist/packages/*/style.css` files the shared `styles.css` imports still

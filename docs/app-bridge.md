@@ -1,6 +1,6 @@
 # App Bridge v4, block side
 
-Reference for `@frontify/app-bridge` 4.0.0-alpha.83 as a block sees it. Rules and conventions are in
+Reference for `@frontify/app-bridge` 4.0.0 as a block sees it. Rules and conventions are in
 [`../AGENTS.md`](../AGENTS.md). Source: `../brand-sdk/packages/app-bridge/src` (`AppBridgeBlock.ts`, `react/`,
 `tests/AppBridgeBlockStub.ts`, `CHANGELOG.md`) or the installed
 `packages/<block>/node_modules/@frontify/app-bridge/dist/index.d.ts`.
