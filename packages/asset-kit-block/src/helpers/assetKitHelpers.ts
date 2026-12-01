@@ -26,7 +26,7 @@ export const thumbnailStyle = (blockSetting: Settings): CSSProperties => {
             getBorderStyles(
                 borderStyle_thumbnails,
                 borderWidth_thumbnails,
-                borderColor_thumbnails || DEFAULTS.backgroundColorThumbnails
+                borderColor_thumbnails || DEFAULTS.borderColor_thumbnails
             )),
         ...getRadiusStyles(radiusChoice_thumbnails, hasRadius_thumbnails, radiusValue_thumbnails),
     };

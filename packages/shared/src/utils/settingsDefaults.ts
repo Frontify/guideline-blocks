@@ -55,20 +55,26 @@ export const getSettingsDefaults = <TSettings, TManifest extends BlockManifest>(
     manifest: TManifest
 ): SettingsDefaults<TSettings, TManifest> => getDefaultsById(manifest) as SettingsDefaults<TSettings, TManifest>;
 
-const applyDefaults = (blocks: SettingBlock[], defaults: Record<string, unknown>): SettingBlock[] =>
+const mapSettingBlocks = (blocks: SettingBlock[], map: (block: SettingBlock) => SettingBlock): SettingBlock[] =>
     blocks.map((block) => {
         const result: Record<string, unknown> = { ...block };
         for (const key of SETTING_CHILDREN) {
             const children = result[key];
             if (Array.isArray(children)) {
-                result[key] = applyDefaults(children as SettingBlock[], defaults);
+                result[key] = mapSettingBlocks(children as SettingBlock[], map);
             }
         }
-        if (Object.prototype.hasOwnProperty.call(defaults, block.id)) {
-            result.defaultValue = defaults[block.id];
-        }
-        return result as SettingBlock;
+        return map(result as SettingBlock);
     });
+
+/** Returns a copy of the structure with `map` applied to every setting, nested ones (`blocks`, `on`, `off`) included. */
+export const mapSettings = <TStructure extends BlockSettingsStructureExport>(
+    structure: TStructure,
+    map: (block: SettingBlock) => SettingBlock
+): TStructure =>
+    Object.fromEntries(
+        Object.entries(structure).map(([section, blocks]) => [section, mapSettingBlocks(blocks, map)])
+    ) as TStructure;
 
 /**
  * Sets the `defaultValue` of every setting, nested ones and the ones built by the `get*Settings` helpers included,
@@ -76,32 +82,16 @@ const applyDefaults = (blocks: SettingBlock[], defaults: Record<string, unknown>
  * so `settings.ts` declares no default values itself.
  *
  * @example
- * export const settings = withSchemaDefaults(manifest, defineSettings({ ... }));
+ * export const settings = withSchemaDefaults(manifest, settingsStructure);
  */
 export const withSchemaDefaults = <TStructure extends BlockSettingsStructureExport>(
     manifest: BlockManifest,
     structure: TStructure
 ): TStructure => {
     const defaults = getDefaultsById(manifest);
-    return Object.fromEntries(
-        Object.entries(structure).map(([section, blocks]) => [section, applyDefaults(blocks, defaults)])
-    ) as TStructure;
-};
-
-/** Calls `visit` for every setting in the structure, nested ones included. */
-export const forEachSetting = (structure: BlockSettingsStructureExport, visit: (block: SettingBlock) => void): void => {
-    const walk = (blocks: SettingBlock[]) => {
-        for (const block of blocks) {
-            visit(block);
-            for (const key of SETTING_CHILDREN) {
-                const children = (block as Record<string, unknown>)[key];
-                if (Array.isArray(children)) {
-                    walk(children as SettingBlock[]);
-                }
-            }
-        }
-    };
-    for (const blocks of Object.values(structure)) {
-        walk(blocks);
-    }
+    return mapSettings(structure, (block) =>
+        Object.prototype.hasOwnProperty.call(defaults, block.id)
+            ? ({ ...block, defaultValue: defaults[block.id] } as SettingBlock)
+            : block
+    );
 };

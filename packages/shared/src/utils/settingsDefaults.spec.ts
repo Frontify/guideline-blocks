@@ -1,13 +1,11 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-/// <reference types="vite/client" />
-
-import { type BlockSettingsStructureExport, type SettingBlock } from '@frontify/guideline-blocks-settings';
-import Ajv2020 from 'ajv/dist/2020';
-import { isEqual } from 'lodash-es';
+import { type BlockSettingsStructureExport } from '@frontify/guideline-blocks-settings';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
-import { type BlockManifest, forEachSetting, getSettingsDefaults, withSchemaDefaults } from './settingsDefaults';
+import { expectSettingsDefaults } from '../testing';
+
+import { getSettingsDefaults, mapSettings, withSchemaDefaults } from './settingsDefaults';
 
 const manifest = {
     settingsSchema: {
@@ -29,10 +27,24 @@ type Settings = {
     title?: string;
 };
 
-const getDefaultValues = (structure: BlockSettingsStructureExport) => {
+const structure: BlockSettingsStructureExport = {
+    layout: [{ id: 'alignment', type: 'segmentedControls', choices: [] }],
+    style: [
+        {
+            id: 'hasBorder',
+            type: 'switch',
+            defaultValue: false,
+            on: [{ id: 'borderWidth', type: 'input', defaultValue: '1px' }],
+        },
+    ],
+    basics: [{ id: 'title', type: 'input' }],
+};
+
+const getDefaultValues = (settings: BlockSettingsStructureExport) => {
     const values: Record<string, unknown> = {};
-    forEachSetting(structure, (block) => {
+    mapSettings(settings, (block) => {
         values[block.id] = block.defaultValue;
+        return block;
     });
     return values;
 };
@@ -51,78 +63,44 @@ describe('getSettingsDefaults', () => {
 
 describe('withSchemaDefaults', () => {
     it('should set the manifest defaults on top-level and nested settings', () => {
-        const settings = withSchemaDefaults(manifest, {
-            layout: [{ id: 'alignment', type: 'segmentedControls', choices: [] }],
-            style: [
-                {
-                    id: 'hasBorder',
-                    type: 'switch',
-                    defaultValue: false,
-                    on: [{ id: 'borderWidth', type: 'input', defaultValue: '1px' }],
-                },
-            ],
-            basics: [{ id: 'title', type: 'input' }],
-        });
-
-        expect(getDefaultValues(settings)).toEqual({
+        expect(getDefaultValues(withSchemaDefaults(manifest, structure))).toEqual({
             alignment: 'Left',
             hasBorder: true,
             borderWidth: '2px',
-            borderColor: undefined,
+            title: undefined,
+        });
+    });
+
+    it('should not change the structure it was given', () => {
+        withSchemaDefaults(manifest, structure);
+
+        expect(getDefaultValues(structure)).toEqual({
+            alignment: undefined,
+            hasBorder: false,
+            borderWidth: '1px',
             title: undefined,
         });
     });
 });
 
-type BlockModule = { settings: BlockSettingsStructureExport | (() => Promise<BlockSettingsStructureExport>) };
-
-const manifests = import.meta.glob<{ default: Partial<BlockManifest> }>('../../../*-block/manifest.json', {
-    eager: true,
-});
-const settingsModules = import.meta.glob<BlockModule>('../../../*-block/src/settings.{ts,tsx}');
-
-const blocksWithSchema = Object.entries(manifests).flatMap(([path, { default: blockManifest }]) => {
-    const { settingsSchema } = blockManifest;
-    const loadSettings =
-        settingsModules[path.replace('manifest.json', 'src/settings.ts')] ??
-        settingsModules[path.replace('manifest.json', 'src/settings.tsx')];
-    return settingsSchema ? [{ name: path.split('/')[3], manifest: { settingsSchema }, loadSettings }] : [];
-});
-
-describe.each(blocksWithSchema)('$name settings defaults', ({ manifest: blockManifest, loadSettings }) => {
-    const { properties } = blockManifest.settingsSchema;
-
-    it('should declare defaults that are valid against the settings schema', () => {
-        const ajv = new Ajv2020({ strict: false });
-        ajv.addSchema(blockManifest.settingsSchema, 'settings');
-
-        const invalid = Object.entries(properties)
-            .filter(([, property]) => 'default' in property)
-            .filter(
-                ([id, property]) =>
-                    !ajv.validate({ $ref: `settings#/properties/${id}` }, (property as { default: unknown }).default)
-            )
-            .map(([id]) => id);
-
-        expect(invalid).toEqual([]);
+describe('expectSettingsDefaults', () => {
+    it('should pass when every sidebar default comes from the manifest', () => {
+        expectSettingsDefaults(manifest, withSchemaDefaults(manifest, structure));
     });
 
-    it('should take every sidebar default from manifest.json', async () => {
-        const { settings } = await loadSettings();
-        const structure = typeof settings === 'function' ? await settings() : settings;
+    it('should fail when a sidebar default is missing from the manifest', () => {
+        expect(() => expectSettingsDefaults(manifest, structure)).toThrow(
+            'sidebar defaults missing from manifest.json'
+        );
+    });
 
-        const withoutManifestDefault: SettingBlock['id'][] = [];
-        forEachSetting(structure, (block) => {
-            const property = properties[block.id];
-            const hasManifestDefault = property !== undefined && 'default' in property;
-            if (
-                block.defaultValue !== undefined &&
-                (!hasManifestDefault || !isEqual(property.default, block.defaultValue))
-            ) {
-                withoutManifestDefault.push(block.id);
-            }
-        });
+    it('should fail when a manifest default is invalid against its schema', () => {
+        const invalid = {
+            settingsSchema: { properties: { alignment: { type: 'string', enum: ['Left'], default: 'Up' } } },
+        };
 
-        expect(withoutManifestDefault).toEqual([]);
-    }, 30_000); // the first block's settings import is slow when the whole suite runs
+        expect(() => expectSettingsDefaults(invalid, {})).toThrow(
+            'manifest defaults that are invalid against their schema'
+        );
+    });
 });

@@ -90,8 +90,6 @@ const QUOTE_STYLE_CHOICES = [
     { value: QuoteStyle.None, icon: 'StrikethroughBox20', label: 'None' },
 ] as Choice[];
 
-export const DEFAULT_COLOR_VALUE = { red: 179, green: 181, blue: 181, alpha: 1, name: 'Light Grey' };
-
 export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
 
 const isSelected = (bundle: Bundle, choice: QuoteType): boolean => bundle.getBlock(QUOTE_TYPE_ID)?.value === choice;

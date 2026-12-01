@@ -37,6 +37,7 @@ assets and templates are stored separately under keys the block chooses.
 3. **`settings.ts`, `types.ts` and `manifest.json#settingsSchema` describe the same thing; change all three.**
    The manifest has `additionalProperties: false`, so a key the block writes but the manifest omits fails validation.
    **Defaults live only in the manifest** (`"default"` on the property); `settings.ts` and the component import them.
+   `sketchfab-block` and `animation-curve-block` have no `settingsSchema` yet and still write `defaultValue` by hand.
 4. **Every source file starts with** `/* (c) Copyright Frontify Ltd., all rights reserved. */` **and two blank lines.**
 5. **`<StyleProvider scope={blockScope.scope}>` is the root of every block.** Without it no `tw-` utility applies.
 6. **An empty block renders nothing in view mode**, and editing affordances show only when `useEditorState` is `true`.
@@ -81,7 +82,8 @@ packages/<name>-block/
 └── src/
     ├── index.ts                export default defineBlock({ block, settings })        ← deploy/serve entry
     ├── <Name>Block.tsx         ({ appBridge }: BlockProps) => …
-    ├── settings.ts             defineSettings({...}); exports id constants (AUDIO_ID = 'audio') used by component, spec, story
+    ├── settings.ts             withSchemaDefaults(manifest, defineSettings({...})), DEFAULTS; exports id constants (AUDIO_ID = 'audio')
+    ├── settings.spec.ts        expectSettingsDefaults(manifest, settings)
     ├── types.ts                Settings type and enums for choice values
     ├── <Name>Block.spec.tsx    vitest + Testing Library against the app-bridge stub
     ├── <Name>Block.stories.tsx blockMeta(definition)
@@ -109,8 +111,9 @@ written: the platform and the MCP read it from the published schema. `settings.t
 it ends with `export const settings = withSchemaDefaults(manifest, settingsStructure)`, which sets every setting's
 `defaultValue` by id, including the ones `getBorderSettings` and the other helpers create. The component falls back
 to `DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest)` (exported from `settings.ts`), whose keys
-are typed from the manifest. `packages/shared/src/utils/settingsDefaults.spec.ts` checks every block: defaults are
-valid against the schema, and no sidebar default is missing from the manifest.
+are typed from the manifest. Each block's `src/settings.spec.ts` calls `expectSettingsDefaults(manifest, settings)`
+from `@frontify/guideline-blocks-shared/testing`: defaults are valid against the schema, and no sidebar default is
+missing from the manifest.
 
 **Assets.** The asset key is the exported setting-id constant, so the sidebar's `assetInput` and the block's own
 chooser write the same slot. Open choosers per click through `useAssetChooser` (the host drops `assetsChosen`
@@ -191,8 +194,9 @@ Copy `divider-block` or `quote-block` (or `examples/asset-upload` for the asset 
 set `name`, a unique `block-scope.json` scope and the `"@frontify/guideline-blocks-storybook": "workspace:*"`
 devDependency (`frontify-cli block create` scaffolds standalone repos and does not fit this monorepo). Create the
 Marketplace app on the instance to get the `appId`, write the full `settingsSchema`, then settings, types,
-component, spec, story, a local check with `pnpm serve`, and the release entry. For a Frontify-owned block, ask the
-web-app team to add the `appId` to the host's list of Frontify block ids.
+component, spec (including `src/settings.spec.ts` for the defaults), story, a local check with `pnpm serve`, and the
+release entry. For a Frontify-owned block, ask the web-app team to add the `appId` to the host's list of Frontify
+block ids.
 
 ## Gotchas
 
