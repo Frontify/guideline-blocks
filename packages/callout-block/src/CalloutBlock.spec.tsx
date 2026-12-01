@@ -183,6 +183,26 @@ describe('Callout Block', () => {
         expect(customIcon).toHaveAttribute('aria-hidden', 'true');
     });
 
+    it('should delete the custom icon once when the icon switch is off and the deletion is still pending', () => {
+        const [CalloutBlockWithStubs, appBridge] = withAppBridgeBlockStubs(CalloutBlock, {
+            editorState: true,
+            blockAssets: {
+                [ICON_ASSET_ID]: [AssetDummy.with(342)],
+            },
+            blockSettings: {
+                iconSwitch: false,
+            },
+        });
+        appBridge.deleteAssetIdsFromBlockAssetKey.callsFake(() => new Promise<void>(() => {}));
+
+        const { rerender } = render(<CalloutBlockWithStubs />);
+        rerender(<CalloutBlockWithStubs />);
+        rerender(<CalloutBlockWithStubs />);
+
+        expect(appBridge.deleteAssetIdsFromBlockAssetKey.callCount).toBe(1);
+        expect(appBridge.deleteAssetIdsFromBlockAssetKey.calledWith(ICON_ASSET_ID, [342])).toBe(true);
+    });
+
     it('should not render an icon when the icon type is none', () => {
         renderCalloutBlock({
             blockSettings: {

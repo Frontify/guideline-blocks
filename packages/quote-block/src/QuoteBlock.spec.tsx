@@ -209,6 +209,29 @@ describe('Quote Block', () => {
             expect(getQuoteBlock().querySelectorAll('svg')).toHaveLength(1);
             expect(getQuoteBlock().querySelectorAll('img')).toHaveLength(1);
         });
+        it('should delete each custom icon once when its switch is off and the deletion is still pending', () => {
+            const [QuoteBlockWithStubs, appBridge] = withAppBridgeBlockStubs(QuoteBlock, {
+                editorState: true,
+                blockSettings: {
+                    isCustomQuoteStyleLeft: false,
+                    isCustomQuoteStyleRight: false,
+                },
+                blockAssets: {
+                    [CUSTOM_QUOTE_STYLE_LEFT_ID]: [AssetDummy.with(342)],
+                    [CUSTOM_QUOTE_STYLE_RIGHT_ID]: [AssetDummy.with(343)],
+                },
+            });
+            appBridge.deleteAssetIdsFromBlockAssetKey.callsFake(() => new Promise<void>(() => {}));
+
+            const { rerender } = render(<QuoteBlockWithStubs />);
+            rerender(<QuoteBlockWithStubs />);
+            rerender(<QuoteBlockWithStubs />);
+
+            const deleteStub = appBridge.deleteAssetIdsFromBlockAssetKey;
+            expect(deleteStub.callCount).toBe(2);
+            expect(deleteStub.calledWith(CUSTOM_QUOTE_STYLE_LEFT_ID, [342])).toBe(true);
+            expect(deleteStub.calledWith(CUSTOM_QUOTE_STYLE_RIGHT_ID, [343])).toBe(true);
+        });
     });
 
     describe('alignments', () => {
