@@ -25,7 +25,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { TEMPLATE_BLOCK_SETTING_ID } from '../constants';
-import { DEFAULT_BACKGROUND_COLOR, DEFAULT_BORDER_COLOR } from '../settings';
+import { DEFAULTS } from '../settings';
 import {
     type AnchoringType,
     PreviewType,
@@ -154,7 +154,7 @@ export const useTemplateBlockData = (appBridge: BlockProps['appBridge']) => {
         blockSettings,
         cardStyles: getCardStyles(
             hasBackground,
-            backgroundColor || DEFAULT_BACKGROUND_COLOR,
+            backgroundColor || DEFAULTS.backgroundColor,
             hasCustomPaddingValue_blockCard,
             paddingValue_blockCard,
             paddingChoice_blockCard,
@@ -164,7 +164,7 @@ export const useTemplateBlockData = (appBridge: BlockProps['appBridge']) => {
             hasBorder_blockCard,
             borderWidth_blockCard,
             borderStyle_blockCard,
-            borderColor_blockCard || DEFAULT_BORDER_COLOR
+            borderColor_blockCard || DEFAULTS.borderColor_blockCard
         ),
         contentClasses: getContentClasses(hasPreview, textPositioning, textAnchoringVertical),
         ctaClasses: getCtaClasses(hasPreview, hasTitleOnly, textPositioning, textAnchoringHorizontal),

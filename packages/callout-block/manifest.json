@@ -7,12 +7,14 @@
             "alignment": {
                 "type": "string",
                 "enum": ["left", "center", "right"],
+                "default": "left",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "appearance": {
                 "type": "string",
                 "enum": ["light", "strong"],
+                "default": "light",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -31,6 +33,7 @@
             "extendedRadiusChoice": {
                 "type": "string",
                 "enum": ["None", "Small", "Medium", "Large"],
+                "default": "None",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -46,16 +49,28 @@
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "hasCustomPadding": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "hasExtendedCustomRadius": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "hasCustomPadding": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "hasExtendedCustomRadius": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "iconSwitch": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "iconType": {
                 "type": "string",
                 "enum": ["info", "none", "lightbulb", "megaphone"],
+                "default": "none",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -68,6 +83,7 @@
             "paddingChoice": {
                 "type": "string",
                 "enum": ["s", "m", "l"],
+                "default": "m",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -100,12 +116,14 @@
             "type": {
                 "type": "string",
                 "enum": ["tip", "info", "warning", "note"],
+                "default": "info",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "width": {
                 "type": "string",
                 "enum": ["fullWidth", "hugContents"],
+                "default": "fullWidth",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             }

@@ -14,8 +14,11 @@ import {
     numericalOrPercentRule,
     presetCustomValue,
 } from '@frontify/guideline-blocks-settings';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
 
-import { CaptionPosition, HorizontalAlignment, VerticalAlignment } from './types';
+import manifest from '../manifest.json';
+
+import { CaptionPosition, HorizontalAlignment, type Settings, VerticalAlignment } from './types';
 
 const IMAGE_POSITION_CHOICE_ID = 'imagePosition';
 
@@ -26,9 +29,9 @@ const widthMap: Record<string, string> = {
     '75%': '75%',
 };
 
-export const DEFAULT_BORDER_COLOR = { red: 234, green: 235, blue: 235, alpha: 1 };
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
 
-export const settings = defineSettings({
+const settingsStructure = defineSettings({
     layout: [
         {
             id: 'styleSection',
@@ -39,7 +42,6 @@ export const settings = defineSettings({
                     id: 'columnCount',
                     label: 'Columns',
                     type: 'slider',
-                    defaultValue: '3',
                     info: 'Sets the number of columns on large screens. Columns will break automatically on smaller screens.',
                     choices: [
                         {
@@ -76,7 +78,6 @@ export const settings = defineSettings({
                     id: IMAGE_POSITION_CHOICE_ID,
                     label: 'Position',
                     type: 'slider',
-                    defaultValue: CaptionPosition.Right,
                     choices: [
                         {
                             value: CaptionPosition.Below,
@@ -101,7 +102,6 @@ export const settings = defineSettings({
                     label: 'Width',
                     type: 'switch',
                     switchLabel: 'Custom',
-                    defaultValue: false,
                     onChange: (bundle) => presetCustomValue(bundle, 'imageWidthPreset', 'customImageWidth', widthMap),
                     on: [
                         {
@@ -121,7 +121,6 @@ export const settings = defineSettings({
                         {
                             id: 'imageWidthPreset',
                             type: 'slider',
-                            defaultValue: '25%',
                             choices: [
                                 {
                                     value: '25%',
@@ -147,7 +146,6 @@ export const settings = defineSettings({
                     id: 'verticalImageAlignment',
                     label: 'Alignment',
                     type: 'slider',
-                    defaultValue: VerticalAlignment.Start,
                     show: (bundle) =>
                         bundle.getBlock(IMAGE_POSITION_CHOICE_ID)?.value === CaptionPosition.Right ||
                         bundle.getBlock(IMAGE_POSITION_CHOICE_ID)?.value === CaptionPosition.Left,
@@ -170,7 +168,6 @@ export const settings = defineSettings({
                     id: 'horizontalImageAlignment',
                     label: 'Alignment',
                     type: 'slider',
-                    defaultValue: HorizontalAlignment.Left,
                     show: (bundle) =>
                         bundle.getBlock(IMAGE_POSITION_CHOICE_ID)?.value === CaptionPosition.Above ||
                         bundle.getBlock(IMAGE_POSITION_CHOICE_ID)?.value === CaptionPosition.Below,
@@ -199,7 +196,7 @@ export const settings = defineSettings({
             label: 'Image',
             blocks: [
                 getBackgroundSettings({ preventDefaultColor: true }),
-                getBorderSettings({ defaultColor: DEFAULT_BORDER_COLOR }),
+                getBorderSettings(),
                 getBorderRadiusSettings(),
             ],
         },
@@ -212,3 +209,5 @@ export const settings = defineSettings({
         },
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

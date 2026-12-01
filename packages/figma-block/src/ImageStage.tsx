@@ -7,16 +7,16 @@ import { DrawFullScreenActionButton, DrawZoomInOutButtons } from './components/I
 import { isZoomable } from './helpers/isZoomable';
 import { getBorderOfBlock } from './helpers/mapCommonStyle';
 import { useImageStage } from './hooks/useImageStage';
-import { DEFAULT_HEIGHT } from './settings';
+import { DEFAULT_HEIGHT, DEFAULTS } from './settings';
 import { type ImageStageProps } from './types';
 
 export const ImageStage = ({
     title,
     url,
-    hasLimitedOptions = true,
+    hasLimitedOptions = DEFAULTS.hasLimitedOptions,
     height = DEFAULT_HEIGHT,
-    hasBorder = false,
-    hasBackground = false,
+    hasBorder = DEFAULTS.hasBorder,
+    hasBackground = DEFAULTS.hasBackground,
     isMobile = false,
     backgroundColor,
     borderColor,

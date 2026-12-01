@@ -27,17 +27,20 @@
             "positioning": {
                 "type": "string",
                 "enum": ["Above", "Below"],
+                "default": "Above",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "security": {
                 "type": "string",
                 "enum": ["Global", "Custom"],
+                "default": "Global",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "downloadable": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             }

@@ -13,9 +13,9 @@ import { type FC, useMemo, useState } from 'react';
 import blockScope from '../block-scope.json';
 
 import { CodeSnippetHeader } from './components/CodeSnippetHeader';
-import { DEFAULT_BORDER_COLOR } from './constants';
 import { useCodeMirrorExtensions } from './hooks/useCodeMirrorExtensions';
 import { useCodeSnippetTheme } from './hooks/useCodeSnippetTheme';
+import { DEFAULTS } from './settings';
 import { type Language, type Settings } from './types';
 
 export const CodeSnippetBlock: FC<BlockProps> = ({ appBridge }) => {
@@ -67,7 +67,7 @@ export const CodeSnippetBlock: FC<BlockProps> = ({ appBridge }) => {
                     fontFamily: 'Menlo, Courier, monospace',
                     fontSize: '12px',
                     border: hasBorder
-                        ? `${borderStyle} ${borderWidth} ${toRgbaString(borderColor || DEFAULT_BORDER_COLOR)}`
+                        ? `${borderStyle} ${borderWidth} ${toRgbaString(borderColor || DEFAULTS.borderColor)}`
                         : 'none',
                     borderRadius: customCornerRadiusStyle.borderRadius,
                 }}

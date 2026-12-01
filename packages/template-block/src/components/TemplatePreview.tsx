@@ -9,7 +9,7 @@ import {
     toRgbaString,
 } from '@frontify/guideline-blocks-settings';
 
-import { DEFAULT_BACKGROUND_COLOR, DEFAULT_BORDER_COLOR } from '../settings';
+import { DEFAULTS } from '../settings';
 import { PreviewHeightType, previewHeightValues } from '../types';
 
 import { PreviewImage } from './PreviewImage';
@@ -47,7 +47,7 @@ export const TemplatePreview = ({
         ? radiusValue_templatePreview
         : radiusStyleMap[radiusChoice_templatePreview];
     const border = hasBorder_templatePreview
-        ? `${borderWidth_templatePreview} ${borderStyle_templatePreview} ${toRgbaString(borderColor_templatePreview || DEFAULT_BORDER_COLOR)}`
+        ? `${borderWidth_templatePreview} ${borderStyle_templatePreview} ${toRgbaString(borderColor_templatePreview || DEFAULTS.borderColor_templatePreview)}`
         : 'none';
     const height = isPreviewHeightCustom ? previewHeightCustom : previewHeightValues[previewHeightSimple];
     const enableCta = !isEditing && template !== null;
@@ -61,7 +61,9 @@ export const TemplatePreview = ({
                     data-test-id="preview-wrapper"
                     style={{
                         ...(hasBackgroundTemplatePreview && {
-                            ...getBackgroundColorStyles(backgroundColorTemplatePreview || DEFAULT_BACKGROUND_COLOR),
+                            ...getBackgroundColorStyles(
+                                backgroundColorTemplatePreview || DEFAULTS.backgroundColorTemplatePreview
+                            ),
                         }),
                         borderRadius,
                         border,

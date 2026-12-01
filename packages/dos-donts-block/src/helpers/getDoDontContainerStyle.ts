@@ -1,6 +1,6 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import { DEFAULT_BACKGROUND_COLOR, DEFAULT_BORDER_COLOR } from '../settings';
+import { DEFAULTS } from '../settings';
 import { type Settings } from '../types';
 
 export const getDoDontContainerStyle = (blockSettings: Settings) => {
@@ -24,7 +24,7 @@ export const getDoDontContainerStyle = (blockSettings: Settings) => {
         hasRadius,
         radiusChoice,
         radiusValue,
-        resolvedBackgroundColor: backgroundColor || DEFAULT_BACKGROUND_COLOR,
-        resolvedBorderColor: borderColor || DEFAULT_BORDER_COLOR,
+        resolvedBackgroundColor: backgroundColor || DEFAULTS.backgroundColor,
+        resolvedBorderColor: borderColor || DEFAULTS.borderColor,
     };
 };

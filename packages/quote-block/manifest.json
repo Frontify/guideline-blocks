@@ -70,16 +70,19 @@
             "type": {
                 "type": "string",
                 "enum": ["QuotationMarks", "Indentation"],
+                "default": "QuotationMarks",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "isCustomQuoteStyleLeft": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "isCustomQuoteStyleRight": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -99,6 +102,7 @@
                     "None",
                     "Custom"
                 ],
+                "default": "DoubleUp",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -118,10 +122,16 @@
                     "None",
                     "Custom"
                 ],
+                "default": "None",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "showAuthor": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "showAuthor": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "authorName": {
                 "type": "string",
                 "frontify-serializable": true,
@@ -132,19 +142,27 @@
             "textAlignment": {
                 "type": "string",
                 "enum": ["left", "center", "right"],
+                "default": "left",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "quotationMarksAnchoring": {
                 "type": "string",
                 "enum": ["fullWidth", "hugText"],
+                "default": "fullWidth",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "isCustomSize": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "isCustomSize": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "sizeChoice": {
                 "type": "string",
                 "enum": ["SmallSize", "MediumSize", "LargeSize"],
+                "default": "LargeSize",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -154,23 +172,46 @@
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "isCustomQuotesColor": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "quotesColor": { "$ref": "#/$defs/color" },
-            "showAccentLine": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "isCustomQuotesColor": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "quotesColor": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 179, "green": 181, "blue": 181, "alpha": 1, "name": "Light Grey" }
+            },
+            "showAccentLine": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "lineType": {
                 "type": "string",
                 "enum": ["solid", "dashed", "dotted"],
+                "default": "solid",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "lineWidthValue": {
                 "type": "string",
+                "default": "2px",
                 "pattern": "^[0-9]+px$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "isCustomLineColor": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "accentLineColor": { "$ref": "#/$defs/color" }
+            "isCustomLineColor": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "accentLineColor": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 179, "green": 181, "blue": 181, "alpha": 1, "name": "Light Grey" }
+            }
         }
     }
 }

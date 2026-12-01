@@ -61,58 +61,77 @@
         "properties": {
             "chars": {
                 "type": "string",
+                "default": "Aa, Bb, Cc, Dd, Ee, Ff, Gg, Hh, Ii, Jj, Kk, Ll, Mm, Nn, Oo, Pp, Qq, Rr, Ss, Tt, Uu, Vv, Ww, Xx, Yy, Zz, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "fontFamily": {
                 "type": "string",
+                "default": "inherit",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "fontWeight": {
                 "type": "string",
+                "default": "normal",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "fontSize": {
                 "type": "string",
+                "default": "40px",
                 "pattern": "^[0-9]+px$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "fontColor": { "$ref": "#/$defs/color" },
+            "fontColor": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 0, "green": 0, "blue": 0, "alpha": 1, "name": "Black" }
+            },
             "hasBackground": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "backgroundColor": { "$ref": "#/$defs/color" },
+            "backgroundColor": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 255, "green": 255, "blue": 255, "alpha": 1, "name": "White" }
+            },
             "hasBorder": {
                 "type": "boolean",
+                "default": true,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "borderStyle": {
                 "type": "string",
                 "enum": ["Solid", "Dotted", "Dashed"],
+                "default": "Solid",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "borderWidth": {
                 "type": "string",
+                "default": "1px",
                 "pattern": "^[0-9]+px$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "borderColor": { "$ref": "#/$defs/color" },
+            "borderColor": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 0, "green": 0, "blue": 0, "alpha": 1, "name": "Black" }
+            },
             "hasRadius": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "radiusChoice": {
                 "type": "string",
                 "enum": ["None", "Small", "Medium", "Large"],
+                "default": "None",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
