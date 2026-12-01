@@ -7,23 +7,27 @@
             "alignment": {
                 "type": "string",
                 "enum": ["Left", "Right", "Center"],
+                "default": "Left",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "style": {
                 "type": "string",
                 "enum": ["Dashed", "Solid", "Dotted"],
+                "default": "Solid",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "isLine": {
                 "type": "string",
                 "enum": ["NoLine", "Solid"],
+                "default": "Solid",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "color": {
                 "type": ["null", "object"],
+                "default": { "red": 213, "green": 214, "blue": 214, "alpha": 1, "name": "Light Grey" },
                 "required": ["red", "green", "blue"],
                 "additionalProperties": false,
                 "properties": {
@@ -35,7 +39,12 @@
                 },
                 "frontify-api-read": true
             },
-            "isWidthCustom": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "isWidthCustom": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "widthCustom": {
                 "type": "string",
                 "pattern": "^([1-9]?[0-9]|100)%$",
@@ -45,10 +54,16 @@
             "widthSimple": {
                 "type": "string",
                 "enum": ["10%", "25%", "50%", "100%"],
+                "default": "100%",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "isHeightCustom": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "isHeightCustom": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "heightCustom": {
                 "type": "string",
                 "pattern": "^[0-9]+px$",
@@ -58,11 +73,13 @@
             "heightSimple": {
                 "type": "string",
                 "enum": ["Small", "Medium", "Large"],
+                "default": "Small",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "thickness": {
                 "type": "string",
+                "default": "1px",
                 "pattern": "^[0-9]+px$",
                 "frontify-api-read": true,
                 "frontify-api-write": true

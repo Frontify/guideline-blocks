@@ -43,6 +43,13 @@ through `POST /api/marketplace/app/manifest/validate`.
 
   `api-read`, `api-write`, `translatable`, `machine-translatable` and `serializable` bubble up: `true` on a
   nested property marks every ancestor that does not set the keyword itself (an explicit `false` stops it).
+- `default` on a property is the setting's default and the only place it is declared. The server does not apply
+  it (a no-op for validation and storage); the web app gets it through the settings structure when a block is
+  inserted, and API clients such as the MCP read it from the published schema to create blocks that look like
+  editor-created ones. It must validate against its own property schema (`$ref` siblings are fine in 2020-12).
+  `withSchemaDefaults` and `getSettingsDefaults` from `@frontify/guideline-blocks-shared` hand it to `settings.ts`
+  and the component (AGENTS.md › Defaults). Give every setting the sidebar shows a default, including the ids that
+  `getBorderSettings` and the other helpers generate (`hasBorder_blocks`, `borderWidth_blocks`, …).
 - Validation happens **server-side**: `pnpm verify-manifest` (needs `FRONTIFY_ACCESS_TOKEN` /
   `FRONTIFY_INSTANCE_URL`; CI has them), and `frontify-cli deploy` runs it before building. Unknown `frontify-*`
   keys and wrong value types are rejected, and the legacy top-level `i18nFields` / `searchFields` are not allowed

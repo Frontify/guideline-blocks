@@ -1,7 +1,10 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { type Bundle } from '@frontify/guideline-blocks-settings';
+import { expectSettingsDefaults } from '@frontify/guideline-blocks-shared/testing';
 import { describe, expect, it } from 'vitest';
+
+import manifest from '../manifest.json';
 
 import { settings } from './settings';
 import { GroupArrangement } from './types';
@@ -32,7 +35,11 @@ const SIDE_BY_SIDE = { isGroupedByType: true, groupArrangement: GroupArrangement
 // The arrangement keeps its value when the switch is turned off again.
 const SWITCHED_OFF = { isGroupedByType: false, groupArrangement: GroupArrangement.SideBySide };
 
-describe("Dos & Don'ts settings", () => {
+describe('settings', () => {
+    it('should take every default from manifest.json', () => {
+        expectSettingsDefaults(manifest, settings);
+    });
+
     it('should offer the arrangement only while grouping is switched on', () => {
         const groupSwitch = getLayoutBlock('isGroupedByType');
 

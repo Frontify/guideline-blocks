@@ -7,9 +7,13 @@ import {
     maximumNumericalRule,
     presetCustomValue,
 } from '@frontify/guideline-blocks-settings';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
 
-import { DEFAULT_HEIGHT_VALUE, DEFAULT_ORIENTATION_VALUE } from './constants';
-import { GradientHeight, GradientOrientation, gradientHeightValues } from './types';
+import manifest from '../manifest.json';
+
+import { GradientHeight, GradientOrientation, type Settings, gradientHeightValues } from './types';
+
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
 
 export const IS_CUSTOM_HEIGHT_ID = 'isHeightCustom';
 export const HEIGHT_CUSTOM_ID = 'heightCustom';
@@ -19,7 +23,7 @@ export const IS_CUSTOM_ORIENTATION_ID = 'isOrientationCustom';
 export const ORIENTATION_CUSTOM_ID = 'orientationCustom';
 export const ORIENTATION_SIMPLE_ID = 'orientationSimple';
 
-export const settings = defineSettings({
+const settingsStructure = defineSettings({
     basics: [
         {
             id: 'gradientInspect',
@@ -30,7 +34,6 @@ export const settings = defineSettings({
                     id: 'displayCss',
                     label: 'Display CSS Code',
                     type: 'switch',
-                    defaultValue: false,
                 },
             ],
         },
@@ -47,7 +50,6 @@ export const settings = defineSettings({
                     label: 'Height',
                     switchLabel: 'Custom',
                     info: 'Determines the block height.',
-                    defaultValue: false,
                     onChange: (bundle) =>
                         presetCustomValue(bundle, HEIGHT_SIMPLE_ID, HEIGHT_CUSTOM_ID, gradientHeightValues),
                     on: [
@@ -64,7 +66,6 @@ export const settings = defineSettings({
                         {
                             id: HEIGHT_SIMPLE_ID,
                             type: 'segmentedControls',
-                            defaultValue: DEFAULT_HEIGHT_VALUE,
                             choices: [
                                 {
                                     label: 'S',
@@ -88,7 +89,6 @@ export const settings = defineSettings({
                     label: 'Orientation',
                     switchLabel: 'Custom',
                     info: 'Determines the block orientation.',
-                    defaultValue: false,
                     on: [
                         {
                             id: ORIENTATION_CUSTOM_ID,
@@ -102,7 +102,6 @@ export const settings = defineSettings({
                         {
                             id: ORIENTATION_SIMPLE_ID,
                             type: 'segmentedControls',
-                            defaultValue: DEFAULT_ORIENTATION_VALUE,
                             choices: [
                                 {
                                     icon: 'ArrowBidirectionalHorizontal16',
@@ -120,3 +119,5 @@ export const settings = defineSettings({
         },
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

@@ -31,6 +31,7 @@ import { CONTAINER_SMALL_LIMIT, DONT_ICON_ASSET_KEY, DO_ICON_ASSET_KEY } from '.
 import { getDoDontContainerStyle } from './helpers/getDoDontContainerStyle';
 import { getDoDontGridStyle } from './helpers/getDoDontGridStyle';
 import { useDoDontColorStyle } from './hooks/useDoDontColorStyle';
+import { DEFAULTS } from './settings';
 import {
     BlockMode,
     type ChangeType,
@@ -106,8 +107,8 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         dontIconChoice,
         hasStrikethrough,
         columns,
-        isGroupedByType,
-        groupArrangement,
+        isGroupedByType = DEFAULTS.isGroupedByType,
+        groupArrangement = DEFAULTS.groupArrangement,
         isCustomImageHeight,
         customImageHeightValue,
         imageDisplay,

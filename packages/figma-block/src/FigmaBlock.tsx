@@ -20,7 +20,7 @@ import { FigmaLiveModal } from './components/FigmaLiveModal';
 import { FigmaLivePreview } from './components/FigmaLivePreview';
 import { FigmaEmptyBlock } from './FigmaEmptyBlock';
 import ReferenceErrorMessage from './ReferenceErrorMessage';
-import { ASSET_ID, heights } from './settings';
+import { ASSET_ID, DEFAULTS, heights } from './settings';
 import { BlockPreview, HeightChoices, type Settings } from './types';
 
 export const FigmaBlock = ({ appBridge }: BlockProps): ReactElement => {
@@ -36,17 +36,17 @@ export const FigmaBlock = ({ appBridge }: BlockProps): ReactElement => {
     const safeExternalUrl = typeof asset?.externalUrl === 'string' ? asset.externalUrl : undefined;
 
     const {
-        figmaPreviewId = BlockPreview.Image,
+        figmaPreviewId = DEFAULTS.figmaPreviewId,
         hasBorder = true,
-        isCustomHeight = false,
-        heightValue = heights[HeightChoices.Small],
+        isCustomHeight = DEFAULTS.isCustomHeight,
+        heightValue = DEFAULTS.heightValue,
         heightChoice = HeightChoices.Small,
-        showFigmaLink = true,
-        hasBackground = false,
-        hasLimitedOptions = true,
+        showFigmaLink = DEFAULTS.showFigmaLink,
+        hasBackground = DEFAULTS.hasBackground,
+        hasLimitedOptions = DEFAULTS.hasLimitedOptions,
         borderColor = { red: 0, green: 0, blue: 0, name: 'black' },
-        borderStyle = 'solid',
-        borderWidth = '1px',
+        borderStyle = DEFAULTS.borderStyle,
+        borderWidth = DEFAULTS.borderWidth,
         backgroundColor = { red: 0, green: 0, blue: 0, name: 'black' },
         hasRadius,
         radiusValue,

@@ -1,10 +1,6 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import { GradientHeight, GradientOrientation } from './types';
-
 export const HEIGHT_OF_SQUARE_BADGE = 28;
-export const DEFAULT_HEIGHT_VALUE = GradientHeight.Small;
-export const DEFAULT_ORIENTATION_VALUE = GradientOrientation.Horizontal;
 export const DEFAULT_GRADIENT_COLORS = [
     {
         color: {

@@ -1,19 +1,21 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import { GutterSpacing, defineSettings, getGutterSettings } from '@frontify/guideline-blocks-settings';
+import { defineSettings, getGutterSettings } from '@frontify/guideline-blocks-settings';
+import { withSchemaDefaults } from '@frontify/guideline-blocks-shared';
+
+import manifest from '../manifest.json';
 
 export const PLACEHOLDER = 'Your text here';
 const CUSTOM_GUTTER_ID = 'columnGutterCustom';
 const SIMPLE_GUTTER_ID = 'columnGutterSimple';
 const COLUMN_NR_ID = 'columnNumber';
 
-export const settings = defineSettings({
+const settingsStructure = defineSettings({
     layout: [
         {
             id: COLUMN_NR_ID,
             type: 'segmentedControls',
             label: 'Columns',
-            defaultValue: '1',
             choices: [
                 {
                     value: '1',
@@ -38,7 +40,8 @@ export const settings = defineSettings({
             dependentSettingId: COLUMN_NR_ID,
             spacingChoiceId: SIMPLE_GUTTER_ID,
             spacingCustomId: CUSTOM_GUTTER_ID,
-            defaultValueChoices: GutterSpacing.Auto,
         }),
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

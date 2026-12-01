@@ -3,7 +3,7 @@
 import { BorderStyle, Radius } from '@frontify/guideline-blocks-settings';
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_BACKGROUND_COLOR, DEFAULT_BORDER_COLOR } from '../settings';
+import { DEFAULTS } from '../settings';
 import { type Settings } from '../types';
 
 import { getDoDontContainerStyle } from './getDoDontContainerStyle';
@@ -26,8 +26,8 @@ describe('getDoDontContainerStyle', () => {
     it('resolves the default background and border color when none are set', () => {
         const result = getDoDontContainerStyle(createBlockSettings());
 
-        expect(result.resolvedBackgroundColor).toEqual(DEFAULT_BACKGROUND_COLOR);
-        expect(result.resolvedBorderColor).toEqual(DEFAULT_BORDER_COLOR);
+        expect(result.resolvedBackgroundColor).toEqual(DEFAULTS.backgroundColor);
+        expect(result.resolvedBorderColor).toEqual(DEFAULTS.borderColor);
     });
 
     it('resolves the custom background and border color when set', () => {

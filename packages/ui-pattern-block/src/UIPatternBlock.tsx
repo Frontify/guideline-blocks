@@ -22,8 +22,6 @@ import blockScope from '../block-scope.json';
 import { Captions, CodeEditor, ExternalDependencies, NPMDependencies, ResponsivePreview } from './components';
 import { AttachmentsButton } from './components/AttachmentsButton';
 import {
-    BACKGROUND_COLOR_DEFAULT_VALUE,
-    BORDER_COLOR_DEFAULT_VALUE,
     DEFAULT_BLOCK_SETTINGS,
     EDITOR_CLASSES,
     centeringCss,
@@ -38,7 +36,7 @@ import {
     initialActiveFile,
 } from './helpers';
 import { useDebounce } from './hooks';
-import { ATTACHMENTS_ASSET_ID } from './settings';
+import { ATTACHMENTS_ASSET_ID, DEFAULTS } from './settings';
 import { Alignment, Height, SandpackTemplate, type Settings, TextAlignment, sandpackThemeValues } from './types';
 
 export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps): ReactElement => {
@@ -89,7 +87,7 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
 
     const cssToInject = useMemo(() => {
         const alignmentCss = alignment === Alignment.Center ? centeringCss : '';
-        const backgroundCss = hasBackground ? getBackgroundCss(backgroundColor || BACKGROUND_COLOR_DEFAULT_VALUE) : '';
+        const backgroundCss = hasBackground ? getBackgroundCss(backgroundColor || DEFAULTS.backgroundColor) : '';
         const hasAutoHeight = !isCustomHeight && heightChoice === Height.Auto;
         return getScriptToInject(getCssToInject(hasAutoHeight, alignmentCss, backgroundCss));
     }, [hasBackground, backgroundColor, alignment, isCustomHeight, heightChoice]);
@@ -217,7 +215,7 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
                         data-test-id="ui-pattern-block-wrapper"
                         style={{
                             ...(hasBorder &&
-                                getBorderStyles(borderStyle, borderWidth, borderColor || BORDER_COLOR_DEFAULT_VALUE)),
+                                getBorderStyles(borderStyle, borderWidth, borderColor || DEFAULTS.borderColor)),
                             borderRadius,
                         }}
                         className={joinClassNames([
@@ -249,9 +247,7 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
                                         height: getHeightStyle(isCustomHeight, customHeightValue, heightChoice),
                                         padding: getPaddingStyle(hasCustomPadding, paddingCustom, paddingChoice),
                                         ...(hasBackground && {
-                                            ...getBackgroundColorStyles(
-                                                backgroundColor || BACKGROUND_COLOR_DEFAULT_VALUE
-                                            ),
+                                            ...getBackgroundColorStyles(backgroundColor || DEFAULTS.backgroundColor),
                                             backgroundImage: 'none',
                                         }),
                                     }}

@@ -10,8 +10,18 @@ import {
     numericalOrPixelRule,
     presetCustomValue,
 } from '@frontify/guideline-blocks-settings';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
 
-import { DividerAlignment, DividerHeight, DividerStyle, DividerWidth, dividerHeightValues } from './types';
+import manifest from '../manifest.json';
+
+import {
+    DividerAlignment,
+    DividerHeight,
+    DividerStyle,
+    DividerWidth,
+    type Settings,
+    dividerHeightValues,
+} from './types';
 
 const IS_LINE_ID = 'isLine';
 const WIDTH_SIMPLE_ID = 'widthSimple';
@@ -21,16 +31,7 @@ const HEIGHT_CUSTOM_ID = 'heightCustom';
 const IS_CUSTOM_WIDTH_ID = 'isWidthCustom';
 const THICKNESS_ID = 'thickness';
 
-export const ALIGNMENT_DEFAULT_VALUE = DividerAlignment.Left;
-export const STYLE_DEFAULT_VALUE = DividerStyle.Solid;
-export const HEIGHT_DEFAULT_VALUE = DividerHeight.Small;
-export const COLOR_DEFAULT_RGBA_VALUE = {
-    red: 213,
-    green: 214,
-    blue: 214,
-    alpha: 1,
-    name: 'Light Grey',
-};
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
 
 const lineIsSelected = (bundle: Bundle): boolean => bundle.getBlock(IS_LINE_ID)?.value === DividerStyle.Solid;
 const limitedWidthIsSelected = (bundle: Bundle): boolean =>
@@ -38,13 +39,12 @@ const limitedWidthIsSelected = (bundle: Bundle): boolean =>
         ? bundle.getBlock(WIDTH_CUSTOM_ID)?.value !== DividerWidth['100%']
         : bundle.getBlock(WIDTH_SIMPLE_ID)?.value !== DividerWidth['100%'];
 
-export const settings = defineSettings({
+const settingsStructure = defineSettings({
     main: [
         {
             id: IS_LINE_ID,
             type: 'dropdown',
             size: 'large',
-            defaultValue: DividerStyle.Solid,
             choices: [
                 {
                     value: DividerStyle.NoLine,
@@ -71,7 +71,6 @@ export const settings = defineSettings({
                     type: 'switch',
                     label: 'Width',
                     switchLabel: 'Custom',
-                    defaultValue: false,
                     onChange: (bundle) => presetCustomValue(bundle, WIDTH_SIMPLE_ID, WIDTH_CUSTOM_ID, DividerWidth),
                     on: [
                         {
@@ -87,7 +86,6 @@ export const settings = defineSettings({
                         {
                             id: WIDTH_SIMPLE_ID,
                             type: 'segmentedControls',
-                            defaultValue: DividerWidth['100%'],
                             choices: [
                                 {
                                     value: DividerWidth['10%'],
@@ -114,7 +112,6 @@ export const settings = defineSettings({
                     type: 'segmentedControls',
                     label: 'Alignment',
                     info: 'Anchors the dividing line to the left, centre, or right of the page.',
-                    defaultValue: ALIGNMENT_DEFAULT_VALUE,
                     choices: [
                         {
                             value: DividerAlignment.Left,
@@ -148,7 +145,6 @@ export const settings = defineSettings({
                             ? 'Determines the block height. This will not affect the dividing line in any way.'
                             : 'Determines the block height.';
                     },
-                    defaultValue: false,
                     onChange: (bundle) =>
                         presetCustomValue(bundle, HEIGHT_SIMPLE_ID, HEIGHT_CUSTOM_ID, dividerHeightValues),
                     on: [
@@ -165,7 +161,6 @@ export const settings = defineSettings({
                         {
                             id: HEIGHT_SIMPLE_ID,
                             type: 'segmentedControls',
-                            defaultValue: HEIGHT_DEFAULT_VALUE,
                             choices: [
                                 {
                                     value: DividerHeight.Small,
@@ -201,7 +196,6 @@ export const settings = defineSettings({
                 {
                     id: 'style',
                     type: 'dropdown',
-                    defaultValue: STYLE_DEFAULT_VALUE,
                     choices: [
                         {
                             value: DividerStyle.Solid,
@@ -220,7 +214,6 @@ export const settings = defineSettings({
                 {
                     id: THICKNESS_ID,
                     type: 'input',
-                    defaultValue: '1px',
                     placeholder: 'e.g. 3px',
                     clearable: false,
                     rules: [numericalOrPixelRule, minimumNumericalOrPixelOrAutoRule(1)],
@@ -229,9 +222,10 @@ export const settings = defineSettings({
                 {
                     id: 'color',
                     type: 'colorInput',
-                    defaultValue: COLOR_DEFAULT_RGBA_VALUE,
                 },
             ],
         },
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

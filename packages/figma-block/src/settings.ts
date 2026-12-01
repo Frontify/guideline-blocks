@@ -11,11 +11,16 @@ import {
     minimumNumericalOrPixelOrAutoRule,
     numericalOrPixelRule,
 } from '@frontify/guideline-blocks-settings';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
 
-import { BlockPreview, HeightChoices } from './types';
+import manifest from '../manifest.json';
+
+import { BlockPreview, HeightChoices, type Settings } from './types';
 
 export const ASSET_ID = 'asset';
 export const DEFAULT_HEIGHT = '500px';
+
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
 
 const PREVIEW_MODE = 'figmaPreviewId';
 const HAS_BORDER_ID = 'hasBorder';
@@ -31,13 +36,12 @@ export const heights: Record<HeightChoices, string> = {
     [HeightChoices.Large]: '800px',
 };
 
-export const settings = defineSettings({
+const settingsStructure = defineSettings({
     main: [
         {
             id: PREVIEW_MODE,
             type: 'dropdown',
             size: 'large',
-            defaultValue: BlockPreview.Image,
             choices: [
                 {
                     value: BlockPreview.Image,
@@ -66,7 +70,6 @@ export const settings = defineSettings({
             id: HAS_LIMITED_OPTIONS,
             type: 'switch',
             label: 'Image fixed height',
-            defaultValue: true,
             info: 'The image uploaded will have the same height as in your Figma file.',
             show: (bundle) => bundle.getBlock(PREVIEW_MODE)?.value === BlockPreview.Image,
         },
@@ -75,7 +78,6 @@ export const settings = defineSettings({
             type: 'switch',
             label: 'Height',
             switchLabel: 'Custom',
-            defaultValue: false,
             show: (bundle) =>
                 bundle.getBlock(HAS_LIMITED_OPTIONS)?.value === false ||
                 bundle.getBlock(PREVIEW_MODE)?.value === BlockPreview.Live,
@@ -84,7 +86,6 @@ export const settings = defineSettings({
                     id: HEIGHT_VALUE_ID,
                     type: 'input',
                     placeholder: '50px',
-                    defaultValue: heights[HeightChoices.Small],
                     onChange: (bundle) => {
                         appendUnit(bundle, HEIGHT_VALUE_ID);
                     },
@@ -95,7 +96,6 @@ export const settings = defineSettings({
                 {
                     id: HEIGHT_CHOICE_ID,
                     type: 'segmentedControls',
-                    defaultValue: HeightChoices.Medium,
                     choices: [
                         {
                             value: HeightChoices.Small,
@@ -117,7 +117,6 @@ export const settings = defineSettings({
             id: 'allowFullScreen',
             type: 'switch',
             label: 'Allow full screen',
-            defaultValue: true,
             show: (bundle) =>
                 bundle.getBlock(PREVIEW_MODE)?.value === BlockPreview.Image &&
                 !bundle.getBlock(HAS_LIMITED_OPTIONS)?.value,
@@ -126,7 +125,6 @@ export const settings = defineSettings({
             id: 'allowZooming',
             type: 'switch',
             label: 'Allow zooming',
-            defaultValue: true,
             show: (bundle) =>
                 bundle.getBlock(PREVIEW_MODE)?.value === BlockPreview.Image &&
                 !bundle.getBlock(HAS_LIMITED_OPTIONS)?.value,
@@ -135,7 +133,6 @@ export const settings = defineSettings({
             id: SHOW_FIGMA_LINK_ID,
             type: 'switch',
             label: 'Show Figma Link',
-            defaultValue: true,
             show: (bundle) => bundle.getBlock(PREVIEW_MODE)?.value === BlockPreview.Image,
         },
     ],
@@ -144,20 +141,17 @@ export const settings = defineSettings({
             id: HAS_BACKGROUND_ID,
             type: 'switch',
             label: 'Show Background',
-            defaultValue: false,
             show: (bundle: Bundle): boolean => bundle.getBlock(PREVIEW_MODE)?.value === BlockPreview.Image,
             on: [
                 {
                     id: 'backgroundColor',
                     type: 'colorInput',
-                    defaultValue: { red: 16, green: 16, blue: 16 },
                 },
             ],
         },
         {
             id: HAS_BORDER_ID,
             type: 'switch',
-            defaultValue: false,
             label: 'Show border',
             on: [
                 {
@@ -169,7 +163,6 @@ export const settings = defineSettings({
                         {
                             id: 'borderStyle',
                             type: 'dropdown',
-                            defaultValue: 'solid',
                             size: 'small',
                             choices: [
                                 {
@@ -189,7 +182,6 @@ export const settings = defineSettings({
                         {
                             id: 'borderWidth',
                             type: 'input',
-                            defaultValue: '1px',
                             placeholder: 'e.g. 2px',
                             rules: [numericalOrPixelRule],
                             clearable: false,
@@ -197,7 +189,6 @@ export const settings = defineSettings({
                         {
                             id: 'borderColor',
                             type: 'colorInput',
-                            defaultValue: { red: 0, green: 0, blue: 0 },
                         },
                     ],
                     layout: 'columns',
@@ -210,3 +201,5 @@ export const settings = defineSettings({
         },
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);
