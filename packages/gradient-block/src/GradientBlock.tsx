@@ -9,8 +9,9 @@ import { type MouseEvent, type ReactElement, useState } from 'react';
 import blockScope from '../block-scope.json';
 
 import { AddColorButton, ColorFlyout, ColorTooltip, SquareBadgesRow } from './components';
-import { DEFAULT_GRADIENT_COLORS, DEFAULT_HEIGHT_VALUE, DEFAULT_ORIENTATION_VALUE } from './constants';
+import { DEFAULT_GRADIENT_COLORS } from './constants';
 import { parseGradientColorsToCss, toHex6or8String } from './helpers';
+import { DEFAULTS } from './settings';
 import { type GradientColor, type Settings, gradientHeightValues, gradientOrientationValues } from './types';
 
 export const GradientBlock = ({ appBridge }: BlockProps): ReactElement => {
@@ -48,11 +49,11 @@ export const GradientBlock = ({ appBridge }: BlockProps): ReactElement => {
 
     const gradientOrientation = isOrientationCustom
         ? orientationCustom
-        : gradientOrientationValues[orientationSimple ?? DEFAULT_ORIENTATION_VALUE];
+        : gradientOrientationValues[orientationSimple ?? DEFAULTS.orientationSimple];
 
     const gradientBlockHeight = isHeightCustom
         ? heightCustom
-        : gradientHeightValues[heightSimple ?? DEFAULT_HEIGHT_VALUE];
+        : gradientHeightValues[heightSimple ?? DEFAULTS.heightSimple];
 
     const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
         if (showColorModal) {

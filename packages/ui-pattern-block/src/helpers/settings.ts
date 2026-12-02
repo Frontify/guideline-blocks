@@ -1,67 +1,22 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import { BorderStyle, Radius } from '@frontify/guideline-blocks-settings';
-
-import {
-    Alignment,
-    Height,
-    Padding,
-    Preprocessor,
-    SandpackTemplate,
-    SandpackTheme,
-    type TemplateDependencies,
-    type TemplateFiles,
-    TextAlignment,
-} from '../types';
-
-export const BACKGROUND_COLOR_DEFAULT_VALUE = {
-    red: 241,
-    green: 241,
-    blue: 241,
-    alpha: 1,
-};
-
-export const BORDER_COLOR_DEFAULT_VALUE = {
-    red: 8,
-    green: 8,
-    blue: 8,
-    alpha: 0.15,
-};
-
-export const BORDER_WIDTH_DEFAULT_VALUE = '1px';
+import { DEFAULTS } from '../settings';
+import { type TemplateDependencies, type TemplateFiles } from '../types';
 
 export const DEFAULT_BLOCK_SETTINGS = {
-    sandpackTemplate: SandpackTemplate.Vanilla,
-    sandpackTheme: SandpackTheme.GithubLight,
-    preprocessor: Preprocessor.None,
+    ...DEFAULTS,
     files: {} as TemplateFiles,
-    alignment: Alignment.Left,
-    labelPosition: TextAlignment.Top,
     dependencies: {} as TemplateDependencies,
-    paddingChoice: Padding.None,
     paddingCustom: '0px',
-    hasCustomPadding: false,
-    heightChoice: Height.Auto,
-    customHeightValue: '60px',
-    isCustomHeight: false,
-    showResetButton: true,
-    showSandboxLink: true,
-    showResponsivePreview: true,
-    showCode: true,
-    isCodeEditable: false,
-    showNpmDependencies: true,
-    showExternalDependencies: true,
-    shouldCollapseCodeByDefault: false,
-    shouldCollapseDependenciesByDefault: true,
-    backgroundColor: BACKGROUND_COLOR_DEFAULT_VALUE,
-    hasBackground: false,
-    borderColor: BORDER_COLOR_DEFAULT_VALUE,
-    borderStyle: BorderStyle.Solid,
-    borderWidth: BORDER_WIDTH_DEFAULT_VALUE,
-    hasBorder: true,
-    hasRadius: false,
-    radiusChoice: Radius.Medium,
     radiusValue: 4,
     description: undefined,
     title: undefined,
+    // These disagree with the manifest defaults (`false`) and have since the block was introduced. The sidebar writes
+    // `false` into new blocks, so only a block stored without the key reaches this fallback; it stays `true` so such
+    // blocks keep rendering as they do today.
+    showResetButton: true,
+    showSandboxLink: true,
+    showNpmDependencies: true,
+    showExternalDependencies: true,
+    shouldCollapseDependenciesByDefault: true,
 };

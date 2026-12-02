@@ -10,13 +10,12 @@ import {
     radiusStyleMap,
 } from '@frontify/guideline-blocks-settings';
 import { StyleProvider } from '@frontify/guideline-blocks-shared';
-import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import blockScope from '../block-scope.json';
 
 import { CalloutIcon } from './components/CalloutIcon';
 import { computeStyles } from './helpers/color';
-import { isThemeEnabled } from './helpers/theme';
 import { getOverwrittenThemeSettings } from './helpers/theme-settings';
 import { ICON_ASSET_ID } from './settings';
 import { Appearance, type BlockSettings, Icon, Width, alignmentMap, outerWidthMap, paddingMap } from './types';
@@ -28,21 +27,11 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
     const { type, appearance } = blockSettings;
     const isEditing = useEditorState(appBridge);
     const hostElement = useRef<HTMLDivElement>(null);
-    const isTheme = isThemeEnabled();
 
     const { blockAssets, deleteAssetIdsFromKey } = useBlockAssets(appBridge);
     const customIcon = blockAssets?.[ICON_ASSET_ID]?.[0];
 
-    const designSettingsStyleTagRef = useRef<HTMLElement | null>(null);
-
-    useEffect(() => {
-        if (hostElement.current) {
-            designSettingsStyleTagRef.current = isTheme
-                ? (hostElement.current?.closest('[data-section]')?.firstChild as HTMLElement)
-                : document.getElementById('design-settings');
-        }
-        // oxlint-disable-next-line @eslint-react/exhaustive-deps
-    }, []);
+    const sectionStyleTagRef = useRef<HTMLElement | null>(null);
 
     const updateStyles = useCallback(() => {
         const { backgroundColor: newBgColor, textColor: newTextColor } = computeStyles(
@@ -62,19 +51,20 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
         }
     }, [blockSettings.iconSwitch, customIcon, deleteAssetIdsFromKey, isEditing]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
+        if (!sectionStyleTagRef.current && hostElement.current) {
+            sectionStyleTagRef.current = hostElement.current.closest('[data-section]')?.firstChild as HTMLElement;
+        }
+
         updateStyles();
 
-        if (!designSettingsStyleTagRef.current) {
+        if (!sectionStyleTagRef.current) {
             return;
         }
 
         const styleChangeObserver = new MutationObserver(() => updateStyles());
 
-        styleChangeObserver.observe(designSettingsStyleTagRef.current, {
-            childList: !isTheme,
-            attributes: true,
-        });
+        styleChangeObserver.observe(sectionStyleTagRef.current, { attributes: true });
 
         return () => {
             styleChangeObserver.disconnect();

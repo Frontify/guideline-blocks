@@ -27,16 +27,8 @@ import { type FC, useCallback, useEffect } from 'react';
 import blockScope from '../block-scope.json';
 
 import { QuoteBlockIcon } from './QuoteBlockIcon';
-import { CUSTOM_QUOTE_STYLE_LEFT_ID, CUSTOM_QUOTE_STYLE_RIGHT_ID, DEFAULT_COLOR_VALUE } from './settings';
-import {
-    LineType,
-    QuotationMarksAnchoring,
-    QuoteSize,
-    QuoteStyle,
-    QuoteType,
-    type Settings,
-    quoteSizeMap,
-} from './types';
+import { CUSTOM_QUOTE_STYLE_LEFT_ID, CUSTOM_QUOTE_STYLE_RIGHT_ID, DEFAULTS } from './settings';
+import { QuotationMarksAnchoring, QuoteSize, QuoteStyle, QuoteType, type Settings, quoteSizeMap } from './types';
 import { flexBoxAlignmentClassNames, textAlignmentClassNames } from './utilities';
 
 const customPlugins = new PluginComposer();
@@ -82,21 +74,21 @@ export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
     const isQuotationMarkType = blockSettings.type !== QuoteType.Indentation;
     const isFullWidth =
         blockSettings.quotationMarksAnchoring !== QuotationMarksAnchoring.HugText && isQuotationMarkType;
-    const textAlignment = !isQuotationMarkType ? 'left' : (blockSettings.textAlignment ?? 'left');
+    const textAlignment = !isQuotationMarkType ? 'left' : (blockSettings.textAlignment ?? DEFAULTS.textAlignment);
 
     const themeStyle = getComputedStyle(document.body);
     const iconColor = blockSettings.isCustomQuotesColor
-        ? toRgbaString(blockSettings.quotesColor ?? DEFAULT_COLOR_VALUE)
-        : (themeStyle.getPropertyValue(`${THEME_PREFIX}quote-color`) ?? toRgbaString(DEFAULT_COLOR_VALUE));
+        ? toRgbaString(blockSettings.quotesColor ?? DEFAULTS.quotesColor)
+        : (themeStyle.getPropertyValue(`${THEME_PREFIX}quote-color`) ?? toRgbaString(DEFAULTS.quotesColor));
 
     const accentLineColor = blockSettings.isCustomLineColor
-        ? toRgbaString(blockSettings.accentLineColor ?? DEFAULT_COLOR_VALUE)
-        : (themeStyle.getPropertyValue(`${THEME_PREFIX}quote-color`) ?? toRgbaString(DEFAULT_COLOR_VALUE));
+        ? toRgbaString(blockSettings.accentLineColor ?? DEFAULTS.accentLineColor)
+        : (themeStyle.getPropertyValue(`${THEME_PREFIX}quote-color`) ?? toRgbaString(DEFAULTS.accentLineColor));
 
     const borderStyles = blockSettings.showAccentLine
         ? {
-              borderLeftStyle: blockSettings.lineType ?? LineType.Solid,
-              borderLeftWidth: blockSettings.lineWidthValue ?? '2px',
+              borderLeftStyle: blockSettings.lineType ?? DEFAULTS.lineType,
+              borderLeftWidth: blockSettings.lineWidthValue ?? DEFAULTS.lineWidthValue,
               borderLeftColor: accentLineColor,
           }
         : undefined;
@@ -131,7 +123,7 @@ export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
                             quoteStyle={
                                 blockSettings.isCustomQuoteStyleLeft
                                     ? QuoteStyle.Custom
-                                    : (blockSettings.quoteStyleLeft ?? QuoteStyle.DoubleUp)
+                                    : (blockSettings.quoteStyleLeft ?? DEFAULTS.quoteStyleLeft)
                             }
                         />
                     )}
@@ -179,7 +171,7 @@ export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
                             quoteStyle={
                                 blockSettings.isCustomQuoteStyleRight
                                     ? QuoteStyle.Custom
-                                    : (blockSettings.quoteStyleRight ?? QuoteStyle.None)
+                                    : (blockSettings.quoteStyleRight ?? DEFAULTS.quoteStyleRight)
                             }
                             position="bottom"
                         />

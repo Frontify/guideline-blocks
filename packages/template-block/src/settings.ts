@@ -16,6 +16,9 @@ import {
     presetCustomValue,
     radiusStyleMap,
 } from '@frontify/guideline-blocks-settings';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
+
+import manifest from '../manifest.json';
 
 import { TEMPLATE_BLOCK_SETTING_ID } from './constants';
 import {
@@ -23,6 +26,7 @@ import {
     PreviewDisplayType,
     PreviewHeightType,
     PreviewType,
+    type Settings,
     TemplateEditing,
     TextPositioningType,
     TextRatioType,
@@ -30,10 +34,9 @@ import {
     previewHeightValues,
 } from './types';
 
-export const DEFAULT_BACKGROUND_COLOR = { red: 255, green: 255, blue: 255, alpha: 0 };
-export const DEFAULT_BORDER_COLOR = { red: 234, green: 235, blue: 235, alpha: 1 };
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
 
-export const settings = defineSettings({
+const settingsStructure = defineSettings({
     main: [],
     basics: [
         {
@@ -45,7 +48,6 @@ export const settings = defineSettings({
         {
             id: 'hasPageCount',
             type: 'switch',
-            defaultValue: false,
             label: 'Show page count',
             info: 'Show or hide the page count indicator',
         },
@@ -67,7 +69,6 @@ export const settings = defineSettings({
                     value: PreviewType.None,
                 },
             ],
-            defaultValue: PreviewType.Template,
             showForTranslations: true,
         },
         {
@@ -92,7 +93,6 @@ export const settings = defineSettings({
                         { label: 'Simple', value: TemplateEditing.Simple },
                         { label: 'Advanced', value: TemplateEditing.Advanced },
                     ],
-                    defaultValue: TemplateEditing.Advanced,
                     showForTranslations: true,
                 },
                 {
@@ -140,7 +140,6 @@ export const settings = defineSettings({
                     id: 'textPositioning',
                     label: 'Positioning',
                     type: 'slider',
-                    defaultValue: TextPositioningType.Right,
                     info: "Where the UI elements are in relation to one another. Some settings won't apply if the container is too narrow.",
                     choices: [
                         {
@@ -165,7 +164,6 @@ export const settings = defineSettings({
                     id: 'textRatio',
                     label: 'Ratio',
                     type: 'slider',
-                    defaultValue: TextRatioType.OneHalf,
                     info: "The text to image width ratio. Some settings won't apply if the container is too narrow.",
                     show: (bundle: Bundle) => {
                         const textPositioning = bundle.getBlock('textPositioning')?.value;
@@ -201,7 +199,6 @@ export const settings = defineSettings({
                     id: 'textAnchoringVertical',
                     type: 'slider',
                     label: 'Vertical alignment',
-                    defaultValue: AnchoringType.Start,
                     show: (bundle: Bundle) => {
                         const textPositioning = bundle.getBlock('textPositioning')?.value;
                         return (
@@ -228,7 +225,6 @@ export const settings = defineSettings({
                     id: 'textAnchoringHorizontal',
                     type: 'slider',
                     label: 'Horizontal alignment',
-                    defaultValue: AnchoringType.Start,
                     show: (bundle: Bundle) => {
                         const textPositioning = bundle.getBlock('textPositioning')?.value;
                         return (
@@ -265,7 +261,6 @@ export const settings = defineSettings({
                     label: 'Height',
                     switchLabel: 'Custom',
                     info: 'Determines the preview height.',
-                    defaultValue: false,
                     onChange: (bundle) => {
                         presetCustomValue(bundle, 'previewHeightSimple', 'previewHeightCustom', previewHeightValues);
                     },
@@ -285,7 +280,6 @@ export const settings = defineSettings({
                         {
                             id: 'previewHeightSimple',
                             type: 'slider',
-                            defaultValue: PreviewHeightType.Auto,
                             choices: [
                                 {
                                     value: PreviewHeightType.Auto,
@@ -311,7 +305,6 @@ export const settings = defineSettings({
                     id: 'previewDisplay',
                     type: 'slider',
                     label: 'Display',
-                    defaultValue: PreviewDisplayType.Fit,
                     show: (bundle: Bundle) => bundle.getBlock('previewHeightSimple')?.value !== PreviewHeightType.Auto,
                     choices: [
                         {
@@ -328,7 +321,6 @@ export const settings = defineSettings({
                     id: 'previewImageAnchoring',
                     type: 'slider',
                     label: 'Image anchoring',
-                    defaultValue: AnchoringType.Center,
                     show: (bundle: Bundle) =>
                         bundle.getBlock('previewHeightSimple')?.value !== PreviewHeightType.Auto &&
                         bundle.getBlock('previewDisplay')?.value === PreviewDisplayType.Fit,
@@ -360,7 +352,6 @@ export const settings = defineSettings({
                     id: 'buttonStyle',
                     type: 'dropdown',
                     size: 'small',
-                    defaultValue: 'primary',
                     label: 'Style',
                     choices: [
                         {
@@ -385,16 +376,11 @@ export const settings = defineSettings({
             label: 'Card',
             blocks: [
                 {
-                    ...getBackgroundSettings({
-                        defaultValue: true,
-                        defaultColor: DEFAULT_BACKGROUND_COLOR,
-                    }),
+                    ...getBackgroundSettings(),
                 },
                 {
                     ...getBorderSettings({
                         id: 'blockCard',
-                        defaultValue: true,
-                        defaultColor: DEFAULT_BORDER_COLOR,
                     }),
                 },
                 {
@@ -421,15 +407,11 @@ export const settings = defineSettings({
                 {
                     ...getBackgroundSettings({
                         id: 'TemplatePreview',
-                        defaultValue: true,
-                        defaultColor: DEFAULT_BACKGROUND_COLOR,
                     }),
                 },
                 {
                     ...getBorderSettings({
                         id: 'templatePreview',
-                        defaultValue: true,
-                        defaultColor: DEFAULT_BORDER_COLOR,
                     }),
                 },
                 {
@@ -446,3 +428,5 @@ export const settings = defineSettings({
         },
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

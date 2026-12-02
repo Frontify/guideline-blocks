@@ -123,6 +123,7 @@
             "preview": {
                 "type": "string",
                 "enum": ["none", "template", "custom"],
+                "default": "template",
                 "frontify-translatable": true,
                 "frontify-machine-translatable": false,
                 "frontify-api-read": true,
@@ -131,34 +132,48 @@
             "templateEditing": {
                 "type": "string",
                 "enum": ["simple", "advanced"],
+                "default": "advanced",
                 "frontify-translatable": true,
                 "frontify-machine-translatable": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "hasPageCount": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "hasCustomPaddingValue_blockCard": {
+            "hasPageCount": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "paddingChoice_blockCard": { "$ref": "#/$defs/sizeChoice" },
+            "hasCustomPaddingValue_blockCard": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "paddingChoice_blockCard": { "$ref": "#/$defs/sizeChoice", "default": "Small" },
             "paddingValue_blockCard": { "$ref": "#/$defs/pixelValue" },
             "textPositioning": {
                 "type": "string",
                 "enum": ["bottom", "top", "right", "left"],
+                "default": "right",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "textRatio": {
                 "type": "string",
                 "enum": ["25", "33.3333", "50", "66.6666", "75"],
+                "default": "50",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "textAnchoringVertical": { "$ref": "#/$defs/anchoring" },
-            "textAnchoringHorizontal": { "$ref": "#/$defs/anchoring" },
-            "isPreviewHeightCustom": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "textAnchoringVertical": { "$ref": "#/$defs/anchoring", "default": "start" },
+            "textAnchoringHorizontal": { "$ref": "#/$defs/anchoring", "default": "start" },
+            "isPreviewHeightCustom": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "previewHeightCustom": {
                 "type": "string",
                 "pattern": "^([0-9]+px|auto)$",
@@ -168,43 +183,84 @@
             "previewHeightSimple": {
                 "type": "string",
                 "enum": ["auto", "small", "medium", "large"],
+                "default": "auto",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "previewDisplay": {
                 "type": "string",
                 "enum": ["fit", "fill"],
+                "default": "fit",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "previewImageAnchoring": { "$ref": "#/$defs/anchoring" },
+            "previewImageAnchoring": { "$ref": "#/$defs/anchoring", "default": "center" },
             "buttonStyle": {
                 "type": "string",
                 "enum": ["primary", "secondary", "tertiary"],
+                "default": "primary",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "hasBackground": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "backgroundColor": { "$ref": "#/$defs/color" },
-            "hasBorder_blockCard": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "borderStyle_blockCard": { "$ref": "#/$defs/borderStyle" },
-            "borderWidth_blockCard": { "$ref": "#/$defs/pixelValue" },
-            "borderColor_blockCard": { "$ref": "#/$defs/color" },
-            "hasRadius_blockCard": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "radiusChoice_blockCard": { "$ref": "#/$defs/sizeChoice" },
+            "hasBackground": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "backgroundColor": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 255, "green": 255, "blue": 255, "alpha": 0 }
+            },
+            "hasBorder_blockCard": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "borderStyle_blockCard": { "$ref": "#/$defs/borderStyle", "default": "Solid" },
+            "borderWidth_blockCard": { "$ref": "#/$defs/pixelValue", "default": "1px" },
+            "borderColor_blockCard": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 234, "green": 235, "blue": 235, "alpha": 1 }
+            },
+            "hasRadius_blockCard": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "radiusChoice_blockCard": { "$ref": "#/$defs/sizeChoice", "default": "None" },
             "radiusValue_blockCard": { "$ref": "#/$defs/pixelValue" },
             "hasBackgroundTemplatePreview": {
                 "type": "boolean",
+                "default": true,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "backgroundColorTemplatePreview": { "$ref": "#/$defs/color" },
-            "hasBorder_templatePreview": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "borderStyle_templatePreview": { "$ref": "#/$defs/borderStyle" },
-            "borderWidth_templatePreview": { "$ref": "#/$defs/pixelValue" },
-            "borderColor_templatePreview": { "$ref": "#/$defs/color" },
-            "hasRadius_templatePreview": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "radiusChoice_templatePreview": { "$ref": "#/$defs/sizeChoice" },
+            "backgroundColorTemplatePreview": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 255, "green": 255, "blue": 255, "alpha": 0 }
+            },
+            "hasBorder_templatePreview": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "borderStyle_templatePreview": { "$ref": "#/$defs/borderStyle", "default": "Solid" },
+            "borderWidth_templatePreview": { "$ref": "#/$defs/pixelValue", "default": "1px" },
+            "borderColor_templatePreview": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 234, "green": 235, "blue": 235, "alpha": 1 }
+            },
+            "hasRadius_templatePreview": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "radiusChoice_templatePreview": { "$ref": "#/$defs/sizeChoice", "default": "None" },
             "radiusValue_templatePreview": { "$ref": "#/$defs/pixelValue" }
         }
     }

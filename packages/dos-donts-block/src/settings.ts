@@ -1,6 +1,7 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import {
+    type Bundle,
     type Radius,
     appendUnit,
     defineSettings,
@@ -10,6 +11,9 @@ import {
     presetCustomValue,
     radiusStyleMap,
 } from '@frontify/guideline-blocks-settings';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
+
+import manifest from '../manifest.json';
 
 import {
     BlockMode,
@@ -17,21 +21,26 @@ import {
     DoDontSpacing,
     DoDontStyle,
     GUTTER_VALUES,
+    GroupArrangement,
     IMAGE_HEIGHT_VALUES,
     ImageFitChoice,
     ItemIconChoice,
+    type Settings,
 } from './types';
 
-export const DEFAULT_BACKGROUND_COLOR = { red: 241, green: 241, blue: 241 };
-export const DEFAULT_BORDER_COLOR = { red: 234, green: 235, blue: 235, alpha: 1 };
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
 
-export const settings = defineSettings({
+// Side by side gives each type one column, so the column count does not apply while it is on.
+const isGroupedSideBySide = (bundle: Bundle): boolean =>
+    !!bundle.getBlock('isGroupedByType')?.value &&
+    bundle.getBlock('groupArrangement')?.value === GroupArrangement.SideBySide;
+
+const settingsStructure = defineSettings({
     main: [
         {
             id: 'mode',
             type: 'dropdown',
             size: 'large',
-            defaultValue: BlockMode.TEXT,
             choices: [
                 {
                     value: BlockMode.TEXT,
@@ -56,7 +65,6 @@ export const settings = defineSettings({
                     id: 'style',
                     label: 'Indicator',
                     type: 'segmentedControls',
-                    defaultValue: DoDontStyle.Icons,
                     choices: [
                         {
                             value: DoDontStyle.Icons,
@@ -83,7 +91,6 @@ export const settings = defineSettings({
                 {
                     id: 'hasStrikethrough',
                     type: 'switch',
-                    defaultValue: true,
                     label: 'Strikethrough line',
                 },
             ],
@@ -99,7 +106,6 @@ export const settings = defineSettings({
                     id: 'doIconChoice',
                     type: 'segmentedControls',
                     label: 'Do icon',
-                    defaultValue: ItemIconChoice.CHECKMARK_CIRCLE,
                     choices: [
                         {
                             value: ItemIconChoice.CHECKMARK_CIRCLE,
@@ -115,7 +121,6 @@ export const settings = defineSettings({
                     id: 'dontIconChoice',
                     type: 'segmentedControls',
                     label: "Don't icon",
-                    defaultValue: ItemIconChoice.CROSS_CIRCLE,
                     choices: [
                         {
                             value: ItemIconChoice.CROSS_CIRCLE,
@@ -137,11 +142,32 @@ export const settings = defineSettings({
             label: 'Items',
             blocks: [
                 {
+                    id: 'isGroupedByType',
+                    label: "Group Dos and Don'ts",
+                    type: 'switch',
+                    on: [
+                        {
+                            id: 'groupArrangement',
+                            type: 'segmentedControls',
+                            choices: [
+                                {
+                                    value: GroupArrangement.Stacked,
+                                    label: 'Stacked',
+                                },
+                                {
+                                    value: GroupArrangement.SideBySide,
+                                    label: 'Side by side',
+                                },
+                            ],
+                        },
+                    ],
+                },
+                {
                     id: 'columns',
                     label: 'Columns',
                     type: 'segmentedControls',
-                    defaultValue: '2',
                     info: "The number of columns for Dos and Don'ts. Some settings won't apply if the container is too narrow.",
+                    show: (bundle) => !isGroupedSideBySide(bundle),
                     choices: [
                         {
                             value: '1',
@@ -165,18 +191,17 @@ export const settings = defineSettings({
                     id: 'keepSideBySide',
                     label: 'Always show side by side',
                     type: 'switch',
-                    // oxlint-disable-next-line typescript/no-base-to-string
-                    show: (bundle) => bundle.getBlock('columns')?.value?.toString() === '2',
-                    defaultValue: true,
+                    show: (bundle) =>
+                        // oxlint-disable-next-line typescript/no-base-to-string
+                        bundle.getBlock('columns')?.value?.toString() === '2' && !isGroupedSideBySide(bundle),
                 },
                 {
                     id: 'isCustomColumnGutter',
                     label: 'Column gutter',
                     type: 'switch',
                     switchLabel: 'Custom',
-                    defaultValue: false,
                     info: "An official nerd's term for 'column gap'",
-                    show: (bundle) => bundle.getBlock('columns')?.value !== '1',
+                    show: (bundle) => bundle.getBlock('columns')?.value !== '1' || isGroupedSideBySide(bundle),
                     onChange: (bundle) =>
                         presetCustomValue(bundle, 'columnGutterChoice', 'customColumnGutterValue', GUTTER_VALUES),
                     on: [
@@ -184,7 +209,6 @@ export const settings = defineSettings({
                             id: 'customColumnGutterValue',
                             type: 'input',
                             rules: [numericalOrPixelRule],
-                            defaultValue: '20px',
                             placeholder: '20px',
                             onChange: (bundle) => appendUnit(bundle, 'customColumnGutterValue'),
                         },
@@ -193,7 +217,6 @@ export const settings = defineSettings({
                         {
                             id: 'columnGutterChoice',
                             type: 'segmentedControls',
-                            defaultValue: DoDontSpacing.Medium,
                             choices: [
                                 {
                                     value: DoDontSpacing.Auto,
@@ -225,7 +248,6 @@ export const settings = defineSettings({
                     label: 'Row gutter',
                     type: 'switch',
                     switchLabel: 'Custom',
-                    defaultValue: false,
                     info: "An official nerd's term for 'row gap'",
                     onChange: (bundle) =>
                         presetCustomValue(bundle, 'rowGutterChoice', 'customRowGutterValue', GUTTER_VALUES),
@@ -234,7 +256,6 @@ export const settings = defineSettings({
                             id: 'customRowGutterValue',
                             type: 'input',
                             rules: [numericalOrPixelRule],
-                            defaultValue: '20px',
                             placeholder: '20px',
                             onChange: (bundle) => appendUnit(bundle, 'customRowGutterValue'),
                         },
@@ -243,7 +264,6 @@ export const settings = defineSettings({
                         {
                             id: 'rowGutterChoice',
                             type: 'segmentedControls',
-                            defaultValue: DoDontSpacing.Medium,
                             choices: [
                                 {
                                     value: DoDontSpacing.Auto,
@@ -283,14 +303,12 @@ export const settings = defineSettings({
                     label: 'Image height',
                     type: 'switch',
                     switchLabel: 'Custom',
-                    defaultValue: false,
                     show: (bundle) => bundle.getBlock('mode')?.value === BlockMode.TEXT_AND_IMAGE,
                     on: [
                         {
                             id: 'customImageHeightValue',
                             type: 'input',
                             rules: [numericalOrPixelRule],
-                            defaultValue: '60px',
                             placeholder: '60px',
                             onChange: (bundle) => appendUnit(bundle, 'customImageHeightValue'),
                         },
@@ -299,7 +317,6 @@ export const settings = defineSettings({
                         {
                             id: 'imageHeightChoice',
                             type: 'segmentedControls',
-                            defaultValue: DoDontImageHeight.Medium,
                             choices: [
                                 {
                                     value: DoDontImageHeight.Auto,
@@ -331,7 +348,6 @@ export const settings = defineSettings({
                 {
                     id: 'imageDisplay',
                     type: 'segmentedControls',
-                    defaultValue: ImageFitChoice.FILL,
                     choices: [
                         {
                             value: ImageFitChoice.FILL,
@@ -359,7 +375,6 @@ export const settings = defineSettings({
                 {
                     id: 'hasCustomDoColor',
                     type: 'switch',
-                    defaultValue: false,
                     label: 'Custom Do Color',
                     on: [
                         {
@@ -371,7 +386,6 @@ export const settings = defineSettings({
                 {
                     id: 'hasCustomDontColor',
                     type: 'switch',
-                    defaultValue: false,
                     label: "Custom Don't Color",
                     on: [
                         {
@@ -392,12 +406,10 @@ export const settings = defineSettings({
                     id: 'hasBackground',
                     type: 'switch',
                     label: 'Background',
-                    defaultValue: true,
                     on: [
                         {
                             id: 'backgroundColor',
                             type: 'colorInput',
-                            defaultValue: DEFAULT_BACKGROUND_COLOR,
                         },
                     ],
                     show: (bundle) =>
@@ -409,9 +421,7 @@ export const settings = defineSettings({
                         bundle.getBlock('imageDisplay')?.value === ImageFitChoice.FIT,
                 },
                 {
-                    ...getBorderSettings({
-                        defaultColor: DEFAULT_BORDER_COLOR,
-                    }),
+                    ...getBorderSettings(),
                     show: (bundle) => bundle.getBlock('mode')?.value === BlockMode.TEXT_AND_IMAGE,
                 },
                 {
@@ -428,3 +438,5 @@ export const settings = defineSettings({
         },
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

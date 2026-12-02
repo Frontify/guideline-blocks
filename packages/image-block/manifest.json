@@ -52,6 +52,7 @@
             },
             "hasLink": {
                 "type": "boolean",
+                "default": false,
                 "frontify-translatable": true,
                 "frontify-machine-translatable": false,
                 "frontify-api-read": true,
@@ -86,12 +87,14 @@
             },
             "hasCustomRatio": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "ratioChoice": {
                 "type": "string",
                 "enum": ["none", "1:1", "4:3", "3:2", "16:9"],
+                "default": "none",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -104,6 +107,7 @@
             "autosizing": {
                 "type": "string",
                 "enum": ["none", "fit", "fill"],
+                "default": "none",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -115,23 +119,27 @@
             "alignment": {
                 "type": "string",
                 "enum": ["Left", "Center", "Right"],
+                "default": "Center",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "horizontalAlignment": {
                 "type": "string",
                 "enum": ["top", "center", "bottom"],
+                "default": "center",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "hasCustomPadding": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "paddingChoice": {
                 "type": "string",
                 "enum": ["None", "Small", "Medium", "Large"],
+                "default": "None",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -144,22 +152,26 @@
             "positioning": {
                 "type": "string",
                 "enum": ["Above", "Below", "Left", "Right"],
+                "default": "Below",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "ratio": {
                 "type": "string",
                 "enum": ["1:1", "2:1", "1:2"],
+                "default": "2:1",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "hasBackground": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "backgroundColor": {
                 "type": ["null", "object"],
+                "default": { "red": 255, "green": 255, "blue": 255 },
                 "required": ["red", "green", "blue"],
                 "additionalProperties": false,
                 "properties": {
@@ -200,23 +212,27 @@
             },
             "hasBorder": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "borderStyle": {
                 "type": "string",
                 "enum": ["Solid", "Dotted", "Dashed"],
+                "default": "Solid",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "borderWidth": {
                 "type": "string",
+                "default": "1px",
                 "pattern": "^[0-9]+px$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "borderColor": {
                 "type": ["null", "object"],
+                "default": { "red": 234, "green": 235, "blue": 235, "alpha": 1 },
                 "required": ["red", "green", "blue"],
                 "additionalProperties": false,
                 "properties": {
@@ -257,12 +273,14 @@
             },
             "hasRadius_cornerRadius": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "radiusChoice_cornerRadius": {
                 "type": "string",
                 "enum": ["None", "Small", "Medium", "Large"],
+                "default": "None",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -275,16 +293,19 @@
             "security": {
                 "type": "string",
                 "enum": ["Global", "Custom"],
+                "default": "Global",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "assetViewerEnabled": {
                 "type": "boolean",
+                "default": true,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "downloadable": {
                 "type": "boolean",
+                "default": false,
                 "frontify-api-read": true,
                 "frontify-api-write": true
             }

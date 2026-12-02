@@ -44,7 +44,12 @@
         "required": [],
         "additionalProperties": false,
         "properties": {
-            "displayCss": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "displayCss": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "gradientColors": {
                 "type": "array",
                 "items": {
@@ -63,7 +68,12 @@
                     }
                 }
             },
-            "isHeightCustom": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "isHeightCustom": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "heightCustom": {
                 "type": "string",
                 "pattern": "^([0-9]+px|auto)$",
@@ -73,10 +83,16 @@
             "heightSimple": {
                 "type": "string",
                 "enum": ["s", "m", "l"],
+                "default": "s",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "isOrientationCustom": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "isOrientationCustom": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "orientationCustom": {
                 "type": "string",
                 "pattern": "^([0-9]|[1-8][0-9]|90)$",
@@ -86,6 +102,7 @@
             "orientationSimple": {
                 "type": "string",
                 "enum": ["0", "90"],
+                "default": "90",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             }

@@ -32,16 +32,15 @@ import { DownloadAndAttachments } from './components/DownloadAndAttachments';
 import { Image } from './components/Image';
 import { ImageCaption } from './components/ImageCaption';
 import { UploadPlaceholder } from './components/UploadPlaceholder';
-import { DEFAULT_IMAGE_BLOCK_SETTINGS } from './const';
 import { getDownloadAriaLabel } from './helpers/getDownloadAriaLabel';
-import { ALLOWED_EXTENSIONS, ATTACHMENTS_ASSET_ID, IMAGE_ID } from './settings';
+import { ALLOWED_EXTENSIONS, ATTACHMENTS_ASSET_ID, DEFAULTS, IMAGE_ID } from './settings';
 import { CaptionPosition, type Settings, imageRatioValues, mapCaptionPositionClasses } from './types';
 
 export const ImageBlock = ({ appBridge }: BlockProps) => {
     const { assetViewerEnabled: isAssetViewerEnabled, assetDownloadEnabled: isAssetDownloadable } =
         useBlockPrivacySettings(appBridge, { assetViewerId: 'assetViewerEnabled', downloadableId: 'downloadable' });
     const [_blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
-    const blockSettings = { ...DEFAULT_IMAGE_BLOCK_SETTINGS, ..._blockSettings };
+    const blockSettings = { ...DEFAULTS, ..._blockSettings };
     // oxlint-disable-next-line @eslint-react/use-state
     const [titleKey, setTitleKey] = useState(generateRandomId());
     const { openAssetChooser, closeAssetChooser } = useAssetChooser(appBridge);
@@ -57,7 +56,7 @@ export const ImageBlock = ({ appBridge }: BlockProps) => {
     const [openFileDialog, { selectedFiles }] = useFileInput({
         accept: getMimeType(ALLOWED_EXTENSIONS).join(','),
     });
-    const [uploadFile, { results: uploadResults, doneAll }] = useAssetUpload({
+    const [uploadFile, { results: uploadResults, doneAll }] = useAssetUpload(appBridge, {
         onUploadProgress: () => !isLoading && setIsLoading(true),
     });
 

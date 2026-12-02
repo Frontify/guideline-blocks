@@ -103,32 +103,80 @@
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "showThumbnails": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "showCount": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "showThumbnails": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "showCount": { "type": "boolean", "default": true, "frontify-api-read": true, "frontify-api-write": true },
             "assetCountColor": {
                 "type": "string",
                 "enum": ["inherit", "override"],
+                "default": "inherit",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "countCustomColor": { "$ref": "#/$defs/color" },
-            "hasBackgroundBlocks": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "backgroundColorBlocks": { "$ref": "#/$defs/color" },
-            "hasBorder_blocks": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "borderStyle_blocks": { "$ref": "#/$defs/borderStyle" },
-            "borderWidth_blocks": { "$ref": "#/$defs/pixelValue" },
-            "borderColor_blocks": { "$ref": "#/$defs/color" },
-            "hasRadius_blocks": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "radiusChoice_blocks": { "$ref": "#/$defs/sizeChoice" },
+            "hasBackgroundBlocks": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "backgroundColorBlocks": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 241, "green": 241, "blue": 241, "alpha": 1 }
+            },
+            "hasBorder_blocks": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "borderStyle_blocks": { "$ref": "#/$defs/borderStyle", "default": "Solid" },
+            "borderWidth_blocks": { "$ref": "#/$defs/pixelValue", "default": "1px" },
+            "borderColor_blocks": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 230, "green": 230, "blue": 230, "alpha": 1 }
+            },
+            "hasRadius_blocks": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "radiusChoice_blocks": { "$ref": "#/$defs/sizeChoice", "default": "None" },
             "radiusValue_blocks": { "$ref": "#/$defs/pixelValue" },
-            "hasBackgroundThumbnails": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "backgroundColorThumbnails": { "$ref": "#/$defs/color" },
-            "hasBorder_thumbnails": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "borderStyle_thumbnails": { "$ref": "#/$defs/borderStyle" },
-            "borderWidth_thumbnails": { "$ref": "#/$defs/pixelValue" },
-            "borderColor_thumbnails": { "$ref": "#/$defs/color" },
-            "hasRadius_thumbnails": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "radiusChoice_thumbnails": { "$ref": "#/$defs/sizeChoice" },
+            "hasBackgroundThumbnails": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "backgroundColorThumbnails": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 241, "green": 241, "blue": 241, "alpha": 1 }
+            },
+            "hasBorder_thumbnails": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "borderStyle_thumbnails": { "$ref": "#/$defs/borderStyle", "default": "Solid" },
+            "borderWidth_thumbnails": { "$ref": "#/$defs/pixelValue", "default": "1px" },
+            "borderColor_thumbnails": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 230, "green": 230, "blue": 230, "alpha": 1 }
+            },
+            "hasRadius_thumbnails": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "radiusChoice_thumbnails": { "$ref": "#/$defs/sizeChoice", "default": "None" },
             "radiusValue_thumbnails": { "$ref": "#/$defs/pixelValue" }
         }
     }

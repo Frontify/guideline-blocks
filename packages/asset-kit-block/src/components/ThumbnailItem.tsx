@@ -21,7 +21,7 @@ export const ThumbnailItem = ({
     const [blockSettings] = useBlockSettings<Settings>(appBridge);
     const { openAssetChooser, closeAssetChooser } = useAssetChooser(appBridge);
     const [openFileDialog, { selectedFiles }] = useFileInput({ accept: 'image/*' });
-    const [uploadFile, { results: uploadResults, doneAll }] = useAssetUpload({
+    const [uploadFile, { results: uploadResults, doneAll }] = useAssetUpload(appBridge, {
         onUploadProgress: () => !isUploading && setIsUploading(true),
     });
 
@@ -97,7 +97,7 @@ export const ThumbnailItem = ({
                         loading="lazy"
                         decoding="async"
                         data-test-id="block-thumbnail-image"
-                        className="tw-object-cover tw-w-full tw-aspect-square"
+                        className="tw-object-contain tw-w-full tw-aspect-square"
                         src={getSmallPreviewUrl(asset.previewUrl)}
                         style={thumbnailStyle(blockSettings)}
                         alt={asset.alternativeText ?? asset.title}

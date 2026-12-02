@@ -4,11 +4,19 @@ import { type Asset } from '@frontify/app-bridge';
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DosDontsBlock, DosDontsBlockWrapper } from './DosDontsBlock';
 import { DONT_COLOR_DEFAULT_VALUE, DO_COLOR_DEFAULT_VALUE } from './helpers/Color';
-import { BlockMode, DoDontSpacing, DoDontStyle, DoDontType, ItemIconChoice } from './types';
+import {
+    BlockMode,
+    DoDontSpacing,
+    DoDontStyle,
+    DoDontType,
+    GroupArrangement,
+    type Item,
+    ItemIconChoice,
+} from './types';
 
 import type * as AppBridge from '@frontify/app-bridge';
 import type * as GuidelineBlocksShared from '@frontify/guideline-blocks-shared';
@@ -342,6 +350,296 @@ describe("Dos & Don'ts Block", () => {
 
             expect(uploadMocks.uploadFile).toHaveBeenCalledOnce();
             expect(screen.getAllByPlaceholderText('Add a title')).toHaveLength(3);
+        });
+    });
+
+    describe("grouping Dos and Don'ts", () => {
+        const createItem = (id: string, type: DoDontType): Item => ({ id, type, title: id, body: '' });
+
+        // Interleaved and uneven on purpose: three Dos, one Don't, and a Do after the Don't.
+        const ITEMS = [
+            createItem('do-1', DoDontType.Do),
+            createItem('dont-1', DoDontType.Dont),
+            createItem('do-2', DoDontType.Do),
+            createItem('do-3', DoDontType.Do),
+        ];
+
+        const GUTTERS = {
+            isCustomColumnGutter: true,
+            customColumnGutterValue: '20px',
+            isCustomRowGutter: true,
+            customRowGutterValue: '40px',
+        };
+
+        // The title is a heading in view mode and a textarea in edit mode; view mode prefixes the type for
+        // screen readers.
+        const getTitles = (scope: HTMLElement) =>
+            within(scope)
+                .getAllByTestId(DOS_DONTS_HEADING)
+                .map(
+                    (heading) =>
+                        heading.querySelector('textarea')?.value ?? heading.textContent?.replace(/^Do(n't)?: /, '')
+                );
+
+        const getGroupNames = () => screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'));
+
+        const renderBlock = (blockSettings: Record<string, unknown>, editorState = false) => {
+            const [DosDontsBlockWithStubs, appBridge] = withAppBridgeBlockStubs(DosDontsBlock, {
+                editorState,
+                blockSettings: { columns: '2', keepSideBySide: false, items: ITEMS, ...GUTTERS, ...blockSettings },
+            });
+            render(<DosDontsBlockWithStubs />);
+            return appBridge;
+        };
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        describe.each([
+            { mode: 'view', editorState: false },
+            { mode: 'edit', editorState: true },
+        ])('in $mode mode', ({ editorState }) => {
+            it.each([
+                { state: 'missing', settings: {} },
+                { state: 'off', settings: { isGroupedByType: false, groupArrangement: GroupArrangement.SideBySide } },
+            ])('should render one grid in the order of the items when the switch is $state', ({ settings }) => {
+                renderBlock(settings, editorState);
+
+                const block = screen.getByTestId(DOS_DONTS_BLOCK);
+                expect(screen.queryByRole('group')).not.toBeInTheDocument();
+                expect(block).toHaveClass('tw-grid', '@sm:tw-grid-cols-2');
+                expect(block).toHaveStyle({ columnGap: '20px', rowGap: '40px' });
+                expect(getTitles(block)).toEqual(['do-1', 'dont-1', 'do-2', 'do-3']);
+            });
+
+            it.each([
+                { columns: '1', gridClasses: ['tw-grid-cols-1'] },
+                { columns: '2', gridClasses: ['@sm:tw-grid-cols-2'] },
+                { columns: '3', gridClasses: ['@md:tw-grid-cols-3', '@sm:tw-grid-cols-2'] },
+                { columns: '4', gridClasses: ['@md:tw-grid-cols-4', '@sm:tw-grid-cols-3', '@xs:tw-grid-cols-2'] },
+            ])("should stack a Dos grid on a Don'ts grid with $columns columns", ({ columns, gridClasses }) => {
+                renderBlock({ isGroupedByType: true, columns }, editorState);
+
+                expect(getGroupNames()).toEqual(['Dos', "Don'ts"]);
+                const dos = screen.getByRole('group', { name: 'Dos' });
+                const donts = screen.getByRole('group', { name: "Don'ts" });
+                expect(getTitles(dos)).toEqual(['do-1', 'do-2', 'do-3']);
+                expect(getTitles(donts)).toEqual(['dont-1']);
+
+                for (const group of [dos, donts]) {
+                    expect(group).toHaveClass('tw-grid', ...gridClasses);
+                    expect(group).toHaveStyle({ columnGap: '20px', rowGap: '40px' });
+                }
+
+                const block = screen.getByTestId(DOS_DONTS_BLOCK);
+                expect(block).toHaveClass('tw-flex', 'tw-flex-col');
+                expect(block).toHaveStyle({ rowGap: '40px' });
+            });
+
+            it("should show Dos in a left column and Don'ts in a right column side by side", () => {
+                renderBlock(
+                    { isGroupedByType: true, groupArrangement: GroupArrangement.SideBySide, columns: '4' },
+                    editorState
+                );
+
+                expect(getGroupNames()).toEqual(['Dos', "Don'ts"]);
+                const dos = screen.getByRole('group', { name: 'Dos' });
+                const donts = screen.getByRole('group', { name: "Don'ts" });
+                expect(getTitles(dos)).toEqual(['do-1', 'do-2', 'do-3']);
+                expect(getTitles(donts)).toEqual(['dont-1']);
+
+                const block = screen.getByTestId(DOS_DONTS_BLOCK);
+                expect(block).toHaveClass('tw-grid', 'tw-grid-cols-2');
+                // One row per item of the longer list, shared by both columns.
+                expect(block).toHaveStyle({ columnGap: '20px', rowGap: '40px', gridTemplateRows: 'repeat(3, auto)' });
+                expect(dos).toHaveClass('tw-col-start-1', 'tw-grid-cols-1', 'tw-grid-rows-subgrid', 'tw-row-span-full');
+                expect(donts).toHaveClass(
+                    'tw-col-start-2',
+                    'tw-grid-cols-1',
+                    'tw-grid-rows-subgrid',
+                    'tw-row-span-full'
+                );
+
+                // Neither the column count nor the container width changes the two columns.
+                for (const element of [block, dos, donts]) {
+                    expect(element.className).not.toContain('@');
+                    expect(element.className).not.toContain('tw-grid-cols-4');
+                }
+            });
+
+            it.each([GroupArrangement.Stacked, GroupArrangement.SideBySide])(
+                'should render nothing for a group without items when %s',
+                (groupArrangement) => {
+                    renderBlock(
+                        {
+                            isGroupedByType: true,
+                            groupArrangement,
+                            items: ITEMS.filter((item) => item.type === DoDontType.Dont),
+                        },
+                        editorState
+                    );
+
+                    expect(getGroupNames()).toEqual(["Don'ts"]);
+                    expect(screen.queryByTestId(DOS_GROUP)).not.toBeInTheDocument();
+                    expect(getTitles(screen.getByTestId(DONTS_GROUP))).toEqual(['dont-1']);
+                }
+            );
+        });
+
+        it("should keep lone Don'ts in the right column side by side", () => {
+            renderBlock({
+                isGroupedByType: true,
+                groupArrangement: GroupArrangement.SideBySide,
+                items: ITEMS.filter((item) => item.type === DoDontType.Dont),
+            });
+
+            expect(screen.getByRole('group', { name: "Don'ts" })).toHaveClass('tw-col-start-2');
+        });
+
+        it('should move an item to the other group when its type changes', async () => {
+            const user = userEvent.setup();
+            const appBridge = renderBlock({ isGroupedByType: true }, true);
+
+            const [firstDo] = within(screen.getByRole('group', { name: 'Dos' })).getAllByTestId(BLOCK_ITEM_WRAPPER);
+            await user.click(within(firstDo).getByTestId(TOOLBAR_FLYOUT));
+            await user.click(await screen.findByText('Change to "don\'t"'));
+
+            expect(getTitles(screen.getByRole('group', { name: 'Dos' }))).toEqual(['do-2', 'do-3']);
+            expect(getTitles(screen.getByRole('group', { name: "Don'ts" }))).toEqual(['do-1', 'dont-1']);
+            // The stored array keeps its order; only the type of the item changed.
+            const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Item[] }).items;
+            expect(savedItems.map(({ id, type }) => [id, type])).toEqual([
+                ['do-1', DoDontType.Dont],
+                ['dont-1', DoDontType.Dont],
+                ['do-2', DoDontType.Do],
+                ['do-3', DoDontType.Do],
+            ]);
+        });
+
+        describe('sorting by keyboard', () => {
+            // happy-dom has no layout engine, so dnd-kit's keyboard sensor sees every item at 0x0. Lay the two
+            // groups out as side-by-side columns of fixed-size cells so a key press resolves to the next cell.
+            // Like the real columns, both are as tall as the longer list.
+            const CELL_SIZE = 100;
+            const GAP = 30;
+            const GROUP_TEST_IDS = [DOS_GROUP, DONTS_GROUP];
+
+            const createRect = (left: number, top: number, width: number, height: number) =>
+                ({
+                    x: left,
+                    y: top,
+                    left,
+                    top,
+                    width,
+                    height,
+                    right: left + width,
+                    bottom: top + height,
+                    toJSON: () => ({}),
+                }) as DOMRect;
+
+            const getColumnIndex = (element: HTMLElement | null) =>
+                GROUP_TEST_IDS.indexOf(element?.dataset.testId ?? '');
+
+            const getLayoutRect = (element: HTMLElement) => {
+                const ownColumn = getColumnIndex(element);
+                if (ownColumn !== -1) {
+                    const rows = Math.max(
+                        ...GROUP_TEST_IDS.map((testId) => screen.queryByTestId(testId)?.children.length ?? 0)
+                    );
+                    return createRect(ownColumn * (CELL_SIZE + GAP), 0, CELL_SIZE, rows * CELL_SIZE + (rows - 1) * GAP);
+                }
+                const parent = element.parentElement;
+                const parentColumn = getColumnIndex(parent);
+                if (parent && parentColumn !== -1) {
+                    const row = Array.from(parent.children).indexOf(element);
+                    return createRect(parentColumn * (CELL_SIZE + GAP), row * (CELL_SIZE + GAP), CELL_SIZE, CELL_SIZE);
+                }
+                return undefined;
+            };
+
+            const mockSideBySideLayout = () => {
+                const originalGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
+                vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+                    function (this: HTMLElement) {
+                        return getLayoutRect(this) ?? originalGetBoundingClientRect.call(this);
+                    }
+                );
+                vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+                    return getLayoutRect(this)?.width ?? 0;
+                });
+                vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+                    return getLayoutRect(this)?.height ?? 0;
+                });
+            };
+
+            // The drag handle is replaced by a placeholder once dragging starts, so only the activation key goes
+            // to the handle; dnd-kit listens for the remaining keys on the document after a tick.
+            const moveItemByKeyboard = async (groupName: string, itemIndex: number, keys: string[]) => {
+                const group = screen.getByRole('group', { name: groupName });
+                const itemWrapper = within(group).getAllByTestId(BLOCK_ITEM_WRAPPER)[itemIndex];
+                const [dragHandle] = within(itemWrapper).getAllByTestId(BLOCK_ITEM_WRAPPER_BUTTON);
+                dragHandle.focus();
+                fireEvent.keyDown(dragHandle, { code: 'Enter', key: 'Enter' });
+                for (const key of [...keys, 'Enter']) {
+                    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+                    fireEvent.keyDown(document.body, { code: key, key });
+                }
+            };
+
+            const SORT_SETTINGS = {
+                isGroupedByType: true,
+                groupArrangement: GroupArrangement.SideBySide,
+                customColumnGutterValue: `${GAP}px`,
+                customRowGutterValue: `${GAP}px`,
+            };
+
+            it('should sort an item inside its group', async () => {
+                mockSideBySideLayout();
+                const appBridge = renderBlock(
+                    { ...SORT_SETTINGS, items: [...ITEMS, createItem('dont-2', DoDontType.Dont)] },
+                    true
+                );
+
+                await moveItemByKeyboard('Dos', 0, ['ArrowDown', 'ArrowDown']);
+
+                await waitFor(() => {
+                    expect(getTitles(screen.getByRole('group', { name: 'Dos' }))).toEqual(['do-2', 'do-3', 'do-1']);
+                });
+                expect(getTitles(screen.getByRole('group', { name: "Don'ts" }))).toEqual(['dont-1', 'dont-2']);
+                // Still one array: the Don'ts keep their order and their place between the Dos.
+                const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Item[] }).items;
+                expect(savedItems.map((item) => item.id)).toEqual(['dont-1', 'do-2', 'do-3', 'do-1', 'dont-2']);
+            });
+
+            it('should not sort an item into the other group', async () => {
+                mockSideBySideLayout();
+                const appBridge = renderBlock(
+                    {
+                        ...SORT_SETTINGS,
+                        items: [
+                            createItem('do-1', DoDontType.Do),
+                            createItem('dont-1', DoDontType.Dont),
+                            createItem('dont-2', DoDontType.Dont),
+                            createItem('dont-3', DoDontType.Dont),
+                        ],
+                    },
+                    true
+                );
+
+                // Two rows down, the lone Do is next to the last Don't and far away from its own place.
+                await moveItemByKeyboard('Dos', 0, ['ArrowDown', 'ArrowDown', 'ArrowRight']);
+                await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+                expect(getTitles(screen.getByRole('group', { name: 'Dos' }))).toEqual(['do-1']);
+                expect(getTitles(screen.getByRole('group', { name: "Don'ts" }))).toEqual([
+                    'dont-1',
+                    'dont-2',
+                    'dont-3',
+                ]);
+                const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Item[] }).items;
+                expect(savedItems.map((item) => item.id)).toEqual(['do-1', 'dont-1', 'dont-2', 'dont-3']);
+            });
         });
     });
 });

@@ -7,13 +7,16 @@ import {
     getSecurityDownloadableSetting,
     getSecurityGlobalControlSetting,
 } from '@frontify/guideline-blocks-settings';
+import { withSchemaDefaults } from '@frontify/guideline-blocks-shared';
+
+import manifest from '../manifest.json';
 
 import { TextPosition } from './types';
 
 export const AUDIO_ID = 'audio';
 export const ATTACHMENTS_ASSET_ID = 'attachments';
 
-export const settings = defineSettings({
+const settingsStructure = defineSettings({
     basics: [
         {
             id: AUDIO_ID,
@@ -31,7 +34,6 @@ export const settings = defineSettings({
             id: 'positioning',
             label: 'Positioning',
             type: 'segmentedControls',
-            defaultValue: TextPosition.Above,
             choices: [
                 { value: TextPosition.Below, icon: 'MediaObjectTextBottom' },
                 { value: TextPosition.Above, icon: 'MediaObjectTextTop' },
@@ -40,3 +42,5 @@ export const settings = defineSettings({
     ],
     security: [...getSecurityGlobalControlSetting(), getSecurityDownloadableSetting()],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

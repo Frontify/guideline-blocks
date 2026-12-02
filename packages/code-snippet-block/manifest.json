@@ -92,6 +92,7 @@
                     "xml",
                     "yaml"
                 ],
+                "default": "html",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -117,29 +118,51 @@
                     "xcodeDark",
                     "xcodeLight"
                 ],
+                "default": "default",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "withHeading": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "withRowNumbers": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "hasBorder": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "withHeading": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "withRowNumbers": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "hasBorder": { "type": "boolean", "default": true, "frontify-api-read": true, "frontify-api-write": true },
             "borderStyle": {
                 "type": "string",
                 "enum": ["Solid", "Dashed", "Dotted"],
+                "default": "Solid",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "borderWidth": {
                 "type": "string",
+                "default": "1px",
                 "pattern": "^[0-9]+px$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "borderColor": { "$ref": "#/$defs/color" },
-            "hasExtendedCustomRadius": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "borderColor": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 234, "green": 235, "blue": 235, "alpha": 1 }
+            },
+            "hasExtendedCustomRadius": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "extendedRadiusChoice": {
                 "type": "string",
                 "enum": ["None", "Small", "Medium", "Large"],
+                "default": "Medium",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },

@@ -1,21 +1,23 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import {
-    Radius,
     defineSettings,
     getBorderSettings,
     getExtendedBorderRadiusSettings,
 } from '@frontify/guideline-blocks-settings';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
 
-import { DEFAULT_BORDER_COLOR } from './constants';
-import { languageNameMap, themeNameMap } from './types';
+import manifest from '../manifest.json';
 
-export const settings = defineSettings({
+import { type Settings, languageNameMap, themeNameMap } from './types';
+
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
+
+const settingsStructure = defineSettings({
     main: [
         {
             id: 'language',
             type: 'dropdown',
-            defaultValue: 'html',
             size: 'large',
             choices: Object.entries(languageNameMap).map(([value, label]) => ({ value, icon: 'Code', label })),
         },
@@ -25,26 +27,25 @@ export const settings = defineSettings({
         {
             id: 'withHeading',
             type: 'switch',
-            defaultValue: true,
             label: 'Snippet heading',
         },
         {
             id: 'withRowNumbers',
             type: 'switch',
             label: 'Row numbers',
-            defaultValue: true,
         },
     ],
     style: [
         {
             id: 'theme',
             type: 'dropdown',
-            defaultValue: 'default',
             label: 'Color scheme',
             size: 'small',
             choices: Object.entries(themeNameMap).map(([value, label]) => ({ value, label })),
         },
-        getBorderSettings({ defaultValue: true, defaultColor: DEFAULT_BORDER_COLOR }),
-        getExtendedBorderRadiusSettings({ defaultValue: Radius.Medium }),
+        getBorderSettings(),
+        getExtendedBorderRadiusSettings(),
     ],
 });
+
+export const settings = withSchemaDefaults(manifest, settingsStructure);

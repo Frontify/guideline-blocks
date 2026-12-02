@@ -73,6 +73,7 @@
             "mode": {
                 "type": "string",
                 "enum": ["text", "text_and_image"],
+                "default": "text",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -80,6 +81,7 @@
             "style": {
                 "type": "string",
                 "enum": ["icon", "underline", "text"],
+                "default": "icon",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -88,6 +90,7 @@
             "doIconChoice": {
                 "type": "string",
                 "enum": ["checkmark", "checkmarkCircle", "cross", "crossCircle"],
+                "default": "checkmarkCircle",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
@@ -96,23 +99,55 @@
             "dontIconChoice": {
                 "type": "string",
                 "enum": ["checkmark", "checkmarkCircle", "cross", "crossCircle"],
+                "default": "crossCircle",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
 
-            "hasStrikethrough": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "hasStrikethrough": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+
+            "isGroupedByType": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "groupArrangement": {
+                "type": "string",
+                "enum": ["stacked", "sideBySide"],
+                "default": "stacked",
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
 
             "columns": {
                 "type": "string",
                 "enum": ["1", "2", "3", "4"],
+                "default": "2",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "keepSideBySide": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "keepSideBySide": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
 
-            "isCustomColumnGutter": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "isCustomColumnGutter": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "customColumnGutterValue": {
                 "type": "string",
+                "default": "20px",
                 "pattern": "^[0-9]+px|normal$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
@@ -120,13 +155,20 @@
             "columnGutterChoice": {
                 "type": "string",
                 "enum": ["Auto", "Small", "Medium", "Large"],
+                "default": "Medium",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
 
-            "isCustomRowGutter": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "isCustomRowGutter": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "customRowGutterValue": {
                 "type": "string",
+                "default": "20px",
                 "pattern": "^[0-9]+px|normal$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
@@ -134,13 +176,20 @@
             "rowGutterChoice": {
                 "type": "string",
                 "enum": ["Auto", "Small", "Medium", "Large"],
+                "default": "Medium",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
 
-            "isCustomImageHeight": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "isCustomImageHeight": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "customImageHeightValue": {
                 "type": "string",
+                "default": "60px",
                 "pattern": "^[0-9]+px|auto$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
@@ -148,24 +197,37 @@
             "imageHeightChoice": {
                 "type": "string",
                 "enum": ["Auto", "Small", "Medium", "Large"],
+                "default": "Medium",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
             "imageDisplay": {
                 "type": "string",
                 "enum": ["fit", "fill"],
+                "default": "fill",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
 
-            "hasCustomDoColor": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "hasCustomDontColor": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "hasCustomDoColor": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "hasCustomDontColor": {
+                "type": "boolean",
+                "default": false,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
             "doColor": { "$ref": "#/$defs/color" },
             "dontColor": { "$ref": "#/$defs/color" },
 
-            "hasBorder": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "hasBorder": { "type": "boolean", "default": false, "frontify-api-read": true, "frontify-api-write": true },
             "borderWidth": {
                 "type": "string",
+                "default": "1px",
                 "pattern": "^[0-9]+px$",
                 "frontify-api-read": true,
                 "frontify-api-write": true
@@ -173,12 +235,16 @@
             "borderStyle": {
                 "type": "string",
                 "enum": ["Solid", "Dashed", "Dotted"],
+                "default": "Solid",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
-            "borderColor": { "$ref": "#/$defs/color" },
+            "borderColor": {
+                "$ref": "#/$defs/color",
+                "default": { "red": 234, "green": 235, "blue": 235, "alpha": 1 }
+            },
 
-            "hasRadius": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
+            "hasRadius": { "type": "boolean", "default": false, "frontify-api-read": true, "frontify-api-write": true },
             "radiusValue": {
                 "type": "string",
                 "pattern": "^[0-9]+px$",
@@ -188,12 +254,18 @@
             "radiusChoice": {
                 "type": "string",
                 "enum": ["None", "Small", "Medium", "Large"],
+                "default": "None",
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
 
-            "hasBackground": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
-            "backgroundColor": { "$ref": "#/$defs/color" },
+            "hasBackground": {
+                "type": "boolean",
+                "default": true,
+                "frontify-api-read": true,
+                "frontify-api-write": true
+            },
+            "backgroundColor": { "$ref": "#/$defs/color", "default": { "red": 241, "green": 241, "blue": 241 } },
 
             "items": {
                 "type": "array",

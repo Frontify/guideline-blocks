@@ -29,7 +29,7 @@ import {
 } from '@frontify/guideline-blocks-settings';
 import { type CSSProperties } from 'react';
 
-import { DEFAULT_BACKGROUND_COLOR, DEFAULT_BORDER_COLOR } from '../const';
+import { DEFAULTS } from '../settings';
 import {
     Autosizing,
     CornerRadius,
@@ -132,7 +132,7 @@ export const getImageWrapperStyle = (blockSettings: Settings): CSSProperties => 
     const ratio = hasCustomRatio ? ratioCustom : ratioChoice;
 
     const border = hasBorder
-        ? `${borderWidth} ${borderStyle} ${toRgbaString(borderColor || DEFAULT_BORDER_COLOR)}`
+        ? `${borderWidth} ${borderStyle} ${toRgbaString(borderColor || DEFAULTS.borderColor)}`
         : undefined;
 
     const shouldNotApplyBorderRadius =
@@ -142,7 +142,7 @@ export const getImageWrapperStyle = (blockSettings: Settings): CSSProperties => 
         padding: getPadding(blockSettings),
         border,
         borderRadius: shouldNotApplyBorderRadius ? undefined : getBorderRadius(blockSettings),
-        backgroundColor: hasBackground ? toRgbaString(backgroundColor || DEFAULT_BACKGROUND_COLOR) : undefined,
+        backgroundColor: hasBackground ? toRgbaString(backgroundColor || DEFAULTS.backgroundColor) : undefined,
     };
 };
 
