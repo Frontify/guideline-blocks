@@ -65,6 +65,13 @@ vi.mock('@frontify/guideline-blocks-shared', async (importOriginal) => {
 });
 
 describe("Dos & Don'ts Block", () => {
+    beforeEach(() => {
+        uploadMocks.uploadFile.mockReset();
+        uploadMocks.selectedFiles = null;
+        uploadMocks.results = [];
+        uploadMocks.doneAll = false;
+    });
+
     it('renders a dos donts block', () => {
         const [DosDontsBlockWithStubs] = withAppBridgeBlockStubs(DosDontsBlock, {
             blockSettings: { columns: 2 },
@@ -280,16 +287,38 @@ describe("Dos & Don'ts Block", () => {
             expect(appBridge.updateBlockSettings.called).toBe(false);
             fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' });
         });
+
+        it('should keep a typed title in the same textarea when a pointer drag starts', async () => {
+            const appBridge = renderEditableBlock();
+            const textarea = screen.getByDisplayValue('Saved title');
+            fireEvent.change(textarea, { target: { value: 'Typed title' } });
+
+            const [dragHandle] = within(screen.getAllByTestId(BLOCK_ITEM_WRAPPER)[0]).getAllByTestId(
+                BLOCK_ITEM_WRAPPER_BUTTON
+            );
+            fireEvent.pointerDown(dragHandle, { isPrimary: true, button: 0, clientX: 0, clientY: 0 });
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+            try {
+                expect(textarea).toBeInTheDocument();
+                expect(textarea).toHaveValue('Typed title');
+                expect(appBridge.updateBlockSettings.called).toBe(false);
+
+                fireEvent.blur(textarea);
+
+                expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+                expect(appBridge.updateBlockSettings.getCall(0).args[0]).toMatchObject({
+                    items: [{ id: '1', title: 'Typed title' }, { id: '2' }],
+                });
+            } finally {
+                fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' });
+                // The pointer sensor swallows clicks for 50 ms after a drag ends.
+                await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
+            }
+        });
     });
 
     describe('uploading images', () => {
-        beforeEach(() => {
-            uploadMocks.uploadFile.mockReset();
-            uploadMocks.selectedFiles = null;
-            uploadMocks.results = [];
-            uploadMocks.doneAll = false;
-        });
-
         it('should upload dropped images only once and add them as items when the upload is done', async () => {
             const user = userEvent.setup();
             const files = [new File([''], 'image.png', { type: 'image/png' })] as unknown as FileList;

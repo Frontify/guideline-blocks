@@ -1,23 +1,26 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { BlockStyles } from '@frontify/guideline-blocks-settings';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { DoDontType, type DoDontTitleProps } from '../types';
 
 const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem }: DoDontTitleProps) => {
-    const [draftTitle, setDraftTitle] = useState(title);
-    const [syncedTitle, setSyncedTitle] = useState(title);
-    if (title !== syncedTitle) {
-        setSyncedTitle(title);
-        setDraftTitle(title);
-    }
+    const [draftTitle, setDraftTitle] = useState<string | null>(null);
 
     const saveDraft = () => {
-        if (draftTitle !== title) {
+        if (draftTitle !== null && draftTitle !== title) {
             onChangeItem(id, { title: draftTitle });
         }
+        setDraftTitle(null);
     };
+    useEffect(() => {
+        if (draftTitle === null || draftTitle === title) {
+            return;
+        }
+        const timeout = setTimeout(() => onChangeItem(id, { title: draftTitle }), 500);
+        return () => clearTimeout(timeout);
+    }, [draftTitle, title, id, onChangeItem]);
 
     const typeLabel = type === DoDontType.Do ? 'Do' : "Don't";
 
@@ -34,7 +37,7 @@ const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem }: D
         return (
             <textarea
                 rows={1}
-                value={draftTitle}
+                value={draftTitle ?? title}
                 onChange={(event) => setDraftTitle(event.target.value)}
                 onBlur={saveDraft}
                 style={styles}

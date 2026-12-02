@@ -120,6 +120,7 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
     const doIconAsset = blockAssets?.[DO_ICON_ASSET_KEY];
     const dontIconAsset = blockAssets?.[DONT_ICON_ASSET_KEY];
     const [localItems, setLocalItems] = useState<Item[]>(items.length === 0 ? placeholderItems : items);
+    const localItemsRef = useRef(localItems);
     const containerRef = useRef<HTMLDivElement>(null);
     const [isContainerSmall, setIsContainerSmall] = useState<boolean>(false);
 
@@ -140,6 +141,7 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
 
     const setAndSaveItems = useCallback(
         (newItems: Item[]) => {
+            localItemsRef.current = newItems;
             setLocalItems(newItems);
             saveItems(newItems);
         },
@@ -239,30 +241,23 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
 
     const removeItemById = useCallback(
         (itemId: string) => {
-            setLocalItems((prevItems) => {
-                const updatedItems = prevItems.filter((item) => item.id !== itemId);
+            const updatedItems = localItemsRef.current.filter((item) => item.id !== itemId);
 
-                setBlockSettings({ items: updatedItems }).catch(console.error);
+            localItemsRef.current = updatedItems;
+            setLocalItems(updatedItems);
+            setBlockSettings({ items: updatedItems }).catch(console.error);
 
-                if (blockAssets && deleteAssetIdsFromKey) {
-                    const asset = blockAssets[itemId]?.[0];
-                    const assetId = asset?.id;
+            if (blockAssets && deleteAssetIdsFromKey) {
+                const asset = blockAssets[itemId]?.[0];
+                const assetId = asset?.id;
 
-                    if (assetId) {
-                        deleteAssetIdsFromKey(itemId, [assetId]).catch(console.error);
-                    }
+                if (assetId) {
+                    deleteAssetIdsFromKey(itemId, [assetId]).catch(console.error);
                 }
-
-                return updatedItems;
-            });
+            }
         },
         [blockAssets, deleteAssetIdsFromKey, setBlockSettings]
     );
-
-    const localItemsRef = useRef(localItems);
-    useEffect(() => {
-        localItemsRef.current = localItems;
-    });
 
     const onChangeItem = useCallback(
         (itemId: string, change: Partial<Record<ChangeType, ValueType>>) => {
@@ -288,11 +283,7 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
             const newIndex = localItems.findIndex((i) => i.id === over.id);
             const sortedItems = arrayMove(localItems, oldIndex, newIndex);
 
-            setLocalItems(sortedItems);
-
-            setBlockSettings({
-                items: sortedItems,
-            }).catch(console.error);
+            setAndSaveItems(sortedItems);
         }
 
         setActiveId(undefined);

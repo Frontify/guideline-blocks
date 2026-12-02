@@ -50,4 +50,25 @@ describe('DoDontTitle', () => {
 
         expect(screen.getByDisplayValue('Updated title')).toBeInTheDocument();
     });
+
+    it('should save a typed title shortly after typing stops, without a blur', () => {
+        vi.useFakeTimers();
+        try {
+            const onChangeItem = vi.fn();
+            render(<DoDontTitle {...defaultProps} onChangeItem={onChangeItem} />);
+
+            fireEvent.change(screen.getByDisplayValue('Title'), { target: { value: 'Typed' } });
+            vi.advanceTimersByTime(499);
+            fireEvent.change(screen.getByDisplayValue('Typed'), { target: { value: 'Typed title' } });
+            vi.advanceTimersByTime(499);
+
+            expect(onChangeItem).not.toHaveBeenCalled();
+
+            vi.advanceTimersByTime(1);
+
+            expect(onChangeItem).toHaveBeenCalledExactlyOnceWith('item-1', { title: 'Typed title' });
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });
