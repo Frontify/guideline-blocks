@@ -1,8 +1,6 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import { DndContext, type DragEndEvent, DragOverlay, type DragStartEvent, closestCenter } from '@dnd-kit/core';
-import { restrictToParentElement } from '@dnd-kit/modifiers';
-import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortable';
+import { arrayMove } from '@dnd-kit/sortable';
 import {
     type Asset,
     AssetChooserObjectType,
@@ -285,23 +283,12 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         [setBlockSettings]
     );
 
-    const handleDragStart = (event: DragStartEvent) => {
-        setActiveId(event.active.id as string);
-    };
-
     // Grouped items are sorted in the one `items` array as well: moving an item to the position of an item of
     // the same type reorders its group and leaves the order of the other group untouched.
     const handleSort = (activeId: string, overId: string) => {
         const oldIndex = localItems.findIndex((i) => i.id === activeId);
         const newIndex = localItems.findIndex((i) => i.id === overId);
-        const sortedItems = arrayMove(localItems, oldIndex, newIndex);
-
-        setLocalItems(sortedItems);
-
-            setAndSaveItems(sortedItems);
-        }
-
-        setActiveId(undefined);
+        setAndSaveItems(arrayMove(localItems, oldIndex, newIndex));
     };
 
     const getDoDontItemProps = (item: Item) => ({
@@ -367,7 +354,6 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         getItemProps: getDoDontItemProps,
         columnGap,
         rowGap,
-        onDragStart: handleDragStart,
         onSort: handleSort,
     };
 

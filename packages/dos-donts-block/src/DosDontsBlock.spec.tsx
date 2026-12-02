@@ -2,7 +2,7 @@
 
 import { type Asset } from '@frontify/app-bridge';
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -26,8 +26,11 @@ const DOS_DONTS_ICON = 'dos-donts-icon';
 const RTE_CONTENT_HTML = 'rte-content-html';
 const RICH_TEXT_EDITOR = 'rich-text-editor';
 const DO_DONT_IMAGE = 'do-dont-image';
+const DOS_GROUP = 'dos-donts-group-do';
+const DONTS_GROUP = 'dos-donts-group-dont';
 const BLOCK_ITEM_WRAPPER = 'block-item-wrapper';
 const BLOCK_ITEM_WRAPPER_BUTTON = 'block-item-wrapper-toolbar-btn';
+const TOOLBAR_FLYOUT = 'block-item-wrapper-toolbar-flyout';
 
 const uploadMocks = vi.hoisted(() => ({
     uploadFile: vi.fn<(files: FileList) => void>(),
@@ -637,8 +640,7 @@ describe("Dos & Don'ts Block", () => {
                     'dont-2',
                     'dont-3',
                 ]);
-                const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Item[] }).items;
-                expect(savedItems.map((item) => item.id)).toEqual(['do-1', 'dont-1', 'dont-2', 'dont-3']);
+                expect(appBridge.updateBlockSettings.called).toBe(false);
             });
         });
     });
