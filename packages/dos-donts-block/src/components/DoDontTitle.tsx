@@ -14,6 +14,8 @@ const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem }: D
         }
         setDraftTitle(null);
     };
+
+    // Blur never fires when edit mode ends with the caret still in the title, so also save shortly after typing stops.
     useEffect(() => {
         if (draftTitle === null || draftTitle === title) {
             return;
