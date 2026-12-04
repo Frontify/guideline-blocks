@@ -1,7 +1,7 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { type AppBridgeBlock, type Asset, useBlockAssets } from '@frontify/app-bridge';
-import { type ReactNode, createContext } from 'react';
+import { type ReactNode, createContext, useMemo } from 'react';
 
 type AssetsProviderProps = {
     appBridge: AppBridgeBlock;
@@ -20,10 +20,10 @@ AssetsContext.displayName = 'AssetsContext';
 
 export const AssetsProvider = ({ appBridge, children }: AssetsProviderProps) => {
     const { blockAssets, addAssetIdsToKey, deleteAssetIdsFromKey, updateAssetIdsFromKey } = useBlockAssets(appBridge);
-    return (
-        // oxlint-disable-next-line @eslint-react/no-unstable-context-value
-        <AssetsContext.Provider value={{ blockAssets, addAssetIdsToKey, deleteAssetIdsFromKey, updateAssetIdsFromKey }}>
-            {children}
-        </AssetsContext.Provider>
+    const value = useMemo(
+        () => ({ blockAssets, addAssetIdsToKey, deleteAssetIdsFromKey, updateAssetIdsFromKey }),
+        [blockAssets, addAssetIdsToKey, deleteAssetIdsFromKey, updateAssetIdsFromKey]
     );
+
+    return <AssetsContext.Provider value={value}>{children}</AssetsContext.Provider>;
 };
