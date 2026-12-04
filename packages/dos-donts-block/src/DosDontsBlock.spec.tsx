@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DosDontsBlock, DosDontsBlockWrapper } from './DosDontsBlock';
 import { DONT_COLOR_DEFAULT_VALUE, DO_COLOR_DEFAULT_VALUE } from './helpers/Color';
+import { useDoDontAssets } from './hooks/useDoDontAssets';
 import {
     BlockMode,
     DoDontSpacing,
@@ -18,6 +19,7 @@ import {
     ItemIconChoice,
 } from './types';
 
+import type * as UseDoDontAssets from './hooks/useDoDontAssets';
 import type * as AppBridge from '@frontify/app-bridge';
 import type * as GuidelineBlocksShared from '@frontify/guideline-blocks-shared';
 const DOS_DONTS_BLOCK = 'dos-donts-block';
@@ -54,6 +56,12 @@ vi.mock('@frontify/app-bridge', async (importOriginal) => {
             { results: uploadMocks.results, doneAll: uploadMocks.doneAll },
         ],
     };
+});
+
+// A pass-through spy: every call is one render of a Do/Don't item.
+vi.mock('./hooks/useDoDontAssets', async (importOriginal) => {
+    const actual = await importOriginal<typeof UseDoDontAssets>();
+    return { ...actual, useDoDontAssets: vi.fn(actual.useDoDontAssets) };
 });
 
 vi.mock('./helpers/Color', async (importOriginal) => {
@@ -557,6 +565,54 @@ describe("Dos & Don'ts Block", () => {
                 const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Item[] }).items;
                 expect(savedItems.map((item) => item.id)).toEqual(['do-1', 'dont-1', 'dont-2', 'dont-3']);
             });
+        });
+    });
+
+    describe('re-renders', () => {
+        const RENDER_SETTINGS = {
+            mode: BlockMode.TEXT_AND_IMAGE,
+            items: [
+                { id: 'do-1', title: 'do-1', body: '', type: DoDontType.Do },
+                { id: 'dont-1', title: 'dont-1', body: '', type: DoDontType.Dont },
+            ],
+            hasCustomDoColor: true,
+            doColor: { red: 79, green: 70, blue: 229, alpha: 1 },
+            hasCustomDontColor: true,
+            dontColor: { red: 219, green: 39, blue: 119, alpha: 1 },
+            hasBackground: true,
+            backgroundColor: { red: 240, green: 240, blue: 240, alpha: 1 },
+            hasBorder: true,
+            borderColor: { red: 10, green: 10, blue: 10, alpha: 1 },
+        };
+
+        const renderAndResetSpy = async () => {
+            const [DosDontsBlockWithStubs, appBridge] = withAppBridgeBlockStubs(DosDontsBlockWrapper, {
+                editorState: true,
+                blockSettings: RENDER_SETTINGS,
+                blockAssets: { 'do-1': [AssetDummy.with(1)] },
+            });
+            render(<DosDontsBlockWithStubs />);
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+            vi.mocked(useDoDontAssets).mockClear();
+            return appBridge;
+        };
+
+        const getRenderedItemIds = () => vi.mocked(useDoDontAssets).mock.calls.map(([{ id }]) => id);
+
+        it('should not re-render the items when an unrelated setting changes', async () => {
+            const appBridge = await renderAndResetSpy();
+
+            await act(() => appBridge.updateBlockSettings({ keepSideBySide: true }));
+
+            expect(getRenderedItemIds()).toEqual([]);
+        });
+
+        it('should re-render the items when a colour they use changes', async () => {
+            const appBridge = await renderAndResetSpy();
+
+            await act(() => appBridge.updateBlockSettings({ doColor: { red: 0, green: 0, blue: 0, alpha: 1 } }));
+
+            expect(new Set(getRenderedItemIds())).toEqual(new Set(['do-1', 'dont-1']));
         });
     });
 });
