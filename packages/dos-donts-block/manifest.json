@@ -296,7 +296,8 @@
                             "frontify-api-write": true,
                             "frontify-translatable": true,
                             "frontify-serializable": true,
-                            "frontify-serialization-index": 1
+                            "frontify-serialization-index": 1,
+                            "frontify-serialization-role": "heading"
                         },
                         "body": {
                             "type": "string",
