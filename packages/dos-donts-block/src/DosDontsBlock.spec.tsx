@@ -84,7 +84,6 @@ vi.mock('@frontify/guideline-blocks-shared', async (importOriginal) => {
 });
 
 describe("Dos & Don'ts Block", () => {
-    // A pending upload opens the modal type dialog, which hides the rest of the block from role queries.
     beforeEach(() => {
         uploadMocks.uploadFile.mockReset();
         uploadMocks.selectedFiles = null;
@@ -249,6 +248,93 @@ describe("Dos & Don'ts Block", () => {
         expect(secondTextarea).toBeTruthy();
         await user.type(secondTextarea!, 'Dont do this');
         expect((secondTextarea as HTMLTextAreaElement).value).toBe('Dont do this');
+    });
+
+    describe('saving items', () => {
+        const items = [
+            { id: '1', title: 'Saved title', body: '', type: DoDontType.Do },
+            { id: '2', title: '', body: '', type: DoDontType.Dont },
+        ];
+
+        const renderEditableBlock = () => {
+            const [DosDontsBlockWithStubs, appBridge] = withAppBridgeBlockStubs(DosDontsBlock, {
+                editorState: true,
+                blockSettings: { columns: 2, items },
+            });
+            render(<DosDontsBlockWithStubs />);
+            appBridge.updateBlockSettings.resetHistory();
+            return appBridge;
+        };
+
+        it('should not save when a title is blurred without changes', async () => {
+            const user = userEvent.setup();
+            const appBridge = renderEditableBlock();
+
+            await user.click(screen.getByDisplayValue('Saved title'));
+            await user.tab();
+
+            expect(appBridge.updateBlockSettings.called).toBe(false);
+        });
+
+        it('should save the title once when it is blurred after typing', async () => {
+            const user = userEvent.setup();
+            const appBridge = renderEditableBlock();
+
+            await user.type(screen.getByDisplayValue('Saved title'), ' changed');
+
+            expect(appBridge.updateBlockSettings.called).toBe(false);
+
+            await user.tab();
+
+            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+            expect(appBridge.updateBlockSettings.getCall(0).args[0]).toMatchObject({
+                items: [{ id: '1', title: 'Saved title changed' }, { id: '2' }],
+            });
+        });
+
+        it('should not save when a drag starts', async () => {
+            const appBridge = renderEditableBlock();
+
+            const [dragHandle] = within(screen.getAllByTestId(BLOCK_ITEM_WRAPPER)[0]).getAllByTestId(
+                BLOCK_ITEM_WRAPPER_BUTTON
+            );
+            dragHandle.focus();
+            fireEvent.keyDown(dragHandle, { code: 'Enter', key: 'Enter' });
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+            expect(screen.getAllByDisplayValue('Saved title')).toHaveLength(2);
+            expect(appBridge.updateBlockSettings.called).toBe(false);
+            fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' });
+        });
+
+        it('should keep a typed title in the same textarea when a pointer drag starts', async () => {
+            const appBridge = renderEditableBlock();
+            const textarea = screen.getByDisplayValue('Saved title');
+            fireEvent.change(textarea, { target: { value: 'Typed title' } });
+
+            const [dragHandle] = within(screen.getAllByTestId(BLOCK_ITEM_WRAPPER)[0]).getAllByTestId(
+                BLOCK_ITEM_WRAPPER_BUTTON
+            );
+            fireEvent.pointerDown(dragHandle, { isPrimary: true, button: 0, clientX: 0, clientY: 0 });
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+            try {
+                expect(textarea).toBeInTheDocument();
+                expect(textarea).toHaveValue('Typed title');
+                expect(appBridge.updateBlockSettings.called).toBe(false);
+
+                fireEvent.blur(textarea);
+
+                expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+                expect(appBridge.updateBlockSettings.getCall(0).args[0]).toMatchObject({
+                    items: [{ id: '1', title: 'Typed title' }, { id: '2' }],
+                });
+            } finally {
+                fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' });
+                // The pointer sensor swallows clicks for 50 ms after a drag ends.
+                await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
+            }
+        });
     });
 
     describe('uploading images', () => {
@@ -562,8 +648,7 @@ describe("Dos & Don'ts Block", () => {
                     'dont-2',
                     'dont-3',
                 ]);
-                const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Item[] }).items;
-                expect(savedItems.map((item) => item.id)).toEqual(['do-1', 'dont-1', 'dont-2', 'dont-3']);
+                expect(appBridge.updateBlockSettings.called).toBe(false);
             });
         });
     });

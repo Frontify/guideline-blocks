@@ -19,7 +19,6 @@ type SortableDoDontGridProps = {
     testId: string;
     /** Names the grid for assistive technology and turns it into a `group`. Set it when the grid shows one type. */
     label?: string;
-    onDragStart: () => void;
     onSort: (activeId: string, overId: string) => void;
 };
 
@@ -39,17 +38,13 @@ export const SortableDoDontGrid = ({
     style,
     testId,
     label,
-    onDragStart,
     onSort,
 }: SortableDoDontGridProps) => {
     const [activeId, setActiveId] = useState<string | undefined>(undefined);
     const sensors = useDndSensors(toPixels(columnGap), toPixels(rowGap));
     const activeItem = items.find((item) => item.id === activeId);
 
-    const handleDragStart = ({ active }: DragStartEvent) => {
-        onDragStart();
-        setActiveId(active.id as string);
-    };
+    const handleDragStart = ({ active }: DragStartEvent) => setActiveId(active.id as string);
 
     const handleDragEnd = ({ active, over }: DragEndEvent) => {
         if (over && active.id !== over.id) {
