@@ -5,11 +5,13 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DoDontItem } from './DoDontItem';
-import { BlockMode, type DoDontItemProps, DoDontStyle, DoDontType } from './types';
+import { BlockMode, type DoDontItemProps, DoDontStyle, DoDontType, ItemIconChoice } from './types';
 
 import type * as GuidelineBlocksSettings from '@frontify/guideline-blocks-settings';
 
 const DOS_DONTS_ASSETS = 'dos-donts-assets';
+const DOS_DONTS_ICON = 'dos-donts-icon';
+const DOS_DONTS_HEADING = 'dos-donts-heading';
 
 vi.mock('./components/ImageComponent', () => ({
     default: () => <div data-test-id="dos-donts-assets" />,
@@ -80,5 +82,34 @@ describe('DoDontItem', () => {
         renderDoDontItem({ type: DoDontType.Dont });
 
         expect(screen.getByRole('heading', { name: "Don't: Title" })).toBeInTheDocument();
+    });
+
+    it('should dim the icon of an empty title in view mode', () => {
+        renderDoDontItem({
+            style: DoDontStyle.Icons,
+            doIconChoice: ItemIconChoice.CHECKMARK,
+            title: '',
+            body: JSON.stringify([{ type: 'p', children: [{ text: 'Body' }] }]),
+        });
+
+        expect(screen.getByTestId(DOS_DONTS_ICON)).toHaveClass('tw-opacity-70');
+    });
+
+    it('should dim the icon only while the title placeholder shows in edit mode', () => {
+        renderDoDontItem({
+            style: DoDontStyle.Icons,
+            doIconChoice: ItemIconChoice.CHECKMARK,
+            title: '',
+            editing: true,
+        });
+
+        const icon = screen.getByTestId(DOS_DONTS_ICON);
+        expect(icon).not.toHaveClass('tw-opacity-70');
+        expect(icon).toHaveClass('group-has-[textarea:placeholder-shown]:tw-opacity-70');
+        expect(screen.getByTestId(DOS_DONTS_HEADING)).toHaveClass('tw-group');
+        expect(screen.getByRole('textbox', { name: /title of do item/i })).toHaveAttribute(
+            'placeholder',
+            'Add a title'
+        );
     });
 });

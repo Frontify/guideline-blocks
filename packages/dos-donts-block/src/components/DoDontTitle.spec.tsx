@@ -71,4 +71,21 @@ describe('DoDontTitle', () => {
             vi.useRealTimers();
         }
     });
+
+    it('should not postpone the debounced save when onChangeItem changes identity while typing', () => {
+        vi.useFakeTimers();
+        try {
+            const onChangeItem = vi.fn();
+            const { rerender } = render(<DoDontTitle {...defaultProps} onChangeItem={vi.fn()} />);
+
+            fireEvent.change(screen.getByDisplayValue('Title'), { target: { value: 'Typed title' } });
+            vi.advanceTimersByTime(300);
+            rerender(<DoDontTitle {...defaultProps} onChangeItem={onChangeItem} />);
+            vi.advanceTimersByTime(200);
+
+            expect(onChangeItem).toHaveBeenCalledExactlyOnceWith('item-1', { title: 'Typed title' });
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });

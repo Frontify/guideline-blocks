@@ -1,12 +1,17 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { BlockStyles } from '@frontify/guideline-blocks-settings';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { DoDontType, type DoDontTitleProps } from '../types';
 
 const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem }: DoDontTitleProps) => {
     const [draftTitle, setDraftTitle] = useState<string | null>(null);
+    const onChangeItemRef = useRef(onChangeItem);
+
+    useEffect(() => {
+        onChangeItemRef.current = onChangeItem;
+    }, [onChangeItem]);
 
     const saveDraft = () => {
         if (draftTitle !== null && draftTitle !== title) {
@@ -20,9 +25,9 @@ const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem }: D
         if (draftTitle === null || draftTitle === title) {
             return;
         }
-        const timeout = setTimeout(() => onChangeItem(id, { title: draftTitle }), 500);
+        const timeout = setTimeout(() => onChangeItemRef.current(id, { title: draftTitle }), 500);
         return () => clearTimeout(timeout);
-    }, [draftTitle, title, id, onChangeItem]);
+    }, [draftTitle, title, id]);
 
     const typeLabel = type === DoDontType.Do ? 'Do' : "Don't";
 
