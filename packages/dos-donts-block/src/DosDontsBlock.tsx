@@ -135,6 +135,7 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
     const doIconAsset = blockAssets?.[DO_ICON_ASSET_KEY];
     const dontIconAsset = blockAssets?.[DONT_ICON_ASSET_KEY];
     const [localItems, setLocalItems] = useState<Item[]>(items.length === 0 ? placeholderItems : items);
+    const localItemsRef = useRef(localItems);
     const containerRef = useRef<HTMLDivElement>(null);
     const [isContainerSmall, setIsContainerSmall] = useState<boolean>(false);
 
@@ -155,6 +156,7 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
 
     const setAndSaveItems = useCallback(
         (newItems: Item[]) => {
+            localItemsRef.current = newItems;
             setLocalItems(newItems);
             saveItems(newItems);
         },
@@ -254,69 +256,47 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
 
     const removeItemById = useCallback(
         (itemId: string) => {
-            setLocalItems((prevItems) => {
-                const updatedItems = prevItems.filter((item) => item.id !== itemId);
+            const updatedItems = localItemsRef.current.filter((item) => item.id !== itemId);
 
-                setBlockSettings({ items: updatedItems }).catch(console.error);
+            localItemsRef.current = updatedItems;
+            setLocalItems(updatedItems);
+            setBlockSettings({ items: updatedItems }).catch(console.error);
 
-                if (blockAssets && deleteAssetIdsFromKey) {
-                    const asset = blockAssets[itemId]?.[0];
-                    const assetId = asset?.id;
+            if (blockAssets && deleteAssetIdsFromKey) {
+                const asset = blockAssets[itemId]?.[0];
+                const assetId = asset?.id;
 
-                    if (assetId) {
-                        deleteAssetIdsFromKey(itemId, [assetId]).catch(console.error);
-                    }
+                if (assetId) {
+                    deleteAssetIdsFromKey(itemId, [assetId]).catch(console.error);
                 }
-
-                return updatedItems;
-            });
+            }
         },
         [blockAssets, deleteAssetIdsFromKey, setBlockSettings]
     );
 
-    const onChangeLocalItem = useCallback((itemId: string, value: ValueType, type: ChangeType) => {
-        setLocalItems((previousItems) =>
-            previousItems.map((item) => (item.id === itemId ? { ...item, [type]: value } : item))
-        );
-    }, []);
-
     const onChangeItem = useCallback(
         (itemId: string, change: Partial<Record<ChangeType, ValueType>>) => {
-            setLocalItems((previousItems) => {
-                const newItems = previousItems.map((item) =>
-                    item.id === itemId ? ({ ...item, ...change } as Item) : item
-                );
-
-                setBlockSettings({
-                    items: newItems,
-                }).catch(console.error);
-
-                return newItems;
-            });
+            const newItems = localItemsRef.current.map((item) =>
+                item.id === itemId ? ({ ...item, ...change } as Item) : item
+            );
+            localItemsRef.current = newItems;
+            setLocalItems(newItems);
+            setBlockSettings({ items: newItems }).catch(console.error);
         },
         [setBlockSettings]
     );
-
-    const handleDragStart = () => saveItems(localItems);
 
     // Grouped items are sorted in the one `items` array as well: moving an item to the position of an item of
     // the same type reorders its group and leaves the order of the other group untouched.
     const handleSort = (activeId: string, overId: string) => {
         const oldIndex = localItems.findIndex((i) => i.id === activeId);
         const newIndex = localItems.findIndex((i) => i.id === overId);
-        const sortedItems = arrayMove(localItems, oldIndex, newIndex);
-
-        setLocalItems(sortedItems);
-
-        setBlockSettings({
-            items: sortedItems,
-        }).catch(console.error);
+        setAndSaveItems(arrayMove(localItems, oldIndex, newIndex));
     };
 
     const getDoDontItemProps = (item: Item) => ({
         id: item.id,
         onChangeItem,
-        onChangeLocalItem,
         onRemoveSelf: removeItemById,
         title: item.title,
         body: item.body,
@@ -377,7 +357,6 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         getItemProps: getDoDontItemProps,
         columnGap,
         rowGap,
-        onDragStart: handleDragStart,
         onSort: handleSort,
     };
 

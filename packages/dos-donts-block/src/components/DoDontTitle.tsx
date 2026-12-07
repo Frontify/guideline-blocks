@@ -1,10 +1,29 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { BlockStyles } from '@frontify/guideline-blocks-settings';
+import { useEffect, useState } from 'react';
 
 import { DoDontType, type DoDontTitleProps } from '../types';
 
-const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem, onChangeLocalItem }: DoDontTitleProps) => {
+const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem }: DoDontTitleProps) => {
+    const [draftTitle, setDraftTitle] = useState<string | null>(null);
+
+    const saveDraft = () => {
+        if (draftTitle !== null && draftTitle !== title) {
+            onChangeItem(id, { title: draftTitle });
+        }
+        setDraftTitle(null);
+    };
+
+    // Blur never fires when edit mode ends with the caret still in the title, so also save shortly after typing stops.
+    useEffect(() => {
+        if (draftTitle === null || draftTitle === title) {
+            return;
+        }
+        const timeout = setTimeout(() => onChangeItem(id, { title: draftTitle }), 500);
+        return () => clearTimeout(timeout);
+    }, [draftTitle, title, id, onChangeItem]);
+
     const typeLabel = type === DoDontType.Do ? 'Do' : "Don't";
 
     const styles = {
@@ -20,10 +39,10 @@ const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem, onC
         return (
             <textarea
                 rows={1}
-                onChange={(event) => onChangeLocalItem(id, event.target.value, 'title')}
-                onBlur={() => onChangeItem(id, { title })}
+                value={draftTitle ?? title}
+                onChange={(event) => setDraftTitle(event.target.value)}
+                onBlur={saveDraft}
                 style={styles}
-                value={title}
                 aria-label={`Title of ${typeLabel.toLocaleLowerCase()} item `}
                 placeholder="Add a title"
                 className="tw-text-small tw-w-full [field-sizing:content] tw-overflow-hidden tw-placeholder-[var(--placeholder-color)] placeholder:tw-opacity-70 tw-bg-transparent tw-resize-none tw-text-secondary tw-break-words tw-outline-none tw-whitespace-pre-wrap"
