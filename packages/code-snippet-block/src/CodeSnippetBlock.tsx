@@ -1,8 +1,7 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { useBlockSettings, useEditorState } from '@frontify/app-bridge';
-import { merge } from '@frontify/fondue/rte';
-import { type BlockProps, radiusStyleMap, toRgbaString } from '@frontify/guideline-blocks-settings';
+import { type BlockProps, joinClassNames, radiusStyleMap, toRgbaString } from '@frontify/guideline-blocks-settings';
 
 import './styles.css';
 import { CopyButton, StyleProvider } from '@frontify/guideline-blocks-shared';
@@ -72,7 +71,7 @@ export const CodeSnippetBlock: FC<BlockProps> = ({ appBridge }) => {
                     borderRadius: customCornerRadiusStyle.borderRadius,
                 }}
             >
-                <div className={merge(['tw-relative tw-group/copy', !isEditing && 'CodeMirror-readonly'])}>
+                <div className={joinClassNames(['tw-relative tw-group/copy', !isEditing && 'CodeMirror-readonly'])}>
                     {withHeading && (
                         <CodeSnippetHeader
                             labelId={labelId}

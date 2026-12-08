@@ -2,7 +2,6 @@
 
 import { useSortable } from '@dnd-kit/sortable';
 import { IconArrowMove, IconDotsHorizontal, IconTrashBin } from '@frontify/fondue/icons';
-import { merge } from '@frontify/fondue/rte';
 import {
     BlockItemWrapper,
     getBackgroundColorStyles,
@@ -146,7 +145,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
                         />
                         <div
                             data-test-id="animation-curves-canvas-wrapper"
-                            className={merge([
+                            className={joinClassNames([
                                 (hasBorder || hasBackground) && 'tw-px-5 tw-py-4',
                                 hasBorder && '!tw-rounded-b-none',
                             ])}
@@ -186,11 +185,14 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
                                 isEditing={isEditing}
                             />
                         )}
-                        <div className={merge([hasBorder && 'tw-px-4', 'tw-text-small tw-text-primary'])}>
+                        <div className={joinClassNames([hasBorder && 'tw-px-4', 'tw-text-small tw-text-primary'])}>
                             {hasParameter && (
                                 <p
                                     data-test-id="animation-curve-card-parameters"
-                                    className={merge(['tw-flex tw-items-center tw-my-0.5', !textShown && 'tw-mt-4'])}
+                                    className={joinClassNames([
+                                        'tw-flex tw-items-center tw-my-0.5',
+                                        !textShown && 'tw-mt-4',
+                                    ])}
                                 >
                                     {parametersString}
                                 </p>
