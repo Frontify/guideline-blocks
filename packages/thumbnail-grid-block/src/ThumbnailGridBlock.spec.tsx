@@ -418,6 +418,25 @@ describe('Thumbnail Grid Block', () => {
         });
     });
 
+    it('should save once with the new placeholder when typing into the placeholder', async () => {
+        const { appBridge } = renderThumbnailGridBlock({
+            editorState: true,
+            blockSettings: { ...defaultSettings },
+        });
+
+        const editors = await getCaptionEditors();
+        appBridge.updateBlockSettings.resetHistory();
+        await typeIntoEditor(editors[0], 'Test Title');
+
+        await waitFor(() => {
+            expect(screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID)).toHaveLength(2);
+        });
+        expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Thumbnail[] }).items;
+        expect(savedItems).toHaveLength(2);
+        expect(savedItems[1]).not.toHaveProperty('title');
+    });
+
     it('should delete an item by clicking the delete toolbar button', async () => {
         renderThumbnailGridBlock({
             editorState: true,
