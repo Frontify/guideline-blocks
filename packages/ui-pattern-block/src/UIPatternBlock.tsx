@@ -97,12 +97,9 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
 
     // Remount sandpack provider if any of these change
     const sandpackRestartInitiators = [
-        heightChoice,
-        customHeightValue,
         cssToInject,
         npmDependencies,
         externalDependencies,
-        resetFiles,
         sandpackTheme,
         sandpackTemplate,
         preprocessor,
@@ -115,8 +112,9 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
 
     const templateFiles = useMemo(
         () => ({ ...getDefaultFilesOfTemplate(sandpackTemplate, preprocessor), ...files?.[sandpackTemplate] }),
+        // A discard hands Sandpack the saved files without a restart, so resetFiles stays out of the key
         // oxlint-disable-next-line @eslint-react/exhaustive-deps
-        sandpackRestartInitiators
+        [...sandpackRestartInitiators, resetFiles]
     );
 
     const onResetRun = () => {

@@ -2,7 +2,7 @@
 
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { Radius } from '@frontify/guideline-blocks-settings';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type CSSProperties, forwardRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -363,6 +363,72 @@ describe('UI Pattern Block', () => {
         await userEvent.type(within(npmDependencies).getByRole('textbox'), 'Invalid JSON');
         await userEvent.tab();
         expect(screen.getByTestId(DEPENDENCY_ERROR_TEST_ID)).toBeInTheDocument();
+    });
+
+    it('should save formatted dependencies once and keep the preview when the field is left again unchanged', async () => {
+        const { appBridge, container } = renderUIPatternBlock({
+            editorState: true,
+            blockSettings: { ...DEFAULT_BLOCK_SETTINGS },
+        });
+        const getDependencySaves = () =>
+            appBridge.updateBlockSettings.getCalls().filter((call) => 'dependencies' in (call.args[0] as object));
+        const [npmDependencies] = screen.getAllByTestId(DEPENDENCY_ACCORDION_CHILDREN_TEST_ID);
+        const textbox = within(npmDependencies).getByRole('textbox');
+
+        await userEvent.type(textbox, '{{"foo":"latest"}');
+        await userEvent.tab();
+        const formattedDependencies = JSON.stringify({ foo: 'latest' }, null, 2);
+        await waitFor(() => expect(textbox).toHaveValue(formattedDependencies));
+        expect(getDependencySaves()).toHaveLength(1);
+        expect(getDependencySaves()[0].args[0]).toMatchObject({
+            dependencies: { [SandpackTemplate.Vanilla]: { npm: formattedDependencies } },
+        });
+        const preview = container.querySelector('.sp-preview');
+
+        await userEvent.click(textbox);
+        await userEvent.tab();
+        expect(getDependencySaves()).toHaveLength(1);
+        expect(container.querySelector('.sp-preview')).toBe(preview);
+    });
+
+    it('should apply a new height without restarting the preview', async () => {
+        const { appBridge, container } = renderUIPatternBlock({
+            editorState: true,
+            blockSettings: { ...DEFAULT_BLOCK_SETTINGS, isCustomHeight: false, heightChoice: Height.Large },
+        });
+        const preview = container.querySelector('.sp-preview');
+        expect(preview).toHaveStyle({ height: '300px' });
+
+        await act(() => appBridge.updateBlockSettings({ heightChoice: Height.Small }));
+
+        await waitFor(() => expect(container.querySelector('.sp-preview')).toHaveStyle({ height: '120px' }));
+        expect(container.querySelector('.sp-preview')).toBe(preview);
+    });
+
+    it('should discard code changes to the saved code without restarting the preview', async () => {
+        const { appBridge, container } = renderUIPatternBlock({
+            editorState: false,
+            blockSettings: {
+                ...DEFAULT_BLOCK_SETTINGS,
+                isCodeEditable: true,
+                files: { [SandpackTemplate.Vanilla]: { '/index.html': '<div>Loaded</div>' } },
+            },
+        });
+        const preview = container.querySelector('.sp-preview');
+
+        // Code saved after the block loaded, as when the author edits it and switches to view mode
+        await act(() =>
+            appBridge.updateBlockSettings({
+                files: { [SandpackTemplate.Vanilla]: { '/index.html': '<div>Saved</div>' } },
+            })
+        );
+        // Coming back to the file compares it with the saved code, as typing would (no typing in happy-dom)
+        await userEvent.click(screen.getByRole('tab', { name: 'CSS' }));
+        await userEvent.click(screen.getByRole('tab', { name: 'HTML' }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Discard changes' }));
+
+        await waitFor(() => expect(getCodePanel()).toHaveTextContent('Saved'));
+        expect(container.querySelector('.sp-preview')).toBe(preview);
     });
 
     it('should not render the toolbar icon buttons that are disabled in the settings', () => {

@@ -6,6 +6,14 @@ import { type ReactElement, useState } from 'react';
 import { Accordion } from './Accordion';
 import { JsonErrorMessage } from './JsonErrorMessage';
 
+const formatJson = (raw: string) => {
+    try {
+        return JSON.stringify(JSON.parse(raw), null, 2);
+    } catch {
+        return raw;
+    }
+};
+
 interface Props {
     label: string;
     onBlur: (newValue: string) => void;
@@ -36,7 +44,12 @@ export const Dependencies = ({
                     autosize
                     readOnly={!!readOnly}
                     value={innerValue}
-                    onBlur={() => onBlur(innerValue)}
+                    onBlur={() => {
+                        const formattedValue = formatJson(innerValue);
+                        if (formattedValue !== formatJson(value)) {
+                            onBlur(formattedValue);
+                        }
+                    }}
                     onChange={setInnerValue}
                     placeholder={placeholder}
                     validationError={<JsonErrorMessage />}
