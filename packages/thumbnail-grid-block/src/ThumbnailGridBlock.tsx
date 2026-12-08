@@ -14,6 +14,11 @@ import { Grid, Item, SortableItem } from './components/';
 import { getThumbnailStyles } from './helper';
 import { type Settings, type Thumbnail } from './types';
 
+const needsPlaceholder = (items: Thumbnail[], blockAssets: Record<string, Asset[]>) => {
+    const lastItem = items[items.length - 1];
+    return !lastItem || !!lastItem.title || !!lastItem.description || !!blockAssets[lastItem.id]?.[0];
+};
+
 export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
     const isEditing = useEditorState(appBridge);
     const [blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
@@ -88,7 +93,7 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
     };
 
     useEffect(() => {
-        if (blockSettings.items !== itemsState && isEditing) {
+        if (blockSettings.items !== itemsState && isEditing && !needsPlaceholder(itemsState, blockAssets)) {
             // oxlint-disable-next-line typescript/no-floating-promises
             setBlockSettings({ items: itemsState });
         }
@@ -138,14 +143,7 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
     };
 
     useEffect(() => {
-        const lastItemInState = itemsState[itemsState.length - 1];
-
-        const shouldAddNewItem =
-            !lastItemInState ||
-            lastItemInState.title ||
-            lastItemInState.description ||
-            blockAssets[lastItemInState.id]?.[0];
-        if (shouldAddNewItem) {
+        if (needsPlaceholder(itemsState, blockAssets)) {
             addItems([{ id: generateRandomId() }]);
         }
     }, [blockAssets, itemsState, addItems]);
