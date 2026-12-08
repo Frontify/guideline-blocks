@@ -81,7 +81,6 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
     const isEditing = useEditorState(appBridge);
     const [isResponsivePreviewOpen, setIsResponsivePreviewOpen] = useState(false);
     const [dependencies, setDependencies] = useState(blockDependencies);
-    const [resetFiles, setResetFiles] = useState(false);
     const [hasCodeChanges, setHasCodeChanges] = useState(false);
     const previewRef = useRef<SandpackPreviewRef>(null);
 
@@ -97,21 +96,15 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
 
     // Remount sandpack provider if any of these change
     const sandpackRestartInitiators = [
-        heightChoice,
-        customHeightValue,
         cssToInject,
         npmDependencies,
         externalDependencies,
-        resetFiles,
         sandpackTheme,
         sandpackTemplate,
         preprocessor,
     ];
 
-    const onResetFiles = () => {
-        setResetFiles(!resetFiles);
-        setHasCodeChanges(false);
-    };
+    const onResetFiles = () => setHasCodeChanges(false);
 
     const templateFiles = useMemo(
         () => ({ ...getDefaultFilesOfTemplate(sandpackTemplate, preprocessor), ...files?.[sandpackTemplate] }),
