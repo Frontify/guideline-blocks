@@ -40,6 +40,7 @@ const HORIZONTAL_GRADIENT = 'linear-gradient(90deg, #ffffff 0%, #000000 25%, #ff
 const HORIZONTAL_GRADIENT_WITH_OPACITY = 'linear-gradient(90deg, #ffffff 0%, #00000080 25%, #ffffff 100%)';
 const HORIZONTAL_GRADIENT_AFTER_DELETE = 'linear-gradient(90deg, #ffffff 0%, #ffffff 100%)';
 const VERTICAL_GRADIENT = 'linear-gradient(0deg, #ffffff 0%, #000000 25%, #ffffff 100%)';
+const DEFAULT_GRADIENT_CSS = 'linear-gradient(90deg, #d9d9d5 0%, #ffffff 100%)';
 const CUSTOM_ORIENTATION_GRADIENT = 'linear-gradient(45deg, #ffffff 0%, #000000 25%, #ffffff 100%)';
 
 const gradientColors = [
@@ -142,6 +143,26 @@ describe('Gradient Block', () => {
         });
 
         expect(screen.getByTestId(GRADIENT_BLOCK_DISPLAY_TEST_ID)).toHaveStyle(expectedBackground(HORIZONTAL_GRADIENT));
+    });
+
+    it('should render the default gradient without saving it when no colors are stored', () => {
+        const [GradientBlockWithStubs, appBridge] = withAppBridgeBlockStubs(GradientBlock, { editorState: true });
+        const { rerender } = render(<GradientBlockWithStubs />);
+        rerender(<GradientBlockWithStubs />);
+
+        expect(screen.getByTestId(GRADIENT_BLOCK_DISPLAY_TEST_ID)).toHaveStyle(
+            expectedBackground(DEFAULT_GRADIENT_CSS)
+        );
+        expect(appBridge.updateBlockSettings.called).toBe(false);
+    });
+
+    it('should render the default gradient in view mode without saving it', () => {
+        const { appBridge } = renderGradientBlock();
+
+        expect(screen.getByTestId(GRADIENT_BLOCK_DISPLAY_TEST_ID)).toHaveStyle(
+            expectedBackground(DEFAULT_GRADIENT_CSS)
+        );
+        expect(appBridge.updateBlockSettings.called).toBe(false);
     });
 
     it('should render three square badges', async () => {
