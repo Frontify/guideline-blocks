@@ -668,6 +668,32 @@ describe("Dos & Don'ts Block", () => {
                 ]);
                 expect(appBridge.updateBlockSettings.called).toBe(false);
             });
+        });
+    });
+
+    describe('re-renders', () => {
+        const RENDER_SETTINGS = {
+            mode: BlockMode.TEXT_AND_IMAGE,
+            items: [
+                { id: 'do-1', title: 'do-1', body: '', type: DoDontType.Do },
+                { id: 'dont-1', title: 'dont-1', body: '', type: DoDontType.Dont },
+            ],
+            hasCustomDoColor: true,
+            doColor: { red: 79, green: 70, blue: 229, alpha: 1 },
+            hasCustomDontColor: true,
+            dontColor: { red: 219, green: 39, blue: 119, alpha: 1 },
+            hasBackground: true,
+            backgroundColor: { red: 240, green: 240, blue: 240, alpha: 1 },
+            hasBorder: true,
+            borderColor: { red: 10, green: 10, blue: 10, alpha: 1 },
+        };
+
+        const renderAndResetSpy = async () => {
+            const [DosDontsBlockWithStubs, appBridge] = withAppBridgeBlockStubs(DosDontsBlockWrapper, {
+                editorState: true,
+                blockSettings: RENDER_SETTINGS,
+                blockAssets: { 'do-1': [AssetDummy.with(1)] },
+            });
             render(<DosDontsBlockWithStubs />);
             await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
             vi.mocked(useDoDontAssets).mockClear();
