@@ -1,27 +1,17 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import {
-    AutoformatPlugin,
-    BoldPlugin,
-    ItalicPlugin,
-    PluginComposer,
-    ResetFormattingPlugin,
-    SoftBreakPlugin,
-    StrikethroughPlugin,
-    TextStylePlugin,
-    UnderlinePlugin,
-} from '@frontify/fondue/rte';
+import { TextStyles, convertToRteValue, hasRichTextValue } from '@frontify/guideline-blocks-settings';
 import {
     RichTextEditor,
     TextStylePluginsWithoutImage,
-    TextStyles,
-    convertToRteValue,
     getDefaultPluginsWithLinkChooser,
-    hasRichTextValue,
-} from '@frontify/guideline-blocks-settings';
+    getTitlePlugins,
+} from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { useCallback, useMemo } from 'react';
 
 import { type InformationSectionProps } from '../types';
+
+const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage);
 
 export const InformationSection = ({
     description,
@@ -30,13 +20,6 @@ export const InformationSection = ({
     title,
     appBridge,
 }: InformationSectionProps) => {
-    const customTitlePlugins = useMemo(() => {
-        return new PluginComposer()
-            .setPlugin([new SoftBreakPlugin(), new TextStylePlugin({ textStyles: TextStylePluginsWithoutImage })])
-            .setPlugin([new BoldPlugin(), new ItalicPlugin(), new UnderlinePlugin(), new StrikethroughPlugin()])
-            .setPlugin([new ResetFormattingPlugin(), new AutoformatPlugin()]);
-    }, []);
-
     const descriptionPlugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);
 
     // RichTextEditor only reports changed values, so these don't need to compare against the current settings.
@@ -52,7 +35,7 @@ export const InformationSection = ({
             <div data-test-id="block-title">
                 <RichTextEditor
                     isEditing={isEditing}
-                    plugins={customTitlePlugins}
+                    plugins={TITLE_PLUGINS}
                     onTextChange={saveTitle}
                     placeholder="Add a title here ..."
                     showSerializedText={hasRichTextValue(title)}
