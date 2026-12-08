@@ -51,11 +51,6 @@ export const CodeEditor = ({
     const tabsId = useId();
     const isEmptyReadOnlyFile = !isCodeEditable && code.trim() === '';
 
-    const onResetFiles = () => {
-        sandpack.resetAllFiles();
-        onResetFilesToDefault();
-    };
-
     useEffect(() => {
         onCodeChange(activeFile, code);
         // oxlint-disable-next-line @eslint-react/exhaustive-deps
@@ -68,7 +63,7 @@ export const CodeEditor = ({
                 isCodeEditable={isCodeEditable}
                 isEditorCollapsed={isEditorCollapsed}
                 setIsEditorCollapsed={setIsEditorCollapsed}
-                onResetFilesToDefault={onResetFiles}
+                onResetFilesToDefault={onResetFilesToDefault}
                 onResetRun={onResetRun}
                 hasCodeChanges={hasCodeChanges}
                 onResponsivePreviewOpen={onResponsivePreviewOpen}

@@ -81,6 +81,7 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
     const isEditing = useEditorState(appBridge);
     const [isResponsivePreviewOpen, setIsResponsivePreviewOpen] = useState(false);
     const [dependencies, setDependencies] = useState(blockDependencies);
+    const [resetFiles, setResetFiles] = useState(false);
     const [hasCodeChanges, setHasCodeChanges] = useState(false);
     const previewRef = useRef<SandpackPreviewRef>(null);
 
@@ -104,12 +105,16 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
         preprocessor,
     ];
 
-    const onResetFiles = () => setHasCodeChanges(false);
+    const onResetFiles = () => {
+        setResetFiles(!resetFiles);
+        setHasCodeChanges(false);
+    };
 
     const templateFiles = useMemo(
         () => ({ ...getDefaultFilesOfTemplate(sandpackTemplate, preprocessor), ...files?.[sandpackTemplate] }),
+        // A discard hands Sandpack the saved files without a restart, so resetFiles stays out of the key
         // oxlint-disable-next-line @eslint-react/exhaustive-deps
-        sandpackRestartInitiators
+        [...sandpackRestartInitiators, resetFiles]
     );
 
     const onResetRun = () => {

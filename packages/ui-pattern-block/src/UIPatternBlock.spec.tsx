@@ -405,6 +405,32 @@ describe('UI Pattern Block', () => {
         expect(container.querySelector('.sp-preview')).toBe(preview);
     });
 
+    it('should discard code changes to the saved code without restarting the preview', async () => {
+        const { appBridge, container } = renderUIPatternBlock({
+            editorState: false,
+            blockSettings: {
+                ...DEFAULT_BLOCK_SETTINGS,
+                isCodeEditable: true,
+                files: { [SandpackTemplate.Vanilla]: { '/index.html': '<div>Loaded</div>' } },
+            },
+        });
+        const preview = container.querySelector('.sp-preview');
+
+        // Code saved after the block loaded, as when the author edits it and switches to view mode
+        await act(() =>
+            appBridge.updateBlockSettings({
+                files: { [SandpackTemplate.Vanilla]: { '/index.html': '<div>Saved</div>' } },
+            })
+        );
+        // Coming back to the file compares it with the saved code, as typing would (no typing in happy-dom)
+        await userEvent.click(screen.getByRole('tab', { name: 'CSS' }));
+        await userEvent.click(screen.getByRole('tab', { name: 'HTML' }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Discard changes' }));
+
+        await waitFor(() => expect(getCodePanel()).toHaveTextContent('Saved'));
+        expect(container.querySelector('.sp-preview')).toBe(preview);
+    });
+
     it('should not render the toolbar icon buttons that are disabled in the settings', () => {
         renderUIPatternBlock({
             editorState: false,
