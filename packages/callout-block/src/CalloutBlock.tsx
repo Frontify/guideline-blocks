@@ -1,14 +1,8 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { useBlockAssets, useBlockSettings, useEditorState } from '@frontify/app-bridge';
-import {
-    type BlockProps,
-    RichTextEditor,
-    getDefaultPluginsWithLinkChooser,
-    hasRichTextValue,
-    joinClassNames,
-    radiusStyleMap,
-} from '@frontify/guideline-blocks-settings';
+import { type BlockProps, hasRichTextValue, joinClassNames, radiusStyleMap } from '@frontify/guideline-blocks-settings';
+import { RichTextEditor, getDefaultPluginsWithLinkChooser } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { StyleProvider } from '@frontify/guideline-blocks-shared';
 import { type ReactElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
@@ -95,14 +89,10 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
 
     const textDivClassNames = joinClassNames([
         'tw-flex tw-items-center tw-min-h-5',
-        '[&>div>*:first-child]:tw-mt-0', // Remove margin top from first child in view mode
-        '[&>div>*:first-child>span]:!tw-mt-0',
-        '[&>div>div>*:first-child]:tw-mt-0', // Remove margin top from first child in edit mode
-        '[&>div>div>*:first-child>span]:!tw-mt-0',
-        '[&>div>*:last-child]:tw-mb-0', // Remove margin bottom from last child in view mode
-        '[&>div>*:last-child>span]:!tw-mb-0',
-        '[&>div>div>*:last-child]:tw-mb-0', // Remove margin bottom from last child in edit mode
-        '[&>div>div>*:last-child>span]:!tw-mb-0',
+        '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div>*:first-child]:tw-mt-0',
+        '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div>*:last-child]:tw-mb-0',
+        '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:first-child]:tw-mt-0',
+        '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:last-child]:tw-mb-0',
         blockSettings.width === Width.HugContents && '[&>div]:!tw-@container-normal',
     ]);
 
