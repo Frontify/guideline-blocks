@@ -434,6 +434,7 @@ describe('Thumbnail Grid Block', () => {
         expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
         const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Thumbnail[] }).items;
         expect(savedItems).toHaveLength(2);
+        expect(savedItems[0].title).toContain('Test Title');
         expect(savedItems[1]).not.toHaveProperty('title');
     });
 
