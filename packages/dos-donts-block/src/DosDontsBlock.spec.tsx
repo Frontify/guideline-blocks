@@ -292,6 +292,24 @@ describe("Dos & Don'ts Block", () => {
             });
         });
 
+        it('should save the typed title and then remove the item when delete is clicked right after typing', async () => {
+            const user = userEvent.setup();
+            const appBridge = renderEditableBlock();
+
+            await user.type(screen.getByDisplayValue('Saved title'), ' changed');
+            const [, deleteButton] = within(screen.getAllByTestId(BLOCK_ITEM_WRAPPER)[0]).getAllByTestId(
+                BLOCK_ITEM_WRAPPER_BUTTON
+            );
+            await user.click(deleteButton);
+
+            expect(appBridge.updateBlockSettings.callCount).toBe(2);
+            expect(appBridge.updateBlockSettings.getCall(0).args[0]).toMatchObject({
+                items: [{ id: '1', title: 'Saved title changed' }, { id: '2' }],
+            });
+            expect(appBridge.updateBlockSettings.lastCall.args[0]).toEqual({ items: [items[1]] });
+            expect(screen.queryByDisplayValue('Saved title changed')).toBeNull();
+        });
+
         it('should not save when a drag starts', async () => {
             const appBridge = renderEditableBlock();
 
