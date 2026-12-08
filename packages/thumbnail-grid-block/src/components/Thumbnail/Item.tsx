@@ -20,7 +20,7 @@ import { BlockItemWrapper, joinClassNames } from '@frontify/guideline-blocks-set
 import { EditAltTextFlyout } from '@frontify/guideline-blocks-shared';
 import { forwardRef, useCallback, useEffect, useState } from 'react';
 
-import { type SortableThumbnailItemProps, type Thumbnail, type ThumbnailItemProps } from '../../types';
+import { type SortableThumbnailItemProps, type ThumbnailItemProps } from '../../types';
 
 import { Image } from './Image';
 import { RichTextEditors } from './RichTextEditors';
@@ -104,8 +104,8 @@ export const Item = forwardRef<HTMLDivElement, ThumbnailItemProps>(
         }, [doneAll, uploadResults]);
 
         const updateRTEItem = useCallback(
-            (key: keyof Thumbnail, value: string) => updateItem({ ...item, [key]: value }),
-            [item, updateItem]
+            (key: 'title' | 'description', value: string) => updateItem({ id, [key]: value }),
+            [id, updateItem]
         );
 
         return (
