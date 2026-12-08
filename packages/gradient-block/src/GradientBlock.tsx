@@ -18,7 +18,6 @@ export const GradientBlock = ({ appBridge }: BlockProps): ReactElement => {
     const [blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
     const isEditing = useEditorState(appBridge);
     const {
-        gradientColors,
         isOrientationCustom,
         orientationCustom,
         orientationSimple,
@@ -27,18 +26,12 @@ export const GradientBlock = ({ appBridge }: BlockProps): ReactElement => {
         heightSimple,
         displayCss,
     } = blockSettings;
+    const gradientColors = blockSettings.gradientColors ?? DEFAULT_GRADIENT_COLORS;
     const { ref: gradientBlockRef, width: blockWidth } = useElementWidth<HTMLDivElement>();
     const [addButtonPositionLeft, setAddButtonPositionLeft] = useState<number>(0);
     const [currentlyEditingPosition, setCurrentlyEditingPosition] = useState<number>(0);
     const [showAddButton, setShowAddButton] = useState<boolean>(false);
     const [showColorModal, setShowColorModal] = useState<boolean>(false);
-
-    if (!gradientColors) {
-        // oxlint-disable-next-line typescript/no-floating-promises
-        setBlockSettings({
-            gradientColors: DEFAULT_GRADIENT_COLORS,
-        });
-    }
 
     const setGradientColors = (colors: GradientColor[]) => {
         // oxlint-disable-next-line typescript/no-floating-promises
@@ -105,7 +98,7 @@ export const GradientBlock = ({ appBridge }: BlockProps): ReactElement => {
                                 )}
                             </div>
                         </div>
-                        {showColorModal && gradientColors !== undefined && (
+                        {showColorModal && (
                             <ColorFlyout
                                 appBridge={appBridge}
                                 currentlyEditingPosition={currentlyEditingPosition}
@@ -116,7 +109,7 @@ export const GradientBlock = ({ appBridge }: BlockProps): ReactElement => {
                             />
                         )}
 
-                        {gradientColors?.map((gradientColor) => (
+                        {gradientColors.map((gradientColor) => (
                             <ColorTooltip
                                 key={toHex6or8String(gradientColor.color) + gradientColor.position}
                                 gradientColor={gradientColor}
@@ -129,8 +122,7 @@ export const GradientBlock = ({ appBridge }: BlockProps): ReactElement => {
                         ))}
                     </div>
                 ) : (
-                    blockWidth > 0 &&
-                    gradientColors && (
+                    blockWidth > 0 && (
                         <SquareBadgesRow
                             blockWidth={blockWidth}
                             gradientColors={gradientColors}

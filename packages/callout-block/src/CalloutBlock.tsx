@@ -24,8 +24,12 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
     const [backgroundColor, setBackgroundColor] = useState<string>('');
     const [textColor, setTextColor] = useState<string>('');
     const [blockSettings, setBlockSettings] = useBlockSettings<BlockSettings>(appBridge);
-    const { type, appearance } = blockSettings;
+    const { type } = blockSettings;
     const isEditing = useEditorState(appBridge);
+    // Older blocks can store an appearance outside the enum (e.g. a hub appearance).
+    const hasValidAppearance =
+        blockSettings.appearance === Appearance.Strong || blockSettings.appearance === Appearance.Light;
+    const appearance = hasValidAppearance ? blockSettings.appearance : Appearance.Light;
     const hostElement = useRef<HTMLDivElement>(null);
 
     const { blockAssets, deleteAssetIdsFromKey } = useBlockAssets(appBridge);
@@ -51,6 +55,13 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
         }
     }, [blockSettings.iconSwitch, customIcon, deleteAssetIdsFromKey, isEditing]);
 
+    useEffect(() => {
+        if (isEditing && !hasValidAppearance) {
+            // oxlint-disable-next-line typescript/no-floating-promises
+            setBlockSettings({ appearance: Appearance.Light });
+        }
+    }, [hasValidAppearance, isEditing, setBlockSettings]);
+
     useLayoutEffect(() => {
         if (!sectionStyleTagRef.current && hostElement.current) {
             sectionStyleTagRef.current = hostElement.current.closest('[data-section]')?.firstChild as HTMLElement;
@@ -75,12 +86,6 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
     const handleTextChange = useCallback((textValue: string) => setBlockSettings({ textValue }), [setBlockSettings]);
 
     const plugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);
-
-    if (appearance !== Appearance.Strong && appearance !== Appearance.Light) {
-        // workaround as the appearance could be hubAppearance
-        // oxlint-disable-next-line typescript/no-floating-promises
-        setBlockSettings({ appearance: Appearance.Light });
-    }
 
     const containerDivClassNames = joinClassNames([
         outerWidthMap[blockSettings.width],

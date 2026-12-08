@@ -303,6 +303,33 @@ describe('Callout Block', () => {
         });
     });
 
+    it('should render an invalid appearance as light and save the fix once in edit mode', () => {
+        mockThemeSettings({ '--f-theme-settings-accent-color-note-color': 'rgba(50, 40, 145, 1)' });
+        const [CalloutBlockWithStubs, appBridge] = withAppBridgeBlockStubs(CalloutBlock, {
+            editorState: true,
+            blockSettings: { textValue: 'This is a note', type: Type.Note, appearance: 'hubAppearance' },
+        });
+        appBridge.updateBlockSettings.callsFake(() => new Promise<void>(() => {}));
+
+        const { rerender } = render(<CalloutBlockWithStubs />);
+        rerender(<CalloutBlockWithStubs />);
+        rerender(<CalloutBlockWithStubs />);
+
+        expect(screen.getByTestId(CALLOUT_BLOCK_TEST_ID)).toHaveStyle({ backgroundColor: 'rgba(50, 40, 145, 0.1)' });
+        expect(appBridge.updateBlockSettings.callCount).toBe(1);
+        expect(appBridge.updateBlockSettings.calledWith({ appearance: Appearance.Light })).toBe(true);
+    });
+
+    it('should render an invalid appearance as light without saving in view mode', () => {
+        mockThemeSettings({ '--f-theme-settings-accent-color-note-color': 'rgba(50, 40, 145, 1)' });
+        const { appBridge } = renderCalloutBlock({
+            blockSettings: { textValue: 'This is a note', type: Type.Note, appearance: 'hubAppearance' },
+        });
+
+        expect(screen.getByTestId(CALLOUT_BLOCK_TEST_ID)).toHaveStyle({ backgroundColor: 'rgba(50, 40, 145, 0.1)' });
+        expect(appBridge.updateBlockSettings.called).toBe(false);
+    });
+
     it('should render a callout block with strong appearance', async () => {
         mockThemeSettings({ '--f-theme-settings-accent-color-note-color': 'rgba(50, 40, 145, 1)' });
 
