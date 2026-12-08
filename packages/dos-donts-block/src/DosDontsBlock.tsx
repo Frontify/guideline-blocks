@@ -31,6 +31,7 @@ import { CONTAINER_SMALL_LIMIT, DONT_ICON_ASSET_KEY, DO_ICON_ASSET_KEY } from '.
 import { getDoDontContainerStyle } from './helpers/getDoDontContainerStyle';
 import { getDoDontGridStyle } from './helpers/getDoDontGridStyle';
 import { useDoDontColorStyle } from './hooks/useDoDontColorStyle';
+import { useStableColor } from './hooks/useStableColor';
 import { DEFAULTS } from './settings';
 import {
     BlockMode,
@@ -128,6 +129,8 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         resolvedBackgroundColor,
         resolvedBorderColor,
     } = getDoDontContainerStyle(blockSettings);
+    const backgroundColor = useStableColor(resolvedBackgroundColor);
+    const borderColor = useStableColor(resolvedBorderColor);
 
     const doIconAsset = blockAssets?.[DO_ICON_ASSET_KEY];
     const dontIconAsset = blockAssets?.[DONT_ICON_ASSET_KEY];
@@ -318,8 +321,8 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         imageDisplay,
         imageHeightChoice,
         hasStrikethrough,
-        backgroundColor: resolvedBackgroundColor,
-        borderColor: resolvedBorderColor,
+        backgroundColor,
+        borderColor,
         borderStyle,
         hasBackground,
         hasBorder,

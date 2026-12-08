@@ -10,8 +10,12 @@ import {
 } from '../helpers/Color';
 import { type Settings } from '../types';
 
+import { useStableColor } from './useStableColor';
+
 export const useDoDontColorStyle = (blockSettings: Settings) => {
-    const { doColor: customDoColor, dontColor: customDontColor, hasCustomDoColor, hasCustomDontColor } = blockSettings;
+    const { hasCustomDoColor, hasCustomDontColor } = blockSettings;
+    const customDoColor = useStableColor(blockSettings.doColor);
+    const customDontColor = useStableColor(blockSettings.dontColor);
 
     const themeStyle = useMemo(() => getComputedStyle(document.body), []);
     const defaultDoColor = useMemo(() => getDefaultDoColor(themeStyle), [themeStyle]);

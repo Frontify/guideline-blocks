@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DosDontsBlock, DosDontsBlockWrapper } from './DosDontsBlock';
 import { DONT_COLOR_DEFAULT_VALUE, DO_COLOR_DEFAULT_VALUE } from './helpers/Color';
+import { useDoDontAssets } from './hooks/useDoDontAssets';
 import {
     BlockMode,
     DoDontSpacing,
@@ -18,6 +19,7 @@ import {
     ItemIconChoice,
 } from './types';
 
+import type * as UseDoDontAssets from './hooks/useDoDontAssets';
 import type * as AppBridge from '@frontify/app-bridge';
 import type * as GuidelineBlocksShared from '@frontify/guideline-blocks-shared';
 const DOS_DONTS_BLOCK = 'dos-donts-block';
@@ -56,6 +58,12 @@ vi.mock('@frontify/app-bridge', async (importOriginal) => {
     };
 });
 
+// A pass-through spy: every call is one render of a Do/Don't item.
+vi.mock('./hooks/useDoDontAssets', async (importOriginal) => {
+    const actual = await importOriginal<typeof UseDoDontAssets>();
+    return { ...actual, useDoDontAssets: vi.fn(actual.useDoDontAssets) };
+});
+
 vi.mock('./helpers/Color', async (importOriginal) => {
     return {
         ...(await importOriginal()),
@@ -76,7 +84,6 @@ vi.mock('@frontify/guideline-blocks-shared', async (importOriginal) => {
 });
 
 describe("Dos & Don'ts Block", () => {
-    // A pending upload opens the modal type dialog, which hides the rest of the block from role queries.
     beforeEach(() => {
         uploadMocks.uploadFile.mockReset();
         uploadMocks.selectedFiles = null;
@@ -661,6 +668,28 @@ describe("Dos & Don'ts Block", () => {
                 ]);
                 expect(appBridge.updateBlockSettings.called).toBe(false);
             });
+            render(<DosDontsBlockWithStubs />);
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+            vi.mocked(useDoDontAssets).mockClear();
+            return appBridge;
+        };
+
+        const getRenderedItemIds = () => vi.mocked(useDoDontAssets).mock.calls.map(([{ id }]) => id);
+
+        it('should not re-render the items when an unrelated setting changes', async () => {
+            const appBridge = await renderAndResetSpy();
+
+            await act(() => appBridge.updateBlockSettings({ keepSideBySide: true }));
+
+            expect(getRenderedItemIds()).toEqual([]);
+        });
+
+        it('should re-render the items when a colour they use changes', async () => {
+            const appBridge = await renderAndResetSpy();
+
+            await act(() => appBridge.updateBlockSettings({ doColor: { red: 0, green: 0, blue: 0, alpha: 1 } }));
+
+            expect(new Set(getRenderedItemIds())).toEqual(new Set(['do-1', 'dont-1']));
         });
     });
 });

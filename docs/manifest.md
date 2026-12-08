@@ -39,6 +39,7 @@ through `POST /api/marketplace/app/manifest/validate`.
   | `frontify-machine-translatable`  | boolean | Eligible for machine translation. Requires `frontify-translatable: true` on the same node. |
   | `frontify-serializable`          | boolean | Included in the block's text content (search indexing and the GraphQL `content` field). The root must be serializable (bubbled up from any child) or the content is `null`. |
   | `frontify-serialization-index`   | integer | Order of serializable fields in that text.                                                |
+  | `frontify-serialization-role`    | string  | What a serializable value is in that text: `text` (default), or `heading` / `code` on a plain string only (no `frontify-type`). The GraphQL `contentMarkdown` field renders `heading` as a `###` line and `code` as a fenced code block. |
   | `frontify-type`                  | string  | `fondueRte` (RichTextEditor JSON, validated server-side) or `htmlRte`, so the platform knows how to read the string. |
 
   `api-read`, `api-write`, `translatable`, `machine-translatable` and `serializable` bubble up: `true` on a
