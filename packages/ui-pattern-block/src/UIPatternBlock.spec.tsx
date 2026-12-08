@@ -1,11 +1,11 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
-import { Radius } from '@frontify/guideline-blocks-settings';
+import { Radius, TextStyles } from '@frontify/guideline-blocks-settings';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type CSSProperties, forwardRef } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_BLOCK_SETTINGS, getToolbarButtons } from './helpers';
 import { ATTACHMENTS_ASSET_ID } from './settings';
@@ -31,6 +31,16 @@ const RESPONSIVE_PREVIEW_DEVICE_TEST_ID = 'ui-pattern-responsive-preview-device'
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
 const RICH_TEXT_EDITOR_HTML_TEST_ID = 'rte-content-html';
 const ATTACHMENTS_TEST_ID = 'attachments-flyout-button';
+const LEGACY_LINK_URL = 'https://example.com';
+const LEGACY_LINK_LABEL = 'button';
+const LEGACY_TITLE_LEAD = 'Primary ';
+const LEGACY_CAPTION = 'Use one action.';
+const TYPED_EDIT = ' edited';
+const IMAGE_TITLE_OPTION = 'Image title';
+const IMAGE_CAPTION_OPTION = 'Image caption';
+const TYPED_LINK_URL = 'https://frontify.com';
+const TITLE_EDITOR_INDEX = 0;
+const DESCRIPTION_EDITOR_INDEX = 1;
 
 // The real preview fetches the CodeSandbox bundler over the network
 vi.mock('@codesandbox/sandpack-react', async () => {
@@ -47,6 +57,31 @@ vi.mock('@codesandbox/sandpack-react', async () => {
 vi.mock('./hooks', () => ({
     useDebounce: () => ({ debounce: (callback: () => void) => callback() }),
 }));
+
+// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
+// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
+class IntersectingObserver {
+    private readonly callback: IntersectionObserverCallback;
+
+    constructor(callback: IntersectionObserverCallback) {
+        this.callback = callback;
+    }
+
+    observe(target: Element) {
+        this.callback(
+            [{ isIntersecting: true, target } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver
+        );
+    }
+
+    unobserve() {}
+
+    disconnect() {}
+}
+
+const stubIntersectingObserver = () => {
+    vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+};
 
 const templates = [
     SandpackTemplate.Vanilla,
@@ -84,8 +119,222 @@ const expectDefaultSettings = () => {
     expect(getCodePanel()).toHaveTextContent('Hello world!');
 };
 
+type AppBridgeStub = ReturnType<typeof renderUIPatternBlock>['appBridge'];
+
+type LegacyNode = {
+    type?: string;
+    url?: string;
+    text?: string;
+    children?: unknown[];
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> => {
+    return typeof value === 'object' && value !== null;
+};
+
+const titleWithLink = JSON.stringify([
+    {
+        type: TextStyles.imageTitle,
+        children: [
+            { text: LEGACY_TITLE_LEAD },
+            { type: 'a', url: LEGACY_LINK_URL, children: [{ text: LEGACY_LINK_LABEL }] },
+            { text: '' },
+        ],
+    },
+]);
+
+const captionValue = JSON.stringify([{ type: TextStyles.imageCaption, children: [{ text: LEGACY_CAPTION }] }]);
+
+const captionBlockSettings = () => ({
+    ...DEFAULT_BLOCK_SETTINGS,
+    title: titleWithLink,
+    description: captionValue,
+});
+
+const readLegacyNode = (value: unknown): LegacyNode | undefined => {
+    if (!isRecord(value)) {
+        return undefined;
+    }
+
+    const node: LegacyNode = {};
+    const { type, url, text, children } = value;
+
+    if (typeof type === 'string') {
+        node.type = type;
+    }
+
+    if (typeof url === 'string') {
+        node.url = url;
+    }
+
+    if (typeof text === 'string') {
+        node.text = text;
+    }
+
+    if (Array.isArray(children)) {
+        node.children = children;
+    }
+
+    return node;
+};
+
+const flattenText = (value: unknown): string => {
+    const node = readLegacyNode(value);
+
+    if (!node) {
+        return '';
+    }
+
+    let childText = '';
+
+    if (node.children) {
+        childText = node.children.map((child) => flattenText(child)).join('');
+    }
+
+    if (node.text === undefined) {
+        return childText;
+    }
+
+    return `${node.text}${childText}`;
+};
+
+const findLink = (value: unknown, url: string): LegacyNode | undefined => {
+    const node = readLegacyNode(value);
+
+    if (!node) {
+        return undefined;
+    }
+
+    if (node.type === 'a' && node.url === url) {
+        return node;
+    }
+
+    if (!node.children) {
+        return undefined;
+    }
+
+    for (const child of node.children) {
+        const link = findLink(child, url);
+
+        if (link) {
+            return link;
+        }
+    }
+
+    return undefined;
+};
+
+const readTopBlock = (value: unknown): LegacyNode => {
+    if (!Array.isArray(value) || value.length !== 1) {
+        throw new TypeError('Expected one legacy block');
+    }
+
+    const block = readLegacyNode(value[0]);
+
+    if (!block || !block.type) {
+        throw new TypeError('Expected a legacy block');
+    }
+
+    return block;
+};
+
+const expectSavedLink = (block: LegacyNode) => {
+    const link = findLink(block, LEGACY_LINK_URL);
+
+    if (!link) {
+        throw new Error('Expected a link');
+    }
+
+    expect(link.url).toBe(LEGACY_LINK_URL);
+};
+
+const readSavedLegacyValue = (settings: unknown, field: 'title' | 'description'): unknown => {
+    if (!isRecord(settings)) {
+        throw new TypeError(`Expected saved ${field}`);
+    }
+
+    const value = settings[field];
+
+    if (typeof value !== 'string') {
+        throw new TypeError(`Expected saved ${field}`);
+    }
+
+    return JSON.parse(value) as unknown;
+};
+
+const savedField = (appBridge: AppBridgeStub, field: 'title' | 'description'): unknown => {
+    const settings: unknown = appBridge.updateBlockSettings.lastCall.args[0];
+
+    return readSavedLegacyValue(settings, field);
+};
+
+const getContentEditable = async (editor: HTMLElement) => {
+    return waitFor(() => {
+        const element = editor.querySelector('[contenteditable=true]');
+
+        if (!(element instanceof HTMLElement)) {
+            throw new Error('Expected contenteditable element');
+        }
+
+        return element;
+    });
+};
+
+const getTextStyleElement = (editable: HTMLElement, style: TextStyles) => {
+    const element = editable.querySelector(`[data-text-style="${style}"]`);
+
+    if (!(element instanceof HTMLElement)) {
+        throw new Error(`Expected ${style} element`);
+    }
+
+    return element;
+};
+
+const getCaptionEditors = async () => {
+    const editors = await screen.findAllByTestId(RICH_TEXT_EDITOR_TEST_ID);
+    const titleEditor = editors[TITLE_EDITOR_INDEX];
+    const descriptionEditor = editors[DESCRIPTION_EDITOR_INDEX];
+
+    if (!titleEditor || !descriptionEditor) {
+        throw new Error('Expected title and description editors');
+    }
+
+    return { titleEditor, descriptionEditor };
+};
+
+const expectImageStyleCommands = async () => {
+    expect(await screen.findByRole('option', { name: IMAGE_TITLE_OPTION })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: IMAGE_CAPTION_OPTION })).toBeInTheDocument();
+};
+
+const blurEditor = async (editor: HTMLElement) => {
+    const contentEditable = await getContentEditable(editor);
+
+    contentEditable.blur();
+};
+
+// The code editor writes its initial file while mounting. Caption saves are what these tests watch.
+const ignoreInitialCodeSave = async (appBridge: AppBridgeStub) => {
+    await waitFor(() => {
+        const savedCode = appBridge.updateBlockSettings.getCalls().some((call) => {
+            const settings: unknown = call.args[0];
+
+            return isRecord(settings) && 'files' in settings;
+        });
+
+        expect(savedCode).toBe(true);
+    });
+
+    appBridge.updateBlockSettings.resetHistory();
+};
+
 describe('UI Pattern Block', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
     it('should render an empty ui pattern block with default settings in edit mode', async () => {
+        stubIntersectingObserver();
         renderUIPatternBlock({ editorState: true, blockSettings: { ...DEFAULT_BLOCK_SETTINGS } });
         expectDefaultSettings();
         await waitFor(() => expect(screen.getAllByTestId(RICH_TEXT_EDITOR_TEST_ID)).toHaveLength(2));
@@ -113,6 +362,189 @@ describe('UI Pattern Block', () => {
             expect(title).toHaveTextContent('Test1');
             expect(description).toHaveTextContent('Test2');
         });
+    });
+
+    it('should render an image title link and an image caption in view mode', async () => {
+        renderUIPatternBlock({ editorState: false, blockSettings: captionBlockSettings() });
+
+        const [titleHtml, descriptionHtml] = await screen.findAllByTestId(RICH_TEXT_EDITOR_HTML_TEST_ID);
+
+        expect(titleHtml.querySelector('[data-text-style="imageTitle"]')).toBeInTheDocument();
+        expect(within(titleHtml).getByRole('link', { name: LEGACY_LINK_LABEL })).toHaveAttribute(
+            'href',
+            LEGACY_LINK_URL
+        );
+        expect(descriptionHtml.querySelector('[data-text-style="imageCaption"]')).toHaveTextContent(LEGACY_CAPTION);
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should keep an image title link and an image caption editable in edit mode', async () => {
+        stubIntersectingObserver();
+        renderUIPatternBlock({ editorState: true, blockSettings: captionBlockSettings() });
+
+        const { titleEditor, descriptionEditor } = await getCaptionEditors();
+
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_HTML_TEST_ID)).not.toBeInTheDocument();
+
+        const titleText = getTextStyleElement(await getContentEditable(titleEditor), TextStyles.imageTitle);
+        const titleLink = within(titleEditor).getByRole('link', { name: LEGACY_LINK_LABEL });
+
+        expect(titleLink).toHaveAttribute('href', LEGACY_LINK_URL);
+        expect(titleText.contains(titleLink)).toBe(true);
+
+        await userEvent.type(titleText, TYPED_EDIT);
+
+        expect(titleEditor).toHaveTextContent(`${LEGACY_TITLE_LEAD}${LEGACY_LINK_LABEL}`);
+        expect(titleEditor).toHaveTextContent(TYPED_EDIT.trim());
+        expect(within(titleEditor).getByRole('link', { name: LEGACY_LINK_LABEL })).toHaveAttribute(
+            'href',
+            LEGACY_LINK_URL
+        );
+
+        const caption = getTextStyleElement(await getContentEditable(descriptionEditor), TextStyles.imageCaption);
+
+        await userEvent.type(caption, TYPED_EDIT);
+
+        expect(caption).toHaveTextContent(`${LEGACY_CAPTION}${TYPED_EDIT}`);
+    });
+
+    it('should offer image title and image caption commands in both editors', async () => {
+        stubIntersectingObserver();
+        renderUIPatternBlock({ editorState: true, blockSettings: { ...DEFAULT_BLOCK_SETTINGS } });
+
+        const { titleEditor, descriptionEditor } = await getCaptionEditors();
+
+        await userEvent.type(await getContentEditable(titleEditor), '/');
+        await expectImageStyleCommands();
+        await userEvent.click(screen.getByRole('option', { name: IMAGE_CAPTION_OPTION }));
+
+        const titleCaption = getTextStyleElement(await getContentEditable(titleEditor), TextStyles.imageCaption);
+
+        await userEvent.type(titleCaption, 'Caption');
+        expect(titleCaption).toHaveTextContent('Caption');
+
+        await userEvent.type(await getContentEditable(descriptionEditor), '/');
+        await expectImageStyleCommands();
+        await userEvent.click(screen.getByRole('option', { name: IMAGE_TITLE_OPTION }));
+
+        const descriptionTitle = getTextStyleElement(
+            await getContentEditable(descriptionEditor),
+            TextStyles.imageTitle
+        );
+
+        await userEvent.type(descriptionTitle, 'Title');
+        expect(descriptionTitle).toHaveTextContent('Title');
+    });
+
+    it('should turn a typed URL into a saved link in the title editor', async () => {
+        stubIntersectingObserver();
+        const { appBridge } = renderUIPatternBlock({
+            editorState: true,
+            blockSettings: { ...DEFAULT_BLOCK_SETTINGS },
+        });
+        const { titleEditor } = await getCaptionEditors();
+
+        await ignoreInitialCodeSave(appBridge);
+
+        const titleText = getTextStyleElement(await getContentEditable(titleEditor), TextStyles.imageTitle);
+
+        await userEvent.type(titleText, `${TYPED_LINK_URL} `);
+
+        expect(appBridge.updateBlockSettings.called).toBe(false);
+
+        const link = within(titleEditor).getByRole('link', { name: TYPED_LINK_URL });
+
+        expect(link).toHaveAttribute('href', TYPED_LINK_URL);
+        expect(titleText.contains(link)).toBe(true);
+
+        await blurEditor(titleEditor);
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        });
+
+        const titleBlock = readTopBlock(savedField(appBridge, 'title'));
+        const savedLink = findLink(titleBlock, TYPED_LINK_URL);
+
+        if (!savedLink) {
+            throw new Error('Expected a saved link');
+        }
+
+        expect(titleBlock.type).toBe(TextStyles.imageTitle);
+        expect(savedLink.type).toBe('a');
+        expect(savedLink.url).toBe(TYPED_LINK_URL);
+    });
+
+    it('should not save while typing and should save legacy Slate JSON on blur', async () => {
+        stubIntersectingObserver();
+        const { appBridge } = renderUIPatternBlock({ editorState: true, blockSettings: captionBlockSettings() });
+        const { titleEditor, descriptionEditor } = await getCaptionEditors();
+
+        await ignoreInitialCodeSave(appBridge);
+
+        const titleText = getTextStyleElement(await getContentEditable(titleEditor), TextStyles.imageTitle);
+
+        await userEvent.type(titleText, TYPED_EDIT);
+
+        expect(appBridge.updateBlockSettings.called).toBe(false);
+
+        await blurEditor(titleEditor);
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        });
+
+        const titleBlock = readTopBlock(savedField(appBridge, 'title'));
+
+        expect(titleBlock.type).toBe(TextStyles.imageTitle);
+        expectSavedLink(titleBlock);
+        expect(flattenText(titleBlock)).toContain(LEGACY_LINK_LABEL);
+        expect(flattenText(titleBlock)).toContain(TYPED_EDIT.trim());
+
+        const caption = getTextStyleElement(await getContentEditable(descriptionEditor), TextStyles.imageCaption);
+
+        await userEvent.type(caption, TYPED_EDIT);
+
+        expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+
+        await blurEditor(descriptionEditor);
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.callCount).toBe(2);
+        });
+
+        const descriptionBlock = readTopBlock(savedField(appBridge, 'description'));
+
+        expect(descriptionBlock.type).toBe(TextStyles.imageCaption);
+        expect(flattenText(descriptionBlock)).toBe(`${LEGACY_CAPTION}${TYPED_EDIT}`);
+    });
+
+    it('should save legacy Slate JSON on unmount when the title is dirty', async () => {
+        stubIntersectingObserver();
+        const { appBridge, unmount } = renderUIPatternBlock({
+            editorState: true,
+            blockSettings: captionBlockSettings(),
+        });
+        const { titleEditor } = await getCaptionEditors();
+
+        await ignoreInitialCodeSave(appBridge);
+
+        const titleText = getTextStyleElement(await getContentEditable(titleEditor), TextStyles.imageTitle);
+
+        await userEvent.type(titleText, TYPED_EDIT);
+
+        expect(appBridge.updateBlockSettings.called).toBe(false);
+
+        unmount();
+
+        expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+
+        const titleBlock = readTopBlock(savedField(appBridge, 'title'));
+
+        expect(titleBlock.type).toBe(TextStyles.imageTitle);
+        expectSavedLink(titleBlock);
+        expect(flattenText(titleBlock)).toContain(LEGACY_LINK_LABEL);
+        expect(flattenText(titleBlock)).toContain(TYPED_EDIT.trim());
     });
 
     it('should render the saved code in the code editor', () => {
