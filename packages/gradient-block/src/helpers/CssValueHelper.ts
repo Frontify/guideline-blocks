@@ -3,8 +3,8 @@
 import { toHex6or8String } from '../helpers';
 import { type GradientColor } from '../types';
 
-export const parseGradientColorsToCss = (gradientColors: GradientColor[] | undefined, gradientOrientation: number) => {
-    if (!gradientColors) {
+export const parseGradientColorsToCss = (gradientColors: GradientColor[], gradientOrientation: number) => {
+    if (gradientColors.length === 0) {
         return '';
     } else {
         let colorsAsString = '';
