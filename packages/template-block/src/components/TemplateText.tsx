@@ -1,29 +1,23 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import {
-    AutoformatPlugin,
-    BoldPlugin,
-    ItalicPlugin,
-    PluginComposer,
-    ResetFormattingPlugin,
-    SoftBreakPlugin,
-    StrikethroughPlugin,
-    TextStylePlugin,
-    UnderlinePlugin,
-} from '@frontify/fondue/rte';
-import {
     BlockStyles,
-    RichTextEditor,
     THEME_PREFIX,
-    TextStylePluginsWithoutImage,
     TextStyles,
     convertToRteValue,
-    getDefaultPluginsWithLinkChooser,
     hasRichTextValue,
 } from '@frontify/guideline-blocks-settings';
+import {
+    RichTextEditor,
+    TextStylePluginsWithoutImage,
+    getDefaultPluginsWithLinkChooser,
+    getTitlePlugins,
+} from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { type CSSProperties, useCallback, useMemo } from 'react';
 
 import { type TemplateTextProps } from './types';
+
+const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage);
 
 export const TemplateText = ({
     appBridge,
@@ -56,13 +50,6 @@ export const TemplateText = ({
         [description, updateBlockSettings]
     );
 
-    const customTitlePlugins = useMemo(() => {
-        return new PluginComposer()
-            .setPlugin([new SoftBreakPlugin(), new TextStylePlugin({ textStyles: TextStylePluginsWithoutImage })])
-            .setPlugin([new BoldPlugin(), new ItalicPlugin(), new UnderlinePlugin(), new StrikethroughPlugin()])
-            .setPlugin([new ResetFormattingPlugin(), new AutoformatPlugin()]);
-    }, []);
-
     const descriptionPlugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);
 
     const memoTitleRte = useMemo(
@@ -73,11 +60,11 @@ export const TemplateText = ({
                 onTextChange={saveTitle}
                 isEditing={isEditing}
                 showSerializedText={hasRichTextValue(title)}
-                plugins={customTitlePlugins}
+                plugins={TITLE_PLUGINS}
                 key={templateTextKey}
             />
         ),
-        [customTitlePlugins, isEditing, saveTitle, title, templateTextKey]
+        [isEditing, saveTitle, title, templateTextKey]
     );
 
     const memoDescriptionRte = useMemo(

@@ -15,9 +15,9 @@ import {
     convertToRteValue,
     toRgbaString,
 } from '@frontify/guideline-blocks-settings';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TemplateBlock } from './TemplateBlock';
 import {
@@ -53,6 +53,29 @@ const CTA_BUTTON_TEST_ID = 'cta-button';
 const TITLE_TEST_ID = 'title';
 const DESCRIPTION_TEST_ID = 'description';
 const RICH_TEXT_EDITOR_CONTAINER_TEST_ID = 'rich-text-editor-container';
+const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
+const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
+const TITLE_PLACEHOLDER = 'Add a title';
+const DESCRIPTION_PLACEHOLDER = 'Add a description for your template';
+const DEFAULT_BUTTON_LABEL = 'Use this Template';
+const EDITED_MARK = 'QX';
+const THEME_TEXT_STYLES = [
+    'heading1',
+    'heading2',
+    'heading3',
+    'heading4',
+    'custom1',
+    'custom2',
+    'custom3',
+    'body',
+    'quote',
+] as const;
+const BUTTON_DOCUMENT_CLASSES = [
+    '[&_[class*="rte-document"]]:[color:inherit]',
+    '[&_[class*="rte-document"]]:[font-family:inherit]',
+    '[&_[class*="rte-document"]]:[font-size:inherit]',
+    '[&_[class*="rte-document"]]:[line-height:inherit]',
+] as const;
 
 const TEMPLATE_ID = 13;
 const ASSET_ID = 35;
@@ -87,13 +110,121 @@ vi.mock('@frontify/guideline-blocks-shared', async (importOriginal) => ({
     useImageContainer: () => ({ containerWidth: CONTAINER_WIDTH, setContainerRef: vi.fn() }),
 }));
 
+// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
+// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
+class IntersectingObserver {
+    private readonly callback: IntersectionObserverCallback;
+
+    constructor(callback: IntersectionObserverCallback) {
+        this.callback = callback;
+    }
+
+    observe(target: Element) {
+        this.callback(
+            [{ isIntersecting: true, target } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver
+        );
+    }
+
+    unobserve() {}
+
+    disconnect() {}
+}
+
 const renderTemplateBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [TemplateBlockWithStubs, appBridge] = withAppBridgeBlockStubs(TemplateBlock, appBridgeProps);
     const utils = render(<TemplateBlockWithStubs />);
     return { ...utils, appBridge };
 };
 
+// The stub fires templateChosen as soon as the block subscribes, which races editor mounts and saves.
+const renderTemplateBlockWithoutChooser = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
+    const [TemplateBlockWithStubs, appBridge] = withAppBridgeBlockStubs(TemplateBlock, appBridgeProps);
+    appBridge.subscribe.callsFake(() => () => {});
+    const utils = render(<TemplateBlockWithStubs />);
+    return { ...utils, appBridge };
+};
+
+const requireElement = (element: Element | null, message: string): HTMLElement => {
+    if (!(element instanceof HTMLElement)) {
+        throw new Error(message);
+    }
+
+    return element;
+};
+
+const getContentEditable = async (containerTestId: string) => {
+    const editor = await within(screen.getByTestId(containerTestId)).findByTestId(RICH_TEXT_EDITOR_TEST_ID);
+
+    return waitFor(() =>
+        requireElement(
+            editor.querySelector('[contenteditable="true"]'),
+            `Expected an editable surface in ${containerTestId}`
+        )
+    );
+};
+
+const textOf = (value: unknown): string => {
+    if (!Array.isArray(value)) {
+        return '';
+    }
+
+    return value
+        .map((node: unknown) => {
+            if (typeof node !== 'object' || node === null) {
+                return '';
+            }
+
+            const record = node as Record<string, unknown>;
+            let text = '';
+
+            if (typeof record.text === 'string') {
+                text = record.text;
+            }
+
+            return text + textOf(record.children);
+        })
+        .join('');
+};
+
+const expectLegacyFieldSave = (
+    appBridge: ReturnType<typeof renderTemplateBlock>['appBridge'],
+    field: 'title' | 'description' | 'buttonText',
+    text: string,
+    blockType: string
+) => {
+    expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+    const saved: unknown = appBridge.updateBlockSettings.lastCall.args[0];
+
+    if (typeof saved !== 'object' || saved === null || !(field in saved)) {
+        throw new Error(`Expected ${field} legacy Slate JSON`);
+    }
+
+    const fieldValue = (saved as Record<string, unknown>)[field];
+
+    if (typeof fieldValue !== 'string') {
+        throw new TypeError(`Expected ${field} legacy Slate JSON`);
+    }
+
+    const parsed: unknown = JSON.parse(fieldValue);
+
+    if (!Array.isArray(parsed) || typeof parsed[0] !== 'object' || parsed[0] === null) {
+        throw new Error('Expected a legacy Slate document');
+    }
+
+    expect((parsed[0] as { type?: string }).type).toBe(blockType);
+    expect(textOf(parsed)).toContain(text);
+    expect(saved).toEqual({ [field]: fieldValue });
+};
+
+const themeMargin = (element: HTMLElement, style: (typeof THEME_TEXT_STYLES)[number], edge: 'top' | 'bottom') =>
+    element.style.getPropertyValue(`--f-theme-settings-${style}-margin-${edge}`);
+
 describe('Template Block', () => {
+    beforeEach(() => {
+        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+    });
+
     afterEach(() => {
         vi.unstubAllGlobals();
     });
@@ -139,7 +270,7 @@ describe('Template Block', () => {
     });
 
     it('should render title and description RTEs if the block is in edit mode', async () => {
-        renderTemplateBlock({
+        renderTemplateBlockWithoutChooser({
             editorState: true,
         });
         await waitFor(() => {
@@ -259,7 +390,7 @@ describe('Template Block', () => {
     });
 
     it('should render a new publication button with RTE in edit mode', async () => {
-        renderTemplateBlock({
+        renderTemplateBlockWithoutChooser({
             editorState: true,
         });
         await waitFor(() => {
@@ -670,5 +801,268 @@ describe('Template Block', () => {
         await waitFor(() => {
             expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('/publishing/template/'), '_self');
         });
+    });
+
+    it('should render rte-content-html for the title, description, and CTA button without an editor', async () => {
+        const title = convertToRteValue(TextStyles.heading3, 'Template title');
+        const description = convertToRteValue(TextStyles.p, 'Template description');
+        const { unmount } = renderTemplateBlockWithoutChooser({
+            blockSettings: { title, description },
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+        });
+
+        expect(
+            await within(screen.getByTestId(TITLE_TEST_ID)).findByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).toHaveTextContent('Template title');
+        expect(within(screen.getByTestId(DESCRIPTION_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)).toHaveTextContent(
+            'Template description'
+        );
+        expect(within(screen.getByTestId(CTA_BUTTON_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)).toHaveTextContent(
+            DEFAULT_BUTTON_LABEL
+        );
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+
+        unmount();
+        renderTemplateBlockWithoutChooser({
+            blockSettings: { title, description, buttonText: convertToRteValue(TextStyles.p, 'Start now') },
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+        });
+
+        expect(within(screen.getByTestId(CTA_BUTTON_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)).toHaveTextContent(
+            'Start now'
+        );
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should hide empty title and description content in view mode and keep the CTA label', async () => {
+        renderTemplateBlockWithoutChooser({
+            blockSettings: { title: '', description: '' },
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+        });
+
+        expect(
+            within(screen.getByTestId(TITLE_TEST_ID)).queryByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).not.toBeInTheDocument();
+        expect(
+            within(screen.getByTestId(DESCRIPTION_TEST_ID)).queryByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).not.toBeInTheDocument();
+        expect(
+            await within(screen.getByTestId(CTA_BUTTON_TEST_ID)).findByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).toHaveTextContent(DEFAULT_BUTTON_LABEL);
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should mount editors for the title, description, and CTA button with their placeholders', async () => {
+        renderTemplateBlockWithoutChooser({
+            editorState: true,
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+        });
+
+        expect(await screen.findAllByTestId(RICH_TEXT_EDITOR_TEST_ID)).toHaveLength(3);
+
+        const title = await getContentEditable(TITLE_TEST_ID);
+        const description = await getContentEditable(DESCRIPTION_TEST_ID);
+        const button = await getContentEditable(CTA_BUTTON_TEST_ID);
+
+        expect(title).toHaveAttribute('aria-placeholder', TITLE_PLACEHOLDER);
+        expect(description).toHaveAttribute('aria-placeholder', DESCRIPTION_PLACEHOLDER);
+        expect(title.querySelector('[data-placeholder]')).toHaveAttribute('data-placeholder', TITLE_PLACEHOLDER);
+        expect(description.querySelector('[data-placeholder]')).toHaveAttribute(
+            'data-placeholder',
+            DESCRIPTION_PLACEHOLDER
+        );
+        expect(button.querySelector('p')).toHaveTextContent(DEFAULT_BUTTON_LABEL);
+        expect(screen.queryByTestId(RTE_CONTENT_HTML_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should remount the title and description editors when a template is chosen', async () => {
+        const [TemplateBlockWithStubs, appBridge] = withAppBridgeBlockStubs(TemplateBlock, { editorState: true });
+        let onTemplateChosen: ((event: { template: TemplateLegacy }) => Promise<void>) | undefined;
+        appBridge.subscribe.callsFake((eventName, callback) => {
+            if (eventName === 'templateChosen') {
+                onTemplateChosen = callback as (event: { template: TemplateLegacy }) => Promise<void>;
+            }
+            return () => {};
+        });
+        render(<TemplateBlockWithStubs />);
+
+        const titleEditor = await within(screen.getByTestId(TITLE_TEST_ID)).findByTestId(RICH_TEXT_EDITOR_TEST_ID);
+        const descriptionEditor = await within(screen.getByTestId(DESCRIPTION_TEST_ID)).findByTestId(
+            RICH_TEXT_EDITOR_TEST_ID
+        );
+        const template: TemplateLegacy = {
+            id: TEMPLATE_ID,
+            title: 'Chosen template',
+            description: 'Chosen description',
+            previewUrl: 'https://preview.url',
+            projectId: 1,
+            height: 1080,
+            width: 1920,
+            published: true,
+        };
+
+        if (!onTemplateChosen) {
+            throw new Error('Expected a templateChosen subscription');
+        }
+
+        const handleTemplateChosen = onTemplateChosen;
+
+        await act(async () => {
+            await handleTemplateChosen({ template });
+        });
+
+        await waitFor(() => {
+            const nextTitleEditor = within(screen.getByTestId(TITLE_TEST_ID)).getByTestId(RICH_TEXT_EDITOR_TEST_ID);
+            const nextDescriptionEditor = within(screen.getByTestId(DESCRIPTION_TEST_ID)).getByTestId(
+                RICH_TEXT_EDITOR_TEST_ID
+            );
+
+            expect(nextTitleEditor).not.toBe(titleEditor);
+            expect(nextDescriptionEditor).not.toBe(descriptionEditor);
+            expect(nextTitleEditor).toHaveTextContent('Chosen template');
+            expect(nextDescriptionEditor).toHaveTextContent('Chosen description');
+        });
+        expect(
+            appBridge.updateBlockSettings.calledWithMatch({
+                title: convertToRteValue(TextStyles.heading3, template.title),
+                description: convertToRteValue(TextStyles.p, template.description ?? undefined),
+            })
+        ).toBe(true);
+    });
+
+    it('should edit the CTA label as a paragraph without a toolbar or slash menu', async () => {
+        const { appBridge } = renderTemplateBlockWithoutChooser({
+            editorState: true,
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+            blockSettings: { buttonText: convertToRteValue(TextStyles.p, 'Start now') },
+        });
+        const button = screen.getByTestId(CTA_BUTTON_TEST_ID);
+
+        expect(button).toHaveClass('[&>div]:!tw-@container-normal', ...BUTTON_DOCUMENT_CLASSES);
+
+        const editable = await getContentEditable(CTA_BUTTON_TEST_ID);
+        const paragraph = requireElement(editable.querySelector('p'), 'Expected the button label to be a paragraph');
+
+        expect(paragraph.tagName).toBe('P');
+        expect(editable).toHaveAttribute('contenteditable', 'true');
+        expect(editable.contains(paragraph)).toBe(true);
+        expect(paragraph).toHaveTextContent('Start now');
+
+        appBridge.updateBlockSettings.resetHistory();
+        editable.focus();
+        expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
+
+        act(() => {
+            editable.focus();
+            const range = document.createRange();
+            range.selectNodeContents(paragraph);
+            const selection = window.getSelection();
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+            document.dispatchEvent(new Event('selectionchange'));
+        });
+        expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
+
+        await userEvent.click(paragraph);
+        await userEvent.keyboard('{Control>}a{/Control}/');
+
+        expect(editable).toHaveTextContent(/^\/$/);
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(document.querySelector('.rte-slashMenu__popup')).not.toBeInTheDocument();
+        expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
+        expect(appBridge.updateBlockSettings.called).toBe(false);
+
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expectLegacyFieldSave(appBridge, 'buttonText', '/', 'p');
+        });
+    });
+
+    it.each([
+        ['title', TITLE_TEST_ID, {}, 'heading3'],
+        ['description', DESCRIPTION_TEST_ID, {}, 'p'],
+    ] as const)(
+        'should save legacy Slate JSON for %s only when the editor blurs',
+        async (field, regionTestId, blockSettings, blockType) => {
+            const { appBridge } = renderTemplateBlockWithoutChooser({
+                editorState: true,
+                blockSettings,
+            });
+            const editable = await getContentEditable(regionTestId);
+
+            appBridge.updateBlockSettings.resetHistory();
+            await userEvent.click(editable);
+            await userEvent.keyboard(EDITED_MARK);
+
+            expect(appBridge.updateBlockSettings.called).toBe(false);
+
+            await userEvent.tab();
+
+            await waitFor(() => {
+                expectLegacyFieldSave(appBridge, field, EDITED_MARK, blockType);
+            });
+        }
+    );
+
+    it.each([
+        ['title', TITLE_TEST_ID, {}, 'heading3'],
+        ['description', DESCRIPTION_TEST_ID, {}, 'p'],
+        ['buttonText', CTA_BUTTON_TEST_ID, { buttonText: convertToRteValue(TextStyles.p, 'Start now') }, 'p'],
+    ] as const)(
+        'should flush a dirty %s edit when the editor unmounts',
+        async (field, regionTestId, blockSettings, blockType) => {
+            let blockTemplates: NonNullable<Parameters<typeof withAppBridgeBlockStubs>[1]>['blockTemplates'];
+            let keys = EDITED_MARK;
+
+            if (field === 'buttonText') {
+                blockTemplates = { template: [getTemplateDummyWithPages()] };
+                keys = `{Control>}a{/Control}${EDITED_MARK}`;
+            }
+
+            const { appBridge, unmount } = renderTemplateBlockWithoutChooser({
+                editorState: true,
+                blockTemplates,
+                blockSettings,
+            });
+            const editable = await getContentEditable(regionTestId);
+
+            appBridge.updateBlockSettings.resetHistory();
+            await userEvent.click(editable);
+            await userEvent.keyboard(keys);
+
+            expect(appBridge.updateBlockSettings.called).toBe(false);
+
+            unmount();
+
+            expectLegacyFieldSave(appBridge, field, EDITED_MARK, blockType);
+        }
+    );
+
+    it('should zero theme margin-top and keep margin-bottom when the block is not title only', () => {
+        renderTemplateBlockWithoutChooser({ editorState: true });
+        const title = screen.getByTestId(TITLE_TEST_ID);
+
+        for (const style of THEME_TEXT_STYLES) {
+            expect(themeMargin(title, style, 'top')).toBe('0');
+            expect(themeMargin(title, style, 'bottom')).toBe('');
+        }
+    });
+
+    it('should zero theme margin-top and margin-bottom when the block has a title only', () => {
+        renderTemplateBlockWithoutChooser({
+            editorState: true,
+            blockSettings: {
+                preview: PREVIEW_MODE_NONE,
+                hasPageCount: false,
+                description: '',
+            },
+        });
+        const title = screen.getByTestId(TITLE_TEST_ID);
+
+        for (const style of THEME_TEXT_STYLES) {
+            expect(themeMargin(title, style, 'top')).toBe('0');
+            expect(themeMargin(title, style, 'bottom')).toBe('0');
+        }
     });
 });
