@@ -382,6 +382,25 @@ describe('Gradient Block', () => {
         );
     });
 
+    it('should save the remaining default color when a color of the default gradient is deleted', async () => {
+        const { appBridge } = renderGradientBlock({ editorState: true });
+
+        await userEvent.click(screen.getAllByLabelText(DELETE_COLOR_LABEL)[1]);
+
+        expect(appBridge.updateBlockSettings.callCount).toBe(1);
+        expect(appBridge.updateBlockSettings.firstCall.args[0]).toEqual({
+            gradientColors: [{ color: { red: 217, green: 217, blue: 213, alpha: 1, name: 'Light gray' }, position: 0 }],
+        });
+    });
+
+    it('should show the CSS placeholder when every color is deleted', () => {
+        renderGradientBlock({
+            blockSettings: { gradientColors: [], displayCss: true },
+        });
+
+        expect(screen.getByTestId(CSS_VALUE_DISPLAY_TEST_ID)).toHaveTextContent('<add colors to generate CSS code>');
+    });
+
     it('should use the small gradient height', () => {
         renderGradientBlock({
             blockSettings: {
