@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{oi as t,si as n}from"./StyleProvider-CnvUATGY.js";var r;function i(){return(i=e((()=>{t(),r=n(`Minus`,[[`path`,{fill:`currentColor`,"fill-rule":`evenodd`,d:`M5 11.75a.75.75 0 01.75-.75h12.5a.75.75 0 010 1.5H5.75a.75.75 0 01-.75-.75`,"clip-rule":`evenodd`}]])})))()}export{r as n,i as t};
