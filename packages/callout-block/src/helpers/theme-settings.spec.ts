@@ -24,6 +24,12 @@ describe('getOverwrittenThemeSettings', () => {
             [`${THEME_PREFIX}custom3-color`]: '#FF0000',
             [`${THEME_PREFIX}body-color`]: '#FF0000',
             [`${THEME_PREFIX}quote-color`]: '#FF0000',
+            [`${THEME_PREFIX}list-bullet1-color`]: '#FF0000',
+            [`${THEME_PREFIX}list-bullet2-color`]: '#FF0000',
+            [`${THEME_PREFIX}list-bullet3-color`]: '#FF0000',
+            [`${THEME_PREFIX}list-numbered1-color`]: '#FF0000',
+            [`${THEME_PREFIX}list-numbered2-color`]: '#FF0000',
+            [`${THEME_PREFIX}list-numbered3-color`]: '#FF0000',
             [`${THEME_PREFIX}link-color`]: '#FF0000',
             color: '#FF0000',
         });
