@@ -116,7 +116,8 @@ helper does the same by hand; prefer the hook. `manifest.json` lists `security` 
 ## Components
 
 - **`RichTextEditor`** from `@frontify/guideline-blocks-settings/rich-text-editor`
-  (`{ isEditing, value, placeholder, plugins, columns, gap, showSerializedText, showToolbar, onTextChange }`).
+  (`{ isEditing, value, placeholder, plugins, columns, gap, showSerializedText, showToolbar, onTextChange,
+  'aria-label', 'aria-labelledby' }`). Give every editor an accessible name with one of the two ARIA props.
   `value` is the stored legacy Slate JSON string, not HTML, and `onTextChange` receives the same format, so
   stored settings do not change. In view mode it renders static text (`data-test-id="rte-content-html"`); in
   edit mode the editor mounts only once its container has scrolled into view. Content the editor cannot edit
