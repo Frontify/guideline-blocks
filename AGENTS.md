@@ -124,10 +124,11 @@ processing finish, so keep a local `isLoading` in between. Downloads: `useBlockP
 trio, `DownloadButton` only when `assetDownloadEnabled`, `dispatch(downloadAsset(asset))`. `Asset.previewUrl`
 contains `{width}`: render through `ResponsiveImage`.
 
-**Rich text and lists.** `RichTextEditor` stores a JSON string. `useMemo` the plugins and `useCallback` the handlers
-(re-creating them remounts the editor), re-key the editor to push a derived value, build values with
-`convertToRteValue(TextStyles.x, text)`. Lists keep ids from `generateRandomId()` and sort with `@dnd-kit` +
-`useDndSensors`.
+**Rich text and lists.** `RichTextEditor` from `@frontify/guideline-blocks-settings/rich-text-editor` stores legacy
+Slate JSON and saves on blur and on unmount, so handlers that patch arrays read the latest state from a ref. Build
+plugins once (`getTitlePlugins`, `getDefaultPluginsWithLinkChooser`), keep handlers in `useCallback`, build values
+with `convertToRteValue(TextStyles.x, text)`. Lists keep ids from `generateRandomId()` and sort with `@dnd-kit` +
+`useDndSensors`. Editor details are in `docs/settings.md`.
 
 **Styling.** Tailwind prefix `tw-`, preflight off, `content-box`. Width-dependent layout uses container queries
 (`tw-@container` on the root, `@sm:` 440px, `@md:` 740px, `@lg:` 1240px), never viewport breakpoints. Theme text

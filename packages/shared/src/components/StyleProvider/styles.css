@@ -1,4 +1,5 @@
 @import '@frontify/guideline-blocks-settings/styles';
+@import '@frontify/guideline-blocks-settings/rich-text-editor/styles';
 
 @import '../../../../../node_modules/@frontify/fondue/dist/packages/components/style.css';
 @import '../../../../../node_modules/@frontify/fondue/dist/packages/rte/style.css';
