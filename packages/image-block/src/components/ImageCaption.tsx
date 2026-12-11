@@ -1,12 +1,16 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { type AppBridgeBlock } from '@frontify/app-bridge';
-import { RichTextEditor, TextStyles, convertToRteValue, hasRichTextValue } from '@frontify/guideline-blocks-settings';
+import { TextStyles, convertToRteValue, hasRichTextValue } from '@frontify/guideline-blocks-settings';
+import {
+    AllTextStylePlugins,
+    RichTextEditor,
+    getDefaultPluginsWithLinkChooser,
+    getTitlePlugins,
+} from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { useCallback, useMemo } from 'react';
 
 import { CaptionPosition, type Ratio, type Settings, textRatioValues } from '../types';
-
-import { getCaptionPlugins, titlePlugins } from './helpers';
 
 type ImageCaptionProps = {
     isEditing: boolean;
@@ -31,7 +35,8 @@ export const ImageCaption = ({
 }: ImageCaptionProps) => {
     const hasTitle = hasRichTextValue(name);
     const hasDescription = hasRichTextValue(description);
-    const captionPlugins = useMemo(() => getCaptionPlugins(appBridge), [appBridge]);
+    const titlePlugins = useMemo(() => getTitlePlugins(), []);
+    const captionPlugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge, AllTextStylePlugins), [appBridge]);
     const onNameChange = useCallback((name: string) => setBlockSettings({ name }), [setBlockSettings]);
     const onDescriptionChange = useCallback(
         (description: string) => setBlockSettings({ description }),
