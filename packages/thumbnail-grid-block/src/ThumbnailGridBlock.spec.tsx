@@ -27,6 +27,8 @@ const THUMBNAIL_ITEM_TEST_ID = 'thumbnail-item';
 const BLOCK_ITEM_WRAPPER_TEST_ID = 'block-item-wrapper';
 const BLOCK_ITEM_WRAPPER_BUTTON_TEST_ID = 'block-item-wrapper-toolbar-btn';
 const ASSET_VIEWER_BUTTON_TEST_ID = 'thumbnail-grid-block-asset-viewer-button';
+const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
+const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
 
 const IMAGE_SOURCE = 'https://preview.url/?format=webp&quality=80';
 
@@ -88,13 +90,19 @@ const getCaptionEditors = async () => {
     return caption.querySelectorAll<HTMLElement>('[contenteditable=true]');
 };
 
-// happy-dom exposes TextEvent, so React derives onBeforeInput from `textInput` events, which user-event never
-// dispatches. Firing one directly lets Slate run its real insertText path.
+// ProseMirror reads typing from DOM mutations. user-event inserts into the contenteditable, and the
+// editor's MutationObserver applies that text on a microtask. It does not listen for Slate's textInput events.
 const typeIntoEditor = async (editor: HTMLElement, text: string) => {
     await userEvent.click(editor);
-    const textInputEvent = new Event('textInput', { bubbles: true, cancelable: true });
-    Object.defineProperty(textInputEvent, 'data', { value: text });
-    editor.dispatchEvent(textInputEvent);
+    await userEvent.type(editor, text);
+};
+
+// useFocusWithin clears focus in setTimeout(..., 0). The editor flushes onTextChange in the effect after that.
+const blurEditor = async (editor: HTMLElement) => {
+    await act(async () => {
+        editor.blur();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+    });
 };
 
 // happy-dom has no layout engine, so dnd-kit's keyboard sensor sees every item at 0x0. Lay the grid items out as
@@ -397,6 +405,7 @@ describe('Thumbnail Grid Block', () => {
         expect(screen.getAllByTestId(THUMBNAIL_IMAGE_PLACEHOLDER_TEST_ID)).toHaveLength(1);
         const editors = await getCaptionEditors();
         await typeIntoEditor(editors[0], 'Test Title');
+        await blurEditor(editors[0]);
 
         await waitFor(() => {
             expect(screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID)).toHaveLength(2);
@@ -412,6 +421,7 @@ describe('Thumbnail Grid Block', () => {
         expect(screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID)).toHaveLength(1);
         const editors = await getCaptionEditors();
         await typeIntoEditor(editors[1], 'Test Description');
+        await blurEditor(editors[1]);
 
         await waitFor(() => {
             expect(screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID)).toHaveLength(2);
@@ -427,10 +437,81 @@ describe('Thumbnail Grid Block', () => {
         const editors = await getCaptionEditors();
         appBridge.updateBlockSettings.resetHistory();
         await typeIntoEditor(editors[0], 'Test Title');
+        await blurEditor(editors[0]);
 
         await waitFor(() => {
             expect(screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID)).toHaveLength(2);
         });
+        expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Thumbnail[] }).items;
+        expect(savedItems).toHaveLength(2);
+        expect(savedItems[0].title).toContain('Test Title');
+        expect(savedItems[1]).not.toHaveProperty('title');
+    });
+
+    it('should render legacy rich text in view mode without mounting the editor', async () => {
+        const title = JSON.stringify([{ type: 'heading3', children: [{ text: 'Legacy Title' }] }]);
+        const description = JSON.stringify([{ type: 'p', children: [{ text: 'Legacy Description' }] }]);
+
+        renderThumbnailGridBlock({
+            editorState: false,
+            blockSettings: {
+                ...defaultSettings,
+                items: [{ id: '1', title, description }],
+            },
+            blockAssets: {
+                '1': [AssetDummy.with(1)],
+            },
+        });
+
+        const caption = screen.getByTestId(THUMBNAIL_CAPTION_TEST_ID);
+        const content = await within(caption).findAllByTestId(RTE_CONTENT_HTML_TEST_ID);
+        expect(content[0]).toHaveTextContent('Legacy Title');
+        expect(content[1]).toHaveTextContent('Legacy Description');
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+        expect(caption.firstElementChild).toHaveStyle({ '--f-theme-settings-heading3-margin-top': '0px' });
+    });
+
+    it('should save once on blur and leave the placeholder out while typing', async () => {
+        const { appBridge } = renderThumbnailGridBlock({
+            editorState: true,
+            blockSettings: { ...defaultSettings },
+        });
+
+        const editors = await getCaptionEditors();
+        appBridge.updateBlockSettings.resetHistory();
+        await typeIntoEditor(editors[0], 'Test Title');
+
+        expect(appBridge.updateBlockSettings.called).toBe(false);
+        expect(screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID)).toHaveLength(1);
+
+        await blurEditor(editors[0]);
+
+        await waitFor(() => {
+            expect(screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID)).toHaveLength(2);
+        });
+        expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Thumbnail[] }).items;
+        expect(savedItems).toHaveLength(2);
+        expect(savedItems[0].title).toContain('Test Title');
+        expect(savedItems[1]).not.toHaveProperty('title');
+    });
+
+    it('should flush the typed text and trailing placeholder when the block unmounts while editing', async () => {
+        const { appBridge, unmount } = renderThumbnailGridBlock({
+            editorState: true,
+            blockSettings: { ...defaultSettings },
+        });
+
+        const editors = await getCaptionEditors();
+        appBridge.updateBlockSettings.resetHistory();
+        await typeIntoEditor(editors[0], 'Test Title');
+
+        expect(appBridge.updateBlockSettings.called).toBe(false);
+        expect(screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID)).toHaveLength(1);
+
+        unmount();
+
         expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
         const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Thumbnail[] }).items;
         expect(savedItems).toHaveLength(2);
