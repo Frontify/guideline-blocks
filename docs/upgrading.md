@@ -24,8 +24,8 @@ in use are the ones pinned in the `package.json` files and named in the version 
 
 - Until guideline-blocks-settings 4.2.0 is published, every `package.json` pins it to a packed build:
   `"@frontify/guideline-blocks-settings": "file:../../.tarballs/frontify-guideline-blocks-settings-<hash>.tgz"`.
-- To repin, put the new `.tgz` in `.tarballs/`, delete the old one, replace every pin (`grep -rl
-  frontify-guideline-blocks-settings- --include=package.json .`), run `pnpm install` and commit the lockfile with
+- To repin, put the new `.tgz` in `.tarballs/`, delete the old one, replace every pin
+  (`git grep -l frontify-guideline-blocks-settings- -- '*package.json'`), run `pnpm install` and commit the lockfile with
   the pins.
 - Before merge, replace the pins with the published version, delete `.tarballs/`, and follow the procedure above.
 - The 1.0 editor's styles come in through `@frontify/guideline-blocks-settings/rich-text-editor/styles` in the shared
