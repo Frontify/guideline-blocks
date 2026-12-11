@@ -15,13 +15,15 @@ in `<StyleProvider scope={…}>`.
   `@sm:` 440px, `@md:` 740px, `@lg:` 1240px). The root `tailwind.config.js` adds blank-state colours and
   `inner-line` shadows for empty states. Use container variants, not viewport breakpoints: a block does not
   know how wide its column is.
-- Fondue 14: components from `@frontify/fondue/components`, icons from `@frontify/fondue/icons`, legacy RTE
-  plugins from `@frontify/fondue/rte`, Tailwind preset from `@frontify/fondue/tokens/tailwind`. The subpaths are
-  unchanged from 13. Use `joinClassNames` from `@frontify/guideline-blocks-settings` to join conditional class
-  names. Do not import `merge` from `@frontify/fondue/rte`.
+- Fondue 14: components from `@frontify/fondue/components`, icons from `@frontify/fondue/icons`, Tailwind preset
+  from `@frontify/fondue/tokens/tailwind`. The rich text editor comes from
+  `@frontify/guideline-blocks-settings/rich-text-editor` (see `docs/settings.md`); `@frontify/fondue/rte` is only
+  for blocks still on the legacy editor. Use `joinClassNames` from `@frontify/guideline-blocks-settings` to join
+  conditional class names.
 - **`<StyleProvider scope={blockScope.scope}>` must be the root of every block.** It is Fondue's
   `ThemeProvider` with `className = scope` and imports `packages/shared/src/components/StyleProvider/styles.css`
-  (guideline-blocks-settings styles, Fondue component/RTE/token CSS, and the Tailwind layers). Without the
+  (guideline-blocks-settings styles, its rich text editor styles, Fondue component/RTE/token CSS, and the Tailwind
+  layers). Without the
   scope class on an ancestor, no `tw-` utility applies.
 - `postcss/scope.js` rewrites every rule in the block's `style.css`: `:root` → `.<scope>` (CSS variables become
   block-local), selectors containing `tw-` → `.<scope> <selector>` (utilities beat host styles), class-less

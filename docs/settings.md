@@ -115,17 +115,29 @@ helper does the same by hand; prefer the hook. `manifest.json` lists `security` 
 
 ## Components
 
-- **`RichTextEditor`** (`{ isEditing, value, placeholder, plugins, columns, gap, showSerializedText, onTextChange }`).
-  `value` is a JSON string of editor nodes, not HTML. In view mode it renders static `SerializedText`
-  (`data-test-id="rte-content-html"`); in edit mode the real editor mounts only once it has scrolled into
-  view. `onTextChange` only fires for changed values, so handlers can write straight to settings. Build
-  `plugins` once with `useMemo` (`LinkPlugin`/`ButtonPlugin` need `appBridge`) and keep handlers in
-  `useCallback`; re-creating them re-mounts the editor. To push a value change into a mounted editor (e.g. a
-  title derived from a chosen asset), change its `key` (`titleKey` pattern). Plugins and props are typed
-  against Fondue 14's `@frontify/fondue/rte`; with Fondue as a peer dependency there is one copy, so a block's own
-  `PluginComposer` type-checks against them. Helpers: `convertToRteValue(textStyle, text, align?)`, `hasRichTextValue(value)`, `TextStyles` enum,
-  `AllTextStylePlugins`, `AllTextStyles`, `defaultPluginsWithLinkChooser`, `BlockStyles` (inline styles bound to
-  the guideline theme's `--f-theme-settings-*` variables, including `buttonPrimary`/`buttonSecondary`/`buttonTertiary` with `hover`).
+- **`RichTextEditor`** from `@frontify/guideline-blocks-settings/rich-text-editor`
+  (`{ isEditing, value, placeholder, plugins, columns, gap, showSerializedText, showToolbar, onTextChange }`).
+  `value` is the stored legacy Slate JSON string, not HTML, and `onTextChange` receives the same format, so
+  stored settings do not change. In view mode it renders static text (`data-test-id="rte-content-html"`); in
+  edit mode the editor mounts only once its container has scrolled into view. Content the editor cannot edit
+  without loss stays read-only, and a value it cannot save back without loss shows an error and is not saved.
+  - **Saves on blur and on unmount, never per keystroke.** `onTextChange` fires only for a changed value, and
+    once more from the unmount cleanup when the editor is still dirty, for example when leaving edit mode or
+    removing an item. Two editors can therefore save in the same tick: a handler that patches an array or object
+    setting must patch the latest state (a ref), not the value captured at render.
+  - A new `value` from the block (a title derived from a chosen asset) replaces the editor content unless the
+    editor sent that value itself; no `key` change is needed.
+  - Plugin presets: `getDefaultPluginsWithLinkChooser(appBridge, textStylePlugins?)` (text styles, marks, links,
+    buttons, lists) and `getTitlePlugins(textStylePlugins?)` (short titles, no links), with
+    `TextStylePluginsWithoutImage` or `AllTextStylePlugins` as the text-style set. They return plain readonly
+    arrays: build title plugins once as a module constant and link plugins with `useMemo` on `appBridge`.
+    `columns`/`gap` add the column-break plugin themselves. `showToolbar={false}` hides the toolbar and the `/`
+    menu but keeps the plugins' keys.
+  - The root export `RichTextEditor` from `@frontify/guideline-blocks-settings` is the legacy Fondue `rte` editor.
+    Use it only in blocks that have not moved yet; its plugins are typed against `@frontify/fondue/rte`.
+  - Helpers from the root export: `convertToRteValue(textStyle, text, align?)`, `hasRichTextValue(value)`,
+    `TextStyles` enum, `AllTextStyles`, `BlockStyles` (inline styles bound to the guideline theme's
+    `--f-theme-settings-*` variables, including `buttonPrimary`/`buttonSecondary`/`buttonTertiary` with `hover`).
 - **`BlockItemWrapper`** draws the hover outline and the floating toolbar in edit mode. `toolbarItems` is an
   array of `{ type: 'dragHandle' | 'button' | 'flyout' | 'menu', … }` (undefined entries are skipped);
   `shouldHideWrapper` renders children only (use in view mode); `showAttachments` needs an attachments
