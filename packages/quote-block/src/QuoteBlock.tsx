@@ -9,7 +9,6 @@ import {
     StrikethroughPlugin,
     TextStylePlugin,
     UnderlinePlugin,
-    merge,
 } from '@frontify/fondue/rte';
 import {
     AllTextStylePlugins,
@@ -19,6 +18,7 @@ import {
     THEME_PREFIX,
     TextStyles,
     convertToRteValue,
+    joinClassNames,
     toRgbaString,
 } from '@frontify/guideline-blocks-settings';
 import { StyleProvider } from '@frontify/guideline-blocks-shared';
@@ -104,7 +104,7 @@ export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
             return 'tw-flex tw-justify-between tw-gap-x-7';
         }
         if (!isFullWidth) {
-            return merge(['tw-flex tw-gap-x-7', flexBoxAlignmentClassNames[textAlignment]]);
+            return joinClassNames(['tw-flex tw-gap-x-7', flexBoxAlignmentClassNames[textAlignment]]);
         }
         return '';
     };
@@ -136,7 +136,7 @@ export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
                     >
                         <blockquote
                             style={isQuotationMarkType ? {} : borderStyles}
-                            className={merge([
+                            className={joinClassNames([
                                 isQuotationMarkType ? '' : accentLineClassName,
                                 textAlignmentClassNames[textAlignment],
                                 '[&>div]:!tw-@container-normal',

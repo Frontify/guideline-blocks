@@ -13,8 +13,8 @@ Rules, commands and conventions are here. Reference material lives in `docs/`; r
 | `docs/testing.md`    | write a spec or story: stub options and quirks, dummies, Storybook                                    |
 | `docs/upgrading.md`  | bump `@frontify/app-bridge`, `@frontify/guideline-blocks-settings` or `@frontify/fondue`                   |
 
-**Version baseline.** `@frontify/app-bridge` 4.0.0, `@frontify/guideline-blocks-settings` 4.0.0
-(sidebar-settings 0.12; Fondue 14.0.0-rc.3 is its peer dependency, so every block pins Fondue itself) and
+**Version baseline.** `@frontify/app-bridge` 4.0.0, `@frontify/guideline-blocks-settings` 4.0.1
+(sidebar-settings 0.12; Fondue 14.0.0-rc.6 is its peer dependency, so every block pins Fondue itself) and
 `frontify-cli` ^6.4, as pinned in the `package.json` files. `docs/upgrading.md` is the bump procedure. Source of
 truth for the APIs is `../brand-sdk` (`main` branch) when it is checked out next to this
 repo, otherwise the installed types in

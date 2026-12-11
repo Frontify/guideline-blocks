@@ -1,6 +1,6 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import { merge } from '@frontify/fondue/rte';
+import { joinClassNames } from '@frontify/guideline-blocks-settings';
 import { type ReactNode } from 'react';
 
 import { type Settings } from '../../types';
@@ -21,7 +21,7 @@ const mapColumnCountToClassGrid = {
 export const Grid = ({ children, columnCount, gap }: GridProps) => (
     <div
         data-test-id="thumbnail-grid-block"
-        className={merge([
+        className={joinClassNames([
             'tw-w-full tw-h-full tw-place-items-start tw-transition-all tw-grid',
             mapColumnCountToClassGrid[columnCount],
         ])}

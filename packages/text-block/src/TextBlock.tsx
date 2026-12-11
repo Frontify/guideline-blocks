@@ -1,8 +1,7 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { useBlockSettings, useEditorState } from '@frontify/app-bridge';
-import { merge } from '@frontify/fondue/rte';
-import { type BlockProps, RichTextEditor } from '@frontify/guideline-blocks-settings';
+import { type BlockProps, RichTextEditor, joinClassNames } from '@frontify/guideline-blocks-settings';
 import { StyleProvider } from '@frontify/guideline-blocks-shared';
 import { type ReactElement, useCallback, useMemo } from 'react';
 
@@ -27,7 +26,7 @@ export const TextBlock = ({ appBridge }: BlockProps): ReactElement => {
 
     return (
         <StyleProvider scope={blockScope.scope}>
-            <div data-test-id="text-block-wrapper" className={merge([isEditing && 'tw-min-h-9'])}>
+            <div data-test-id="text-block-wrapper" className={joinClassNames([isEditing && 'tw-min-h-9'])}>
                 <RichTextEditor
                     isEditing={isEditing}
                     value={content}

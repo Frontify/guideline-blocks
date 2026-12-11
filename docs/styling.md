@@ -15,9 +15,10 @@ in `<StyleProvider scope={…}>`.
   `@sm:` 440px, `@md:` 740px, `@lg:` 1240px). The root `tailwind.config.js` adds blank-state colours and
   `inner-line` shadows for empty states. Use container variants, not viewport breakpoints: a block does not
   know how wide its column is.
-- Fondue 14: components from `@frontify/fondue/components`, icons from `@frontify/fondue/icons`, RTE and the
-  `merge` class helper from `@frontify/fondue/rte`, Tailwind preset from `@frontify/fondue/tokens/tailwind`.
-  The subpaths are unchanged from 13.
+- Fondue 14: components from `@frontify/fondue/components`, icons from `@frontify/fondue/icons`, legacy RTE
+  plugins from `@frontify/fondue/rte`, Tailwind preset from `@frontify/fondue/tokens/tailwind`. The subpaths are
+  unchanged from 13. Use `joinClassNames` from `@frontify/guideline-blocks-settings` to join conditional class
+  names. Do not import `merge` from `@frontify/fondue/rte`.
 - **`<StyleProvider scope={blockScope.scope}>` must be the root of every block.** It is Fondue's
   `ThemeProvider` with `className = scope` and imports `packages/shared/src/components/StyleProvider/styles.css`
   (guideline-blocks-settings styles, Fondue component/RTE/token CSS, and the Tailwind layers). Without the
