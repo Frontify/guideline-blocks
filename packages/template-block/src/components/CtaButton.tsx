@@ -1,14 +1,14 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import { PluginComposer } from '@frontify/fondue/rte';
-import { BlockStyles, RichTextEditor, convertToRteValue, hasRichTextValue } from '@frontify/guideline-blocks-settings';
+import { BlockStyles, convertToRteValue, hasRichTextValue, joinClassNames } from '@frontify/guideline-blocks-settings';
+import { RichTextEditor, type RichTextEditorProps } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { useCallback, useState } from 'react';
 
 import { PreviewType } from '../types';
 
 import { type CtaButtonProps } from './types';
 
-const buttonPlugins = new PluginComposer({ noToolbar: true }).setPlugin();
+const BUTTON_PLUGINS: NonNullable<RichTextEditorProps['plugins']> = [];
 
 export const CtaButton = ({
     blockSettings,
@@ -48,7 +48,16 @@ export const CtaButton = ({
             onClick={isEditing ? undefined : handleNewPublication}
             onMouseEnter={() => setButtonHover(true)}
             onMouseLeave={() => setButtonHover(false)}
-            className={`disabled:tw-opacity-50 ${marginOverwrites} [&>div]:!tw-@container-normal tw-max-w-full`}
+            className={joinClassNames([
+                'disabled:tw-opacity-50',
+                marginOverwrites,
+                '[&>div]:!tw-@container-normal',
+                'tw-max-w-full',
+                '[&_[class*="rte-document"]]:[color:inherit]',
+                '[&_[class*="rte-document"]]:[font-family:inherit]',
+                '[&_[class*="rte-document"]]:[font-size:inherit]',
+                '[&_[class*="rte-document"]]:[line-height:inherit]',
+            ])}
             style={{
                 ...buttonStyles,
                 ...(buttonHover ? buttonStyles?.hover : null),
@@ -57,7 +66,8 @@ export const CtaButton = ({
             <RichTextEditor
                 value={hasRichTextValue(buttonText) ? buttonText : convertToRteValue('p', 'Use this Template')}
                 isEditing={isEditing}
-                plugins={buttonPlugins}
+                plugins={BUTTON_PLUGINS}
+                showToolbar={false}
                 onTextChange={onButtonTextChange}
             />
         </button>
