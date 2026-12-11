@@ -718,4 +718,107 @@ describe("Dos & Don'ts Block", () => {
             expect(new Set(getRenderedItemIds())).toEqual(new Set(['do-1', 'dont-1']));
         });
     });
+
+    describe('rich text body', () => {
+        // RichTextEditor only mounts the editable editor once its container is reported in the viewport;
+        // happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
+        class IntersectingObserver {
+            private readonly callback: IntersectionObserverCallback;
+
+            constructor(callback: IntersectionObserverCallback) {
+                this.callback = callback;
+            }
+
+            observe(target: Element) {
+                this.callback(
+                    [{ isIntersecting: true, target } as IntersectionObserverEntry],
+                    this as unknown as IntersectionObserver
+                );
+            }
+
+            unobserve() {}
+
+            disconnect() {}
+        }
+
+        const legacyParagraph = (text: string) => JSON.stringify([{ type: 'p', children: [{ text }] }]);
+
+        const renderBodyBlock = (editorState: boolean, body: string) => {
+            const [DosDontsBlockWithStubs, appBridge] = withAppBridgeBlockStubs(DosDontsBlock, {
+                editorState,
+                blockSettings: {
+                    columns: 2,
+                    items: [{ id: '1', title: 'Saved title', body, type: DoDontType.Do }],
+                },
+            });
+            const utils = render(<DosDontsBlockWithStubs />);
+            appBridge.updateBlockSettings.resetHistory();
+            return { ...utils, appBridge };
+        };
+
+        // The editor commits when focus leaves it, toolbar included. The title sits outside that field.
+        const blurEditor = async (user: ReturnType<typeof userEvent.setup>) => {
+            await user.click(screen.getByDisplayValue('Saved title'));
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+        };
+
+        beforeEach(() => {
+            vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+        });
+
+        afterEach(() => {
+            vi.unstubAllGlobals();
+        });
+
+        it('should render a stored legacy body in view mode', async () => {
+            renderBodyBlock(false, legacyParagraph('Do this'));
+
+            expect(await screen.findByTestId(RTE_CONTENT_HTML)).toHaveTextContent(/^Do this$/);
+            expect(screen.queryByTestId(RICH_TEXT_EDITOR)).not.toBeInTheDocument();
+        });
+
+        it('should show the description placeholder and save legacy slate json only after blur', async () => {
+            const user = userEvent.setup();
+            const { appBridge } = renderBodyBlock(true, '');
+
+            const editor = await screen.findByTestId(RICH_TEXT_EDITOR);
+            const description = within(editor).getByRole('textbox');
+            expect(description).toHaveAttribute('aria-placeholder', 'Add a description');
+
+            await user.click(description);
+            await blurEditor(user);
+
+            expect(appBridge.updateBlockSettings.called).toBe(false);
+
+            await user.click(description);
+            await user.type(description, 'Keep this');
+
+            expect(appBridge.updateBlockSettings.called).toBe(false);
+
+            await blurEditor(user);
+
+            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+            const savedItems = (appBridge.updateBlockSettings.getCall(0).args[0] as { items: Item[] }).items;
+            expect(JSON.parse(savedItems[0].body)).toEqual([{ type: 'p', children: [{ text: 'Keep this' }] }]);
+        });
+
+        it('should save a dirty body when the block unmounts without blurring', async () => {
+            const user = userEvent.setup();
+            const { appBridge, unmount } = renderBodyBlock(true, '');
+
+            const editor = await screen.findByTestId(RICH_TEXT_EDITOR);
+            const description = within(editor).getByRole('textbox');
+            await user.click(description);
+            await user.type(description, 'Keep this');
+
+            expect(description).toHaveTextContent(/^Keep this$/);
+            expect(appBridge.updateBlockSettings.called).toBe(false);
+
+            unmount();
+
+            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+            const savedItems = (appBridge.updateBlockSettings.getCall(0).args[0] as { items: Item[] }).items;
+            expect(JSON.parse(savedItems[0].body)).toEqual([{ type: 'p', children: [{ text: 'Keep this' }] }]);
+        });
+    });
 });

@@ -1,13 +1,8 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { useSortable } from '@dnd-kit/sortable';
-import {
-    RichTextEditor,
-    getDefaultPluginsWithLinkChooser,
-    hasRichTextValue,
-    joinClassNames,
-    toRgbaString,
-} from '@frontify/guideline-blocks-settings';
+import { hasRichTextValue, joinClassNames, toRgbaString } from '@frontify/guideline-blocks-settings';
+import { RichTextEditor, getDefaultPluginsWithLinkChooser } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { type CSSProperties, memo, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { DoDontItemWrapper } from './components/DoDontItemWrapper';
