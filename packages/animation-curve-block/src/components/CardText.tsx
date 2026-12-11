@@ -1,15 +1,14 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
+import { TextStyles, convertToRteValue, joinClassNames } from '@frontify/guideline-blocks-settings';
 import {
     RichTextEditor,
-    TextStyles,
-    convertToRteValue,
+    TextStylePluginsWithoutImage,
     getDefaultPluginsWithLinkChooser,
-    joinClassNames,
-} from '@frontify/guideline-blocks-settings';
+    getTitlePlugins,
+} from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { useMemo } from 'react';
 
-import { getTitlePlugin } from '../helpers';
 import { type CardTextProps } from '../types';
 
 export const CardText = ({
@@ -21,7 +20,7 @@ export const CardText = ({
     setTitle,
     setDescription,
 }: CardTextProps) => {
-    const titlePlugins = useMemo(() => getTitlePlugin(), []);
+    const titlePlugins = useMemo(() => getTitlePlugins(TextStylePluginsWithoutImage), []);
     const descriptionPlugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);
 
     const memoTitleRte = useMemo(() => {

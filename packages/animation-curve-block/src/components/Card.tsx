@@ -11,7 +11,7 @@ import {
     joinClassNames,
 } from '@frontify/guideline-blocks-settings';
 import { CssValueDisplay } from '@frontify/guideline-blocks-shared';
-import { type CSSProperties, forwardRef, useState } from 'react';
+import { type CSSProperties, forwardRef, useCallback, useState } from 'react';
 
 import {
     DEFAULT_ANIMATION_CANVAS_VIEWBOX,
@@ -20,6 +20,7 @@ import {
     DEFAULT_GRID_COLOR,
     DEFAULT_LINE_COLOR,
 } from '../constants';
+import { getCanvasTitle } from '../helpers';
 import { type AnimationCurve, type CardProps, type SortableCardProps } from '../types';
 
 import { AnimationCanvas, AnimationCurveFlyout, CardText } from './';
@@ -69,14 +70,20 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
         const { title, description, animationFunction } = localAnimationCurve;
         const { parameters, duration } = animationFunction;
 
-        const onTitleChange = (title: string) => {
-            setLocalAnimationCurve({ ...localAnimationCurve, title });
-            onUpdate(animationCurve.id, { title });
-        };
-        const onDescriptionChange = (description: string) => {
-            setLocalAnimationCurve({ ...localAnimationCurve, description });
-            onUpdate(animationCurve.id, { description });
-        };
+        const onTitleChange = useCallback(
+            (title: string) => {
+                setLocalAnimationCurve((current) => ({ ...current, title }));
+                onUpdate(animationCurve.id, { title });
+            },
+            [animationCurve.id, onUpdate]
+        );
+        const onDescriptionChange = useCallback(
+            (description: string) => {
+                setLocalAnimationCurve((current) => ({ ...current, description }));
+                onUpdate(animationCurve.id, { description });
+            },
+            [animationCurve.id, onUpdate]
+        );
 
         const parametersString = `${parameters.x1}, ${parameters.y1}, ${parameters.x2}, ${parameters.y2}`;
 
@@ -165,13 +172,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
                                 gridColor={gridColor || DEFAULT_GRID_COLOR}
                                 viewBox={DEFAULT_ANIMATION_CANVAS_VIEWBOX}
                                 setCanvasHeight={setCanvasHeight}
-                                title={
-                                    // oxlint-disable-next-line typescript/no-unsafe-assignment
-                                    title && hasRichTextValue(title)
-                                        ? // oxlint-disable-next-line typescript/no-unsafe-member-access
-                                          JSON.parse(title)[0].children[0].text
-                                        : 'Animation Curve'
-                                }
+                                title={getCanvasTitle(title)}
                             />
                         </div>
                         {textShown && (

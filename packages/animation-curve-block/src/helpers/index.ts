@@ -1,4 +1,4 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 export * from './animationCurve';
-export * from './rtePlugins';
+export * from './canvasTitle';

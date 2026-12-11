@@ -2,12 +2,13 @@
 
 import { withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { BorderStyle, GutterSpacing, Radius, TextStyles, convertToRteValue } from '@frontify/guideline-blocks-settings';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Profiler } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AnimationCurveBlock } from './AnimationCurveBlock';
+import { DEFAULT_CANVAS_TITLE } from './helpers';
 import { type AnimationCurve, AnimationCurveType, defaultAnimationCurveTypeValues } from './types';
 
 const BLOCK_TEST_ID = 'animation-curve-block';
@@ -26,6 +27,8 @@ const TOOLBAR_BUTTON_TEST_ID = 'block-item-wrapper-toolbar-btn';
 const BUTTON_TEST_ID = 'fondue-button';
 const SELECT_TEST_ID = 'fondue-select';
 const CSS_VALUE_TEST_ID = 'css-value-display';
+const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
+const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
 
 class AnimationCurveDummy {
     static with(id = '1'): AnimationCurve {
@@ -88,7 +91,120 @@ const pasteNegativeValue = async (input: HTMLElement) => {
     await userEvent.paste('-1');
 };
 
+// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
+// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
+class IntersectingObserver {
+    private readonly callback: IntersectionObserverCallback;
+
+    constructor(callback: IntersectionObserverCallback) {
+        this.callback = callback;
+    }
+
+    observe(target: Element) {
+        this.callback(
+            [{ isIntersecting: true, target } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver
+        );
+    }
+
+    unobserve() {}
+
+    disconnect() {}
+}
+
+const stubReactiveIsEditing = (appBridge: ReturnType<typeof withAppBridgeBlockStubs>[1], initial: boolean) => {
+    let isEditing = initial;
+    const listeners = new Set<() => void>();
+
+    appBridge.context.withArgs('isEditing').callsFake(() => {
+        return {
+            get: () => isEditing,
+            subscribe: (listener: () => void) => {
+                listeners.add(listener);
+
+                return () => {
+                    listeners.delete(listener);
+                };
+            },
+        };
+    });
+
+    return (next: boolean) => {
+        isEditing = next;
+
+        for (const listener of listeners) {
+            listener();
+        }
+    };
+};
+
+const curveWithTitle = (title: string, description = ''): AnimationCurve => {
+    return {
+        ...AnimationCurveDummy.with(),
+        title,
+        description,
+    };
+};
+
+const curveWithRuntimeTitle = (title: unknown, description: string) => {
+    return {
+        ...AnimationCurveDummy.with(),
+        title,
+        description,
+    };
+};
+
+const titleJson = (children: unknown[]) => {
+    return JSON.stringify([{ type: 'heading3', children }]);
+};
+
+const getCard = () => screen.getByTestId(CARD_TEST_ID);
+
+const canvasTitle = (card: HTMLElement) => within(card).getByRole('img');
+
+const findTitleField = (card: HTMLElement) => {
+    return waitFor(() => {
+        const field = card.querySelector<HTMLElement>('[aria-placeholder="Add a title"]');
+
+        if (!field) {
+            throw new Error('Title field is missing');
+        }
+
+        return field;
+    });
+};
+
+const isUnknownArray = (value: unknown): value is readonly unknown[] => {
+    return Array.isArray(value);
+};
+
+const readSavedTitle = (settings: unknown): string | undefined => {
+    if (typeof settings !== 'object' || settings === null || !('content' in settings)) {
+        return undefined;
+    }
+
+    if (!isUnknownArray(settings.content)) {
+        return undefined;
+    }
+
+    const [curve] = settings.content;
+
+    if (typeof curve !== 'object' || curve === null || !('title' in curve) || typeof curve.title !== 'string') {
+        return undefined;
+    }
+
+    return curve.title;
+};
+
 describe('AnimationCurve Block', () => {
+    beforeEach(() => {
+        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
     it('should render an animation curve block with the default values', () => {
         renderAnimationCurveBlock();
         expect(screen.getByTestId(BLOCK_TEST_ID)).toBeInTheDocument();
@@ -474,5 +590,122 @@ describe('AnimationCurve Block', () => {
         const cssValues = screen.getAllByTestId(CSS_VALUE_TEST_ID);
         expect(cssValues).toHaveLength(1);
         expect(cssValues[0]).toHaveTextContent('cubic-bezier(0.42, 0, 1, 1)');
+    });
+
+    it('should render the title and description in view mode and hide them when both are empty', () => {
+        const { unmount } = renderAnimationCurveBlock({
+            blockSettings: { content: [AnimationCurveDummy.with()] },
+        });
+        const card = getCard();
+        const content = within(card).getAllByTestId(RTE_CONTENT_HTML_TEST_ID);
+
+        expect(content).toHaveLength(2);
+        expect(content[0]).toHaveTextContent('Animation Title 1');
+        expect(content[1]).toHaveTextContent('Animation Description 1');
+        expect(within(card).queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+        expect(canvasTitle(card)).toHaveAccessibleName('Animation Title 1');
+
+        unmount();
+        renderAnimationCurveBlock({
+            blockSettings: { content: [curveWithTitle('')] },
+        });
+
+        expect(screen.queryByTestId(RTE_CONTENT_HTML_TEST_ID)).not.toBeInTheDocument();
+        expect(canvasTitle(getCard())).toHaveAccessibleName(DEFAULT_CANVAS_TITLE);
+    });
+
+    it('should mount title and description editors with placeholders when the card text is empty', async () => {
+        renderAnimationCurveBlock({
+            editorState: true,
+            blockSettings: { content: [curveWithTitle('')] },
+        });
+        const card = getCard();
+
+        expect(await within(card).findAllByTestId(RICH_TEXT_EDITOR_TEST_ID)).toHaveLength(2);
+        expect(card.querySelector('[aria-placeholder="Add a title"]')).toBeInTheDocument();
+        expect(card.querySelector('[aria-placeholder="Add a description"]')).toBeInTheDocument();
+        expect(within(card).queryByTestId(RTE_CONTENT_HTML_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should save a blurred title and show it on the canvas', async () => {
+        const { appBridge } = renderAnimationCurveBlock({
+            editorState: true,
+            blockSettings: { content: [curveWithTitle('')] },
+        });
+        const card = getCard();
+        const titleField = await findTitleField(card);
+
+        appBridge.updateBlockSettings.resetHistory();
+        await userEvent.click(titleField);
+        await userEvent.type(titleField, 'Ease In');
+        expect(appBridge.updateBlockSettings.called).toBe(false);
+
+        titleField.blur();
+
+        await waitFor(() => {
+            expect(readSavedTitle(appBridge.updateBlockSettings.lastCall.args[0])).toContain('Ease In');
+        });
+        expect(canvasTitle(card)).toHaveAccessibleName('Ease In');
+    });
+
+    it('should flush an unblurred title when editing ends', async () => {
+        const [AnimationCurveBlockWithStubs, appBridge] = withAppBridgeBlockStubs(AnimationCurveBlock, {
+            editorState: true,
+            blockSettings: { content: [curveWithTitle('')] },
+        });
+        const setEditing = stubReactiveIsEditing(appBridge, true);
+        render(<AnimationCurveBlockWithStubs />);
+        const card = getCard();
+        const titleField = await findTitleField(card);
+
+        appBridge.updateBlockSettings.resetHistory();
+        await userEvent.click(titleField);
+        await userEvent.type(titleField, 'Ease Out');
+        expect(appBridge.updateBlockSettings.called).toBe(false);
+
+        act(() => {
+            setEditing(false);
+        });
+
+        await waitFor(() => {
+            expect(readSavedTitle(appBridge.updateBlockSettings.lastCall.args[0])).toContain('Ease Out');
+        });
+        const viewedCard = getCard();
+        expect(within(viewedCard).queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+        expect(within(viewedCard).getByTestId(RTE_CONTENT_HTML_TEST_ID)).toHaveTextContent('Ease Out');
+        expect(canvasTitle(viewedCard)).toHaveAccessibleName('Ease Out');
+    });
+
+    it.each([
+        ['malformed JSON', '{', DEFAULT_CANVAS_TITLE],
+        ['a null title', null, DEFAULT_CANVAS_TITLE],
+        ['empty JSON', '[]', DEFAULT_CANVAS_TITLE],
+        ['non-array JSON', '{"text":"Hi"}', DEFAULT_CANVAS_TITLE],
+        ['a marked title', titleJson([{ text: 'Ease ' }, { text: 'In', bold: true }]), 'Ease In'],
+        [
+            'a nested title',
+            titleJson([
+                { text: 'Open ' },
+                { type: 'a', children: [{ text: 'the ' }, { text: 'docs', bold: true }] },
+                { text: ' now' },
+            ]),
+            'Open the docs now',
+        ],
+    ])('should render %s as the canvas title without throwing', (_label, title, expectedTitle) => {
+        expect(() => {
+            renderAnimationCurveBlock({
+                blockSettings: {
+                    content: [curveWithRuntimeTitle(title, convertToRteValue('p', 'Still visible'))],
+                },
+            });
+        }).not.toThrow();
+
+        const card = getCard();
+        expect(canvasTitle(card)).toHaveAccessibleName(expectedTitle);
+        expect(
+            within(card)
+                .getAllByTestId(RTE_CONTENT_HTML_TEST_ID)
+                .some((content) => content.textContent?.includes('Still visible'))
+        ).toBe(true);
     });
 });
