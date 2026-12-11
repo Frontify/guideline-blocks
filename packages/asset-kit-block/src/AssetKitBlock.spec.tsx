@@ -3,13 +3,14 @@
 import { AssetDummy, getAppBridgeBlockStub, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { BlockStyles, BorderStyle } from '@frontify/guideline-blocks-settings';
 import { type Color } from '@frontify/guideline-blocks-shared';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import sinon from 'sinon';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AssetKitBlock } from './AssetKitBlock';
 import { ASSET_SETTINGS_ID } from './settings';
+import { type Settings } from './types';
 
 const BLOCK_TEST_ID = 'asset-kit-block';
 const BLOCK_TITLE_TEST_ID = 'block-title';
@@ -33,6 +34,47 @@ const PINK: Color = { red: 255, green: 0, blue: 255, alpha: 1 };
 const WHITE: Color = { red: 255, green: 255, blue: 255, alpha: 1 };
 
 const TITLE_DUMMY = '[{"type":"heading3","children":[{"text":"test","textStyle":"heading3"}]}]';
+const DESCRIPTION_DUMMY = '[{"type":"p","children":[{"text":"Launch notes","textStyle":"p"}]}]';
+const BUTTON_TEXT_DUMMY = '[{"type":"p","children":[{"text":"Get the kit","textStyle":"p"}]}]';
+const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
+const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
+const TITLE_PLACEHOLDER = 'Add a title here ...';
+const DESCRIPTION_PLACEHOLDER = 'Add a description here ...';
+const DEFAULT_BUTTON_LABEL = 'Download package';
+const EDITED_MARK = 'QX';
+const EDIT_SETTLE_MS = 50;
+const CONTENTEDITABLE_SELECTOR = '[contenteditable="true"]';
+const BUTTON_CONTAINER_CLASS = '[&>div]:!tw-@container-normal';
+const BUTTON_TEXT_INHERIT_CLASSES = [
+    '[&>div_div]:tw-text-inherit',
+    '[&>div_div]:tw-font-[family-name:inherit]',
+    '[&>div_div]:tw-text-[length:inherit]',
+    '[&>div_div]:tw-leading-[inherit]',
+] as const;
+
+type LegacyField = 'title' | 'description' | 'buttonText';
+type EditableBlockSettings = Pick<Settings, LegacyField>;
+
+// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
+// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
+class IntersectingObserver {
+    private readonly callback: IntersectionObserverCallback;
+
+    constructor(callback: IntersectionObserverCallback) {
+        this.callback = callback;
+    }
+
+    observe(target: Element) {
+        this.callback(
+            [{ isIntersecting: true, target } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver
+        );
+    }
+
+    unobserve() {}
+
+    disconnect() {}
+}
 
 const TWO_ASSETS = { [ASSET_SETTINGS_ID]: [AssetDummy.with(1), AssetDummy.with(2)] };
 
@@ -304,4 +346,310 @@ describe('AssetKit Block', () => {
             'enabled:focus-visible:!tw-text-[color:var(--asset-kit-button-hover-color)]'
         );
     });
+});
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+const textOf = (value: unknown): string => {
+    if (!Array.isArray(value)) {
+        return '';
+    }
+
+    return value
+        .map((node: unknown) => {
+            if (!isRecord(node)) {
+                return '';
+            }
+
+            if (typeof node.text === 'string') {
+                return node.text + textOf(node.children);
+            }
+
+            return textOf(node.children);
+        })
+        .join('');
+};
+
+const requireElement = (element: Element | null, message: string): HTMLElement => {
+    if (!(element instanceof HTMLElement)) {
+        throw new Error(message);
+    }
+
+    return element;
+};
+
+const findEditable = async (regionTestId: string): Promise<HTMLElement> => {
+    const region = await screen.findByTestId(regionTestId);
+
+    return waitFor(() =>
+        requireElement(
+            region.querySelector(CONTENTEDITABLE_SELECTOR),
+            `Expected an editable surface in ${regionTestId}`
+        )
+    );
+};
+
+const editEditable = async (editable: HTMLElement, nextText: string): Promise<void> => {
+    const block = requireElement(editable.querySelector('p, h3'), 'Expected a paragraph or heading');
+
+    await act(async () => {
+        editable.focus();
+        block.textContent = nextText;
+        await new Promise((resolve) => {
+            setTimeout(resolve, EDIT_SETTLE_MS);
+        });
+    });
+};
+
+const blurEditor = async (editable: HTMLElement): Promise<void> => {
+    await act(async () => {
+        editable.blur();
+        await new Promise((resolve) => {
+            setTimeout(resolve, EDIT_SETTLE_MS);
+        });
+    });
+};
+
+const selectParagraph = async (editable: HTMLElement): Promise<HTMLElement> => {
+    const paragraph = requireElement(editable.querySelector('p'), 'Expected a paragraph');
+
+    await act(async () => {
+        editable.focus();
+        const range = document.createRange();
+        range.selectNodeContents(paragraph);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        document.dispatchEvent(new Event('selectionchange'));
+        await new Promise((resolve) => {
+            setTimeout(resolve, EDIT_SETTLE_MS);
+        });
+    });
+
+    return paragraph;
+};
+
+const pressBold = (editable: HTMLElement, modifier: 'ctrlKey' | 'metaKey'): void => {
+    editable.dispatchEvent(
+        new KeyboardEvent('keydown', {
+            key: 'b',
+            code: 'KeyB',
+            bubbles: true,
+            cancelable: true,
+            ctrlKey: modifier === 'ctrlKey',
+            metaKey: modifier === 'metaKey',
+        })
+    );
+};
+
+// The slash menu opens when a paragraph's only text is "/" and the caret sits after it.
+const typeSlash = async (editable: HTMLElement): Promise<void> => {
+    const paragraph = requireElement(editable.querySelector('p'), 'Expected a paragraph');
+
+    await act(async () => {
+        paragraph.textContent = '/';
+        const textNode = paragraph.firstChild;
+
+        if (!(textNode instanceof Text)) {
+            throw new Error('Expected the slash to be a text node');
+        }
+
+        const range = document.createRange();
+        range.setStart(textNode, 1);
+        range.collapse(true);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        document.dispatchEvent(new Event('selectionchange'));
+        await new Promise((resolve) => {
+            setTimeout(resolve, EDIT_SETTLE_MS);
+        });
+    });
+};
+
+const expectLegacyFieldSave = (
+    appBridge: ReturnType<typeof renderAssetKitBlock>['appBridge'],
+    field: LegacyField,
+    text: string,
+    blockType: string
+) => {
+    expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+    const [saved] = appBridge.updateBlockSettings.lastCall.args;
+
+    if (!isRecord(saved) || typeof saved[field] !== 'string') {
+        throw new Error(`Expected ${field} legacy Slate JSON`);
+    }
+
+    const parsed: unknown = JSON.parse(saved[field]);
+
+    if (!Array.isArray(parsed) || !isRecord(parsed[0])) {
+        throw new Error('Expected a legacy Slate document');
+    }
+
+    expect(parsed[0].type).toBe(blockType);
+    expect(textOf(parsed)).toContain(text);
+};
+
+const renderEditing = (blockSettings: EditableBlockSettings = {}) =>
+    renderAssetKitBlock({
+        editorState: true,
+        blockAssets: TWO_ASSETS,
+        blockSettings,
+    });
+
+describe('AssetKit Block rich text editor', () => {
+    beforeEach(() => {
+        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('should render rte-content-html for the title, description, and download button without an editor', () => {
+        const { unmount } = renderAssetKitBlock({
+            blockSettings: { title: TITLE_DUMMY, description: DESCRIPTION_DUMMY },
+            blockAssets: TWO_ASSETS,
+        });
+
+        expect(within(screen.getByTestId(BLOCK_TITLE_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)).toHaveTextContent(
+            'test'
+        );
+        expect(
+            within(screen.getByTestId(BLOCK_DESCRIPTION_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).toHaveTextContent('Launch notes');
+        expect(
+            within(screen.getByTestId(DOWNLOAD_BTN_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).toHaveTextContent(DEFAULT_BUTTON_LABEL);
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+
+        unmount();
+        renderAssetKitBlock({
+            blockSettings: { title: TITLE_DUMMY, description: DESCRIPTION_DUMMY, buttonText: BUTTON_TEXT_DUMMY },
+            blockAssets: TWO_ASSETS,
+        });
+
+        expect(
+            within(screen.getByTestId(DOWNLOAD_BTN_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).toHaveTextContent('Get the kit');
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should hide empty title and description content in view mode', () => {
+        renderAssetKitBlock({
+            blockSettings: { title: '', description: '' },
+            blockAssets: TWO_ASSETS,
+        });
+
+        expect(
+            within(screen.getByTestId(BLOCK_TITLE_TEST_ID)).queryByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).not.toBeInTheDocument();
+        expect(
+            within(screen.getByTestId(BLOCK_DESCRIPTION_TEST_ID)).queryByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).not.toBeInTheDocument();
+        expect(
+            within(screen.getByTestId(DOWNLOAD_BTN_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).toHaveTextContent(DEFAULT_BUTTON_LABEL);
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should mount an editor for the title, description, and download button when editing', async () => {
+        renderEditing({ title: '', description: '' });
+
+        expect(await screen.findAllByTestId(RICH_TEXT_EDITOR_TEST_ID)).toHaveLength(3);
+
+        const title = await findEditable(BLOCK_TITLE_TEST_ID);
+        const description = await findEditable(BLOCK_DESCRIPTION_TEST_ID);
+        const button = await findEditable(DOWNLOAD_BTN_TEST_ID);
+
+        expect(title).toHaveAttribute('aria-placeholder', TITLE_PLACEHOLDER);
+        expect(description).toHaveAttribute('aria-placeholder', DESCRIPTION_PLACEHOLDER);
+        expect(title.querySelector('[data-placeholder]')).toHaveAttribute('data-placeholder', TITLE_PLACEHOLDER);
+        expect(description.querySelector('[data-placeholder]')).toHaveAttribute(
+            'data-placeholder',
+            DESCRIPTION_PLACEHOLDER
+        );
+        expect(button.querySelector('p')).toHaveTextContent(DEFAULT_BUTTON_LABEL);
+        expect(screen.queryByTestId(RTE_CONTENT_HTML_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should edit the download button as a paragraph without a toolbar, slash menu, or bold', async () => {
+        renderEditing({ buttonText: BUTTON_TEXT_DUMMY });
+        const button = screen.getByTestId(DOWNLOAD_BTN_TEST_ID);
+
+        expect(button).toHaveClass(BUTTON_CONTAINER_CLASS, ...BUTTON_TEXT_INHERIT_CLASSES);
+
+        const editable = await findEditable(DOWNLOAD_BTN_TEST_ID);
+        const paragraph = requireElement(editable.querySelector('p'), 'Expected the button label to be a paragraph');
+
+        expect(paragraph).toHaveTextContent('Get the kit');
+
+        editable.focus();
+        expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
+
+        await selectParagraph(editable);
+        expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
+
+        pressBold(editable, 'ctrlKey');
+        pressBold(editable, 'metaKey');
+        await act(async () => {
+            await new Promise((resolve) => {
+                setTimeout(resolve, EDIT_SETTLE_MS);
+            });
+        });
+
+        expect(editable.querySelector('strong, b')).not.toBeInTheDocument();
+        expect(paragraph).toHaveTextContent('Get the kit');
+
+        await typeSlash(editable);
+
+        expect(editable).toHaveTextContent('/');
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(document.querySelector('.rte-slashMenu__popup')).not.toBeInTheDocument();
+        expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
+    });
+
+    it.each([
+        ['title', BLOCK_TITLE_TEST_ID, { title: TITLE_DUMMY }, 'heading3'],
+        ['description', BLOCK_DESCRIPTION_TEST_ID, { description: DESCRIPTION_DUMMY }, 'p'],
+        ['buttonText', DOWNLOAD_BTN_TEST_ID, { buttonText: BUTTON_TEXT_DUMMY }, 'p'],
+    ] as const)(
+        'should save legacy Slate JSON for %s only when the editor blurs',
+        async (field, regionTestId, blockSettings, blockType) => {
+            const { appBridge } = renderEditing(blockSettings);
+            const editable = await findEditable(regionTestId);
+
+            appBridge.updateBlockSettings.resetHistory();
+            await editEditable(editable, EDITED_MARK);
+
+            expect(appBridge.updateBlockSettings.called).toBe(false);
+
+            await blurEditor(editable);
+
+            await waitFor(() => {
+                expectLegacyFieldSave(appBridge, field, EDITED_MARK, blockType);
+            });
+        }
+    );
+
+    it.each([
+        ['title', BLOCK_TITLE_TEST_ID, { title: TITLE_DUMMY }, 'heading3'],
+        ['description', BLOCK_DESCRIPTION_TEST_ID, { description: DESCRIPTION_DUMMY }, 'p'],
+        ['buttonText', DOWNLOAD_BTN_TEST_ID, { buttonText: BUTTON_TEXT_DUMMY }, 'p'],
+    ] as const)(
+        'should flush a dirty %s edit when the editor unmounts',
+        async (field, regionTestId, blockSettings, blockType) => {
+            const { appBridge, unmount } = renderEditing(blockSettings);
+            const editable = await findEditable(regionTestId);
+
+            appBridge.updateBlockSettings.resetHistory();
+            await editEditable(editable, EDITED_MARK);
+
+            expect(appBridge.updateBlockSettings.called).toBe(false);
+
+            unmount();
+
+            expectLegacyFieldSave(appBridge, field, EDITED_MARK, blockType);
+        }
+    );
 });
