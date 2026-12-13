@@ -121,7 +121,6 @@ export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
                             className={joinClassNames([
                                 isQuotationMarkType ? '' : accentLineClassName,
                                 textAlignmentClassNames[textAlignment],
-                                '[&>div]:!tw-@container-normal',
                                 // QuoteBlock owns the quote chrome rather than Fondue's default blockquote border.
                                 '[&_blockquote]:tw-border-s-0',
                                 '[&_blockquote]:tw-ps-0',

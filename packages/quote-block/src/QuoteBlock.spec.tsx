@@ -82,7 +82,6 @@ describe('Quote Block', () => {
 
         expect(getQuoteBlock().querySelectorAll('svg')).toHaveLength(1);
         expect(screen.getByTestId(QUOTE_BLOCK_AUTHOR_TEST_ID).querySelector('blockquote')).toHaveClass(
-            '[&>div]:!tw-@container-normal',
             '[&_blockquote]:tw-border-s-0',
             '[&_blockquote]:tw-ps-0'
         );
