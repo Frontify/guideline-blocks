@@ -23,9 +23,11 @@ import ReferenceErrorMessage from './ReferenceErrorMessage';
 import { ASSET_ID, DEFAULTS, heights } from './settings';
 import { BlockPreview, HeightChoices, type Settings } from './types';
 
+const MOBILE_MEDIA_QUERY = '(max-width: 767.98px)';
+
 export const FigmaBlock = ({ appBridge }: BlockProps): ReactElement => {
     const [showFigmaLiveModal, setShowFigmaLiveModal] = useState<boolean>(false);
-    const [isMobile, setIsMobile] = useState(false);
+    const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_MEDIA_QUERY).matches);
     const { openAssetChooser, closeAssetChooser } = useAssetChooser(appBridge);
     const [blockSettings] = useBlockSettings<Settings>(appBridge);
     const { blockAssets, updateAssetIdsFromKey } = useBlockAssets(appBridge);
@@ -68,17 +70,12 @@ export const FigmaBlock = ({ appBridge }: BlockProps): ReactElement => {
     }, [appBridge]);
 
     useEffect(() => {
-        const resize = () => {
-            if (window.innerWidth < 768) {
-                setIsMobile(true);
-            } else {
-                setIsMobile(false);
-            }
-        };
-        window.addEventListener('resize', resize);
+        const mediaQuery = window.matchMedia(MOBILE_MEDIA_QUERY);
+        const onChange = () => setIsMobile(mediaQuery.matches);
+        mediaQuery.addEventListener('change', onChange);
 
         return () => {
-            window.removeEventListener('resize', resize);
+            mediaQuery.removeEventListener('change', onChange);
         };
     }, []);
 

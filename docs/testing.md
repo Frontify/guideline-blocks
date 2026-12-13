@@ -46,6 +46,11 @@ render(<AudioBlockWithStubs />);
 - happy-dom does not compute Tailwind styles; `TODO(vitest-migration)` comments mark hover/opacity checks that
   were dropped when the suite moved off Cypress. Assert on class names or DOM presence instead.
 - RTE content in view mode renders asynchronously; use `findByTestId('rte-content-html')` or `waitFor`.
+- The rich text editor mounts in edit mode only once its container intersects the viewport, which happy-dom
+  never reports. Call `stubIntersectingObserver()` from `@frontify/guideline-blocks-shared/testing` in
+  `beforeEach` and `vi.unstubAllGlobals()` in `afterEach`. The editor's own save rules (blur, unmount, the `/`
+  menu) are tested in guideline-blocks-settings; a block spec tests only that each editor reads and writes the
+  right setting.
 - Useful test ids from shared components: `block-item-wrapper`, `block-item-wrapper-toolbar`,
   `block-inject-button`, `responsive-image`, `rte-content-html`.
 
