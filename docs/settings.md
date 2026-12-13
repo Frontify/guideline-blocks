@@ -120,10 +120,11 @@ helper does the same by hand; prefer the hook. `manifest.json` lists `security` 
   'aria-label', 'aria-labelledby' }`). Give every editor an accessible name with one of the two ARIA props.
   `value` is the stored legacy Slate JSON string, not HTML, and `onTextChange` receives the same format, so
   stored settings do not change. In view mode it renders static text (`data-test-id="rte-content-html"`); in
-  edit mode the editor mounts only once its container has scrolled into view. Content the editor cannot edit
-  without loss stays read-only, and a value it cannot save back without loss shows an error and is not saved.
-  - **Saves on blur and on unmount, never per keystroke.** `onTextChange` fires only for a changed value, and
-    once more from the unmount cleanup when the editor is still dirty, for example when leaving edit mode or
+  edit mode the editor mounts only once its container has scrolled into view. Every stored value opens in the
+  editor: the converter keeps or normalizes legacy shapes the editor cannot hold, so no field stays read-only.
+  A value it cannot save back without loss shows an error and is not saved.
+  - **Saves 500 ms after typing stops, on blur and on unmount.** `onTextChange` fires only for a changed value,
+    and once more from the unmount cleanup when the editor is still dirty, for example when leaving edit mode or
     removing an item. Two editors can therefore save in the same tick: a handler that patches an array or object
     setting must patch the latest state (a ref), not the value captured at render.
   - A new `value` from the block (a title derived from a chosen asset) replaces the editor content unless the
