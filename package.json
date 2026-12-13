@@ -19,7 +19,7 @@
         "build-storybook": "pnpm --filter @frontify/guideline-blocks-storybook build-storybook"
     },
     "dependencies": {
-        "@frontify/fondue": "file:.tarballs/frontify-fondue-ce7fa25a.tgz",
+        "@frontify/fondue": "file:.tarballs/frontify-fondue-8db758a4.tgz",
         "react": "^18.3.1",
         "react-dom": "^18.3.1"
     },
