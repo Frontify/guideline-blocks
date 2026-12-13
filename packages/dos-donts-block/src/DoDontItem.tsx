@@ -12,6 +12,11 @@ import ImageComponent from './components/ImageComponent';
 import { useDoDontAssets } from './hooks/useDoDontAssets';
 import { BlockMode, type DoDontItemProps, DoDontStyle, DoDontType, type SortableDoDontItemProps } from './types';
 
+const DESCRIPTION_LABELS: Record<DoDontType, string> = {
+    [DoDontType.Do]: 'Description of do item',
+    [DoDontType.Dont]: "Description of don't item",
+};
+
 export const DoDontItem = memo((props: DoDontItemProps) => {
     const {
         id,
@@ -93,9 +98,10 @@ export const DoDontItem = memo((props: DoDontItemProps) => {
                 onTextChange={onBodyTextChange}
                 plugins={plugins}
                 placeholder="Add a description"
+                aria-label={DESCRIPTION_LABELS[type]}
             />
         ),
-        [body, editing, onBodyTextChange, plugins]
+        [body, editing, onBodyTextChange, plugins, type]
     );
 
     return (

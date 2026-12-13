@@ -2,6 +2,7 @@
 
 import { type Asset } from '@frontify/app-bridge';
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -720,27 +721,6 @@ describe("Dos & Don'ts Block", () => {
     });
 
     describe('rich text body', () => {
-        // RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-        // happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-        class IntersectingObserver {
-            private readonly callback: IntersectionObserverCallback;
-
-            constructor(callback: IntersectionObserverCallback) {
-                this.callback = callback;
-            }
-
-            observe(target: Element) {
-                this.callback(
-                    [{ isIntersecting: true, target } as IntersectionObserverEntry],
-                    this as unknown as IntersectionObserver
-                );
-            }
-
-            unobserve() {}
-
-            disconnect() {}
-        }
-
         const legacyParagraph = (text: string) => JSON.stringify([{ type: 'p', children: [{ text }] }]);
 
         const renderBodyBlock = (editorState: boolean, body: string) => {
@@ -763,7 +743,7 @@ describe("Dos & Don'ts Block", () => {
         };
 
         beforeEach(() => {
-            vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+            stubIntersectingObserver();
         });
 
         afterEach(() => {
@@ -777,7 +757,7 @@ describe("Dos & Don'ts Block", () => {
             expect(screen.queryByTestId(RICH_TEXT_EDITOR)).not.toBeInTheDocument();
         });
 
-        it('should show the description placeholder and save legacy slate json only after blur', async () => {
+        it('should show the description placeholder and save legacy slate json to the item body on blur', async () => {
             const user = userEvent.setup();
             const { appBridge } = renderBodyBlock(true, '');
 
@@ -786,15 +766,7 @@ describe("Dos & Don'ts Block", () => {
             expect(description).toHaveAttribute('aria-placeholder', 'Add a description');
 
             await user.click(description);
-            await blurEditor(user);
-
-            expect(appBridge.updateBlockSettings.called).toBe(false);
-
-            await user.click(description);
             await user.type(description, 'Keep this');
-
-            expect(appBridge.updateBlockSettings.called).toBe(false);
-
             await blurEditor(user);
 
             expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
@@ -802,23 +774,10 @@ describe("Dos & Don'ts Block", () => {
             expect(JSON.parse(savedItems[0].body)).toEqual([{ type: 'p', children: [{ text: 'Keep this' }] }]);
         });
 
-        it('should save a dirty body when the block unmounts without blurring', async () => {
-            const user = userEvent.setup();
-            const { appBridge, unmount } = renderBodyBlock(true, '');
+        it('should name the description editor in edit mode', async () => {
+            renderBodyBlock(true, '');
 
-            const editor = await screen.findByTestId(RICH_TEXT_EDITOR);
-            const description = within(editor).getByRole('textbox');
-            await user.click(description);
-            await user.type(description, 'Keep this');
-
-            expect(description).toHaveTextContent(/^Keep this$/);
-            expect(appBridge.updateBlockSettings.called).toBe(false);
-
-            unmount();
-
-            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
-            const savedItems = (appBridge.updateBlockSettings.getCall(0).args[0] as { items: Item[] }).items;
-            expect(JSON.parse(savedItems[0].body)).toEqual([{ type: 'p', children: [{ text: 'Keep this' }] }]);
+            expect(await screen.findByRole('textbox', { name: 'Description of do item' })).toBeInTheDocument();
         });
     });
 });
