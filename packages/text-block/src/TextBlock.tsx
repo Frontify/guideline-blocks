@@ -1,15 +1,17 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { useBlockSettings, useEditorState } from '@frontify/app-bridge';
-import { type BlockProps, RichTextEditor, joinClassNames } from '@frontify/guideline-blocks-settings';
+import { type BlockProps, joinClassNames } from '@frontify/guideline-blocks-settings';
+import { RichTextEditor, getDefaultPluginsWithLinkChooser } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { StyleProvider } from '@frontify/guideline-blocks-shared';
 import { type ReactElement, useCallback, useMemo } from 'react';
 
 import blockScope from '../block-scope.json';
 
-import { getPlugins } from './getPlugins';
 import { PLACEHOLDER } from './settings';
 import { type Settings, spacingValues } from './types';
+
+const EDITOR_LABEL = 'Text';
 
 export const TextBlock = ({ appBridge }: BlockProps): ReactElement => {
     const isEditing = useEditorState(appBridge);
@@ -17,10 +19,7 @@ export const TextBlock = ({ appBridge }: BlockProps): ReactElement => {
     const { content, columnNumber, columnGutterSimple, columnGutterCustom, isColumnGutterCustom } = blockSettings;
     const gap = isColumnGutterCustom ? columnGutterCustom : spacingValues[columnGutterSimple];
 
-    const plugins = useMemo(
-        () => getPlugins(appBridge, Number.parseInt(columnNumber), gap),
-        [appBridge, columnNumber, gap]
-    );
+    const plugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);
 
     const handleTextChange = useCallback((content: string) => setBlockSettings({ content }), [setBlockSettings]);
 
@@ -35,6 +34,7 @@ export const TextBlock = ({ appBridge }: BlockProps): ReactElement => {
                     plugins={plugins}
                     placeholder={PLACEHOLDER}
                     onTextChange={handleTextChange}
+                    aria-label={EDITOR_LABEL}
                 />
             </div>
         </StyleProvider>
