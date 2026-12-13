@@ -9,7 +9,6 @@ import { type MouseEvent, type ReactElement, useState } from 'react';
 import blockScope from '../block-scope.json';
 
 import { AddColorButton, ColorFlyout, ColorTooltip, SquareBadgesRow } from './components';
-import { DEFAULT_GRADIENT_COLORS } from './constants';
 import { parseGradientColorsToCss, toHex6or8String } from './helpers';
 import { DEFAULTS } from './settings';
 import { type GradientColor, type Settings, gradientHeightValues, gradientOrientationValues } from './types';
@@ -26,7 +25,7 @@ export const GradientBlock = ({ appBridge }: BlockProps): ReactElement => {
         heightSimple,
         displayCss,
     } = blockSettings;
-    const gradientColors = blockSettings.gradientColors ?? DEFAULT_GRADIENT_COLORS;
+    const gradientColors = blockSettings.gradientColors ?? DEFAULTS.gradientColors;
     const { ref: gradientBlockRef, width: blockWidth } = useElementWidth<HTMLDivElement>();
     const [addButtonPositionLeft, setAddButtonPositionLeft] = useState<number>(0);
     const [currentlyEditingPosition, setCurrentlyEditingPosition] = useState<number>(0);
