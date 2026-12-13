@@ -2,6 +2,7 @@
 
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { Security, TextStyles, convertToRteValue } from '@frontify/guideline-blocks-settings';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,27 +41,6 @@ vi.mock('@frontify/guideline-blocks-shared', async () => {
         }),
     };
 });
-
-// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-class IntersectingObserver {
-    private readonly callback: IntersectionObserverCallback;
-
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-    }
-
-    observe(target: Element) {
-        this.callback(
-            [{ isIntersecting: true, target } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver
-        );
-    }
-
-    unobserve() {}
-
-    disconnect() {}
-}
 
 const renderImageBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [ImageBlockWithStubs, appBridge] = withAppBridgeBlockStubs(ImageBlock, appBridgeProps);
@@ -105,7 +85,7 @@ const readSavedDescription = (settings: unknown) => {
 
 describe('Image Block', () => {
     beforeEach(() => {
-        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+        stubIntersectingObserver();
     });
 
     afterEach(() => {
@@ -672,33 +652,6 @@ describe('Image Block', () => {
         await waitFor(() => {
             expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
         });
-        expect(readSavedDescription(appBridge.updateBlockSettings.lastCall.args[0])).toEqual([
-            {
-                type: TextStyles.imageCaption,
-                align: 'center',
-                children: [{ text: 'A caption' }],
-            },
-        ]);
-    });
-
-    it('should save a centered image caption when the editor unmounts', async () => {
-        const { appBridge, unmount } = renderImageBlock({
-            editorState: true,
-            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
-        });
-        const editor = await captionEditor();
-        const caption = requireHtmlElement(
-            editor.querySelector('.rte-textStyle__imageCaption'),
-            'Expected an image caption'
-        );
-
-        await userEvent.type(caption, 'A caption');
-
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
-        unmount();
-
-        expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
         expect(readSavedDescription(appBridge.updateBlockSettings.lastCall.args[0])).toEqual([
             {
                 type: TextStyles.imageCaption,

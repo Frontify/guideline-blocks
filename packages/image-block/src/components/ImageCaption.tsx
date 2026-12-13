@@ -12,6 +12,8 @@ import { useCallback, useMemo } from 'react';
 
 import { CaptionPosition, type Ratio, type Settings, textRatioValues } from '../types';
 
+const TITLE_PLUGINS = getTitlePlugins();
+
 type ImageCaptionProps = {
     isEditing: boolean;
     appBridge: AppBridgeBlock;
@@ -35,7 +37,6 @@ export const ImageCaption = ({
 }: ImageCaptionProps) => {
     const hasTitle = hasRichTextValue(name);
     const hasDescription = hasRichTextValue(description);
-    const titlePlugins = useMemo(() => getTitlePlugins(), []);
     const captionPlugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge, AllTextStylePlugins), [appBridge]);
     const onNameChange = useCallback((name: string) => setBlockSettings({ name }), [setBlockSettings]);
     const onDescriptionChange = useCallback(
@@ -59,7 +60,7 @@ export const ImageCaption = ({
                 <RichTextEditor
                     key={titleKey}
                     isEditing={isEditing}
-                    plugins={titlePlugins}
+                    plugins={TITLE_PLUGINS}
                     placeholder="Asset name"
                     showSerializedText={hasTitle}
                     value={name ?? convertToRteValue(TextStyles.imageTitle, '', 'center')}
