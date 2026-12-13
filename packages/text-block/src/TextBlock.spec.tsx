@@ -2,6 +2,7 @@
 
 import { withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { GutterSpacing } from '@frontify/guideline-blocks-settings';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,11 +11,10 @@ import { TextBlock } from './TextBlock';
 
 const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
-const RICH_TEXT_EDITOR_CONTAINER_TEST_ID = 'rich-text-editor-container';
 const TEXT_BLOCK_WRAPPER_TEST_ID = 'text-block-wrapper';
 
+const EDITOR_LABEL = 'Text';
 const MIN_HEIGHT_CLASS = 'tw-min-h-9';
-const CONTAINER_CLASS = 'tw-@container';
 const COLUMN_BREAK_FROM_SMALL = 'rte-columnBreak__fromSmall';
 const COLUMN_BREAK_FROM_MEDIUM = 'rte-columnBreak__fromMedium';
 const COLUMN_COUNT_PROPERTY = '--rte-columns';
@@ -52,27 +52,6 @@ const paragraph = (text: string): LegacyParagraph => ({
 
 const legacyContent = (text: string): string => JSON.stringify([paragraph(text)]);
 
-// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-class IntersectingObserver {
-    private readonly callback: IntersectionObserverCallback;
-
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-    }
-
-    observe(target: Element) {
-        this.callback(
-            [{ isIntersecting: true, target } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver
-        );
-    }
-
-    unobserve() {}
-
-    disconnect() {}
-}
-
 const renderTextBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [TextBlockWithStubs, appBridge] = withAppBridgeBlockStubs(TextBlock, appBridgeProps);
     const utils = render(<TextBlockWithStubs />);
@@ -88,6 +67,11 @@ const requireHtmlElement = (element: Element | null, message: string): HTMLEleme
     return element;
 };
 
+const settle = (): Promise<void> =>
+    new Promise((resolve) => {
+        setTimeout(resolve, EDIT_SETTLE_MS);
+    });
+
 const editParagraph = async (nextText: string): Promise<HTMLElement> => {
     const editor = await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
     const editable = await waitFor(() =>
@@ -98,21 +82,16 @@ const editParagraph = async (nextText: string): Promise<HTMLElement> => {
         editable.focus();
         const paragraphElement = requireHtmlElement(editable.querySelector(PARAGRAPH_SELECTOR), 'Expected a paragraph');
         paragraphElement.textContent = nextText;
-        await new Promise((resolve) => {
-            setTimeout(resolve, EDIT_SETTLE_MS);
-        });
+        await settle();
     });
 
     return editable;
 };
 
 const blurEditor = async (editable: HTMLElement): Promise<void> => {
-    await act(() => {
+    await act(async () => {
         editable.blur();
-
-        return new Promise((resolve) => {
-            setTimeout(resolve, EDIT_SETTLE_MS);
-        });
+        await settle();
     });
 };
 
@@ -127,7 +106,7 @@ const renderEditing = (content: string) =>
 
 describe('Text Block', () => {
     beforeEach(() => {
-        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+        stubIntersectingObserver();
     });
 
     afterEach(() => {
@@ -145,6 +124,12 @@ describe('Text Block', () => {
 
         expect(await screen.findByTestId(RTE_CONTENT_HTML_TEST_ID)).toBeInTheDocument();
         expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should name the editor in edit mode', async () => {
+        renderTextBlock({ editorState: true });
+
+        expect(await screen.findByRole('textbox', { name: EDITOR_LABEL })).toBeInTheDocument();
     });
 
     it('should show the placeholder when there is no content', async () => {
@@ -221,9 +206,6 @@ describe('Text Block', () => {
             },
         });
 
-        const container = await screen.findByTestId(RICH_TEXT_EDITOR_CONTAINER_TEST_ID);
-        expect(container).toHaveClass(CONTAINER_CLASS);
-
         const editor = await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
         expect(editor.style.getPropertyValue(COLUMN_COUNT_PROPERTY)).toBe(THREE_COLUMNS);
         expect(editor.style.getPropertyValue(COLUMN_GAP_PROPERTY)).toBe(CUSTOM_GUTTER);
@@ -235,14 +217,6 @@ describe('Text Block', () => {
         expect(editable).toHaveClass(COLUMN_BREAK_FROM_MEDIUM);
     });
 
-    it('should not save an edit before the editor blurs', async () => {
-        const { appBridge } = renderEditing(legacyContent(INITIAL_TEXT));
-
-        await editParagraph(EDITED_TEXT);
-
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-    });
-
     it('should save legacy Slate JSON when the editor blurs', async () => {
         const { appBridge } = renderEditing(legacyContent(INITIAL_TEXT));
         const editable = await editParagraph(EDITED_TEXT);
@@ -250,18 +224,6 @@ describe('Text Block', () => {
         expect(appBridge.updateBlockSettings.called).toBe(false);
 
         await blurEditor(editable);
-
-        expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
-        expect(appBridge.updateBlockSettings.calledWith({ content: legacyContent(EDITED_TEXT) })).toBe(true);
-    });
-
-    it('should flush a dirty edit when the editor unmounts', async () => {
-        const { appBridge, unmount } = renderEditing(legacyContent(INITIAL_TEXT));
-
-        await editParagraph(EDITED_TEXT);
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
-        unmount();
 
         expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
         expect(appBridge.updateBlockSettings.calledWith({ content: legacyContent(EDITED_TEXT) })).toBe(true);

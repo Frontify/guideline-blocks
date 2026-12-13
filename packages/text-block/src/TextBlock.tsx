@@ -11,6 +11,8 @@ import blockScope from '../block-scope.json';
 import { PLACEHOLDER } from './settings';
 import { type Settings, spacingValues } from './types';
 
+const EDITOR_LABEL = 'Text';
+
 export const TextBlock = ({ appBridge }: BlockProps): ReactElement => {
     const isEditing = useEditorState(appBridge);
     const [blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
@@ -32,6 +34,7 @@ export const TextBlock = ({ appBridge }: BlockProps): ReactElement => {
                     plugins={plugins}
                     placeholder={PLACEHOLDER}
                     onTextChange={handleTextChange}
+                    aria-label={EDITOR_LABEL}
                 />
             </div>
         </StyleProvider>
