@@ -1,14 +1,8 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { useBlockAssets, useBlockSettings, useEditorState } from '@frontify/app-bridge';
-import {
-    type BlockProps,
-    RichTextEditor,
-    getDefaultPluginsWithLinkChooser,
-    hasRichTextValue,
-    joinClassNames,
-    radiusStyleMap,
-} from '@frontify/guideline-blocks-settings';
+import { type BlockProps, hasRichTextValue, joinClassNames, radiusStyleMap } from '@frontify/guideline-blocks-settings';
+import { RichTextEditor, getDefaultPluginsWithLinkChooser } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { StyleProvider } from '@frontify/guideline-blocks-shared';
 import { type ReactElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
@@ -19,6 +13,8 @@ import { computeStyles } from './helpers/color';
 import { getOverwrittenThemeSettings } from './helpers/theme-settings';
 import { ICON_ASSET_ID } from './settings';
 import { Appearance, type BlockSettings, Icon, Width, alignmentMap, outerWidthMap, paddingMap } from './types';
+
+const EDITOR_LABEL = 'Callout text';
 
 export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
     const [backgroundColor, setBackgroundColor] = useState<string>('');
@@ -95,14 +91,11 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
 
     const textDivClassNames = joinClassNames([
         'tw-flex tw-items-center tw-min-h-5',
-        '[&>div>*:first-child]:tw-mt-0', // Remove margin top from first child in view mode
-        '[&>div>*:first-child>span]:!tw-mt-0',
-        '[&>div>div>*:first-child]:tw-mt-0', // Remove margin top from first child in edit mode
-        '[&>div>div>*:first-child>span]:!tw-mt-0',
-        '[&>div>*:last-child]:tw-mb-0', // Remove margin bottom from last child in view mode
-        '[&>div>*:last-child>span]:!tw-mb-0',
-        '[&>div>div>*:last-child]:tw-mb-0', // Remove margin bottom from last child in edit mode
-        '[&>div>div>*:last-child>span]:!tw-mb-0',
+        // The editor exposes no stable class on its view container yet, so these selectors rely on its test ids.
+        '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div>*:first-child]:tw-mt-0',
+        '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div>*:last-child]:tw-mb-0',
+        '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:first-child]:tw-mt-0',
+        '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:last-child]:tw-mb-0',
         blockSettings.width === Width.HugContents && '[&>div]:!tw-@container-normal',
     ]);
 
@@ -150,6 +143,7 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
                             placeholder="Type your text here"
                             value={blockSettings.textValue}
                             plugins={plugins}
+                            aria-label={EDITOR_LABEL}
                         />
                     </div>
                 </div>
