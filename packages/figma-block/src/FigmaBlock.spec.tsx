@@ -1,13 +1,13 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FigmaBlock } from './FigmaBlock';
 import { ASSET_ID } from './settings';
-import { BlockPreview } from './types';
+import { BlockPreview, HeightChoices } from './types';
 
 import type * as GuidelineBlocksShared from '@frontify/guideline-blocks-shared';
 
@@ -127,6 +127,42 @@ describe('Figma Block', () => {
             'loading',
             'lazy'
         );
+    });
+
+    it('should use the mobile height on the first render on a phone', () => {
+        vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
+        const [FigmaBlockWithStubs] = withAppBridgeBlockStubs(FigmaBlock, {
+            blockAssets: {
+                [ASSET_ID]: [{ ...AssetDummy.with(345), externalUrl: 'https://picsum.photos/200/200' }],
+            },
+            blockSettings: { figmaPreviewId: BlockPreview.Live, heightChoice: HeightChoices.Small },
+        });
+
+        render(<FigmaBlockWithStubs />);
+
+        expect(screen.getByTestId(LIVE_PREVIEW_TEST_ID)).toHaveStyle({ height: '200px' });
+    });
+
+    it('should switch to the mobile height when the window narrows to a phone width', () => {
+        const mediaQuery = Object.assign(new EventTarget(), { matches: false });
+        vi.stubGlobal('matchMedia', () => mediaQuery);
+        const [FigmaBlockWithStubs] = withAppBridgeBlockStubs(FigmaBlock, {
+            blockAssets: {
+                [ASSET_ID]: [{ ...AssetDummy.with(345), externalUrl: 'https://picsum.photos/200/200' }],
+            },
+            blockSettings: { figmaPreviewId: BlockPreview.Live, heightChoice: HeightChoices.Small },
+        });
+
+        render(<FigmaBlockWithStubs />);
+
+        expect(screen.getByTestId(LIVE_PREVIEW_TEST_ID)).toHaveStyle({ height: '400px' });
+
+        act(() => {
+            mediaQuery.matches = true;
+            mediaQuery.dispatchEvent(new Event('change'));
+        });
+
+        expect(screen.getByTestId(LIVE_PREVIEW_TEST_ID)).toHaveStyle({ height: '200px' });
     });
 
     it('toggles Figma Live preview Full screen', async () => {
