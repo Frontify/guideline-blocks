@@ -3,7 +3,7 @@
 import { withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { GutterSpacing } from '@frontify/guideline-blocks-settings';
 import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PLACEHOLDER } from './settings';
@@ -30,10 +30,14 @@ const INITIAL_TEXT = 'Rich Text Editor Value';
 const EDITED_TEXT = 'Edited text';
 const HTML_MARKUP = '<p>Html Text</p>';
 const PLAIN_TEXT = 'string';
+const FIRST_COLUMN_TEXT = 'First column text';
+const SECOND_COLUMN_TEXT = 'Second column text';
 
 const CONTENTEDITABLE_SELECTOR = '[contenteditable="true"]';
 const PLACEHOLDER_SELECTOR = '[contenteditable="true"] [data-placeholder]';
 const PARAGRAPH_SELECTOR = 'p';
+const COLUMN_BREAK_SELECTOR = '[data-column-break]';
+const COLUMN_BREAK_NAME = 'Column break';
 const EDIT_SETTLE_MS = 50;
 
 type LegacyText = {
@@ -42,6 +46,7 @@ type LegacyText = {
 
 type LegacyParagraph = {
     type: 'p';
+    breakAfterColumn?: 'active';
     children: LegacyText[];
 };
 
@@ -65,6 +70,19 @@ const requireHtmlElement = (element: Element | null, message: string): HTMLEleme
     }
 
     return element;
+};
+
+const requireSavedContent = (savedSettings: unknown): string => {
+    if (
+        typeof savedSettings !== 'object' ||
+        savedSettings === null ||
+        !('content' in savedSettings) ||
+        typeof savedSettings.content !== 'string'
+    ) {
+        throw new Error('Expected saved settings with string content');
+    }
+
+    return savedSettings.content;
 };
 
 const settle = (): Promise<void> =>
@@ -227,5 +245,62 @@ describe('Text Block', () => {
 
         expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
         expect(appBridge.updateBlockSettings.calledWith({ content: legacyContent(EDITED_TEXT) })).toBe(true);
+    });
+
+    it('should insert a column break with Ctrl-Shift-Enter at two columns and save it as legacy Slate JSON', async () => {
+        const { appBridge } = renderTextBlock({
+            editorState: true,
+            blockSettings: {
+                content: JSON.stringify([paragraph(FIRST_COLUMN_TEXT), paragraph(SECOND_COLUMN_TEXT)]),
+                columnNumber: TWO_COLUMNS,
+            },
+        });
+        const editor = await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
+        const editable = await waitFor(() =>
+            requireHtmlElement(editor.querySelector(CONTENTEDITABLE_SELECTOR), 'Expected an editable surface')
+        );
+
+        await act(async () => {
+            editable.focus();
+            const firstParagraph = requireHtmlElement(
+                editable.querySelector(PARAGRAPH_SELECTOR),
+                'Expected a paragraph'
+            );
+            const caret = document.createRange();
+            caret.selectNodeContents(firstParagraph);
+            caret.collapse(false);
+            const selection = window.getSelection();
+            selection?.removeAllRanges();
+            selection?.addRange(caret);
+            document.dispatchEvent(new Event('selectionchange'));
+            await settle();
+        });
+
+        await act(async () => {
+            fireEvent.keyDown(editable, { key: 'Enter', ctrlKey: true, shiftKey: true });
+            await settle();
+        });
+
+        expect(editable.querySelectorAll(COLUMN_BREAK_SELECTOR)).toHaveLength(1);
+        expect(within(editable).getByRole('separator', { name: COLUMN_BREAK_NAME })).toBeInTheDocument();
+
+        await blurEditor(editable);
+
+        const expectedContent: LegacyParagraph[] = [
+            { type: 'p', breakAfterColumn: 'active', children: [{ text: FIRST_COLUMN_TEXT }] },
+            paragraph(SECOND_COLUMN_TEXT),
+        ];
+
+        expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        const savedContent = requireSavedContent(appBridge.updateBlockSettings.firstCall.args[0]);
+        expect(JSON.parse(savedContent)).toEqual(expectedContent);
+
+        renderTextBlock({ blockSettings: { content: savedContent, columnNumber: TWO_COLUMNS } });
+
+        const content = await screen.findByTestId(RTE_CONTENT_HTML_TEST_ID);
+        await waitFor(() => {
+            expect(content.querySelectorAll(COLUMN_BREAK_SELECTOR)).toHaveLength(1);
+        });
+        expect(within(content).getByRole('separator', { name: COLUMN_BREAK_NAME })).toBeInTheDocument();
     });
 });
