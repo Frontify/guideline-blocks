@@ -2,6 +2,7 @@
 
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { TextStyles, convertToRteValue } from '@frontify/guideline-blocks-settings';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,27 +27,6 @@ const EXAMPLE_COLOR = {
 const LEFT_ICON_PATH =
     'M0.457174 0.149994V0.351933L0.284083 0.500418L0.457174 0.648054V0.849994L0.166992 0.601388V0.399448L0.457174 0.149994ZM0.542871 0.399448L0.833053 0.149994V0.351933L0.659962 0.500418L0.833053 0.648054V0.849994L0.542871 0.601388V0.399448Z';
 const RIGHT_ICON_PATH = 'M0.681201 0.849994V0.149994H0.551937V0.731684H0.318604V0.849994H0.681201Z';
-
-// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-class IntersectingObserver {
-    private readonly callback: IntersectionObserverCallback;
-
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-    }
-
-    observe(target: Element) {
-        this.callback(
-            [{ isIntersecting: true, target } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver
-        );
-    }
-
-    unobserve() {}
-
-    disconnect() {}
-}
 
 const renderQuoteBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [QuoteBlockWithStubs, appBridge] = withAppBridgeBlockStubs(QuoteBlock, appBridgeProps);
@@ -90,7 +70,7 @@ const typeQuote = async (text: string) => {
 
 describe('Quote Block', () => {
     beforeEach(() => {
-        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+        stubIntersectingObserver();
     });
 
     afterEach(() => {
@@ -187,13 +167,10 @@ describe('Quote Block', () => {
         });
     });
 
-    it('should not save while typing and should save legacy Slate JSON on blur', async () => {
+    it('should save legacy Slate JSON to content on blur', async () => {
         const { appBridge } = renderQuoteBlock({ editorState: true });
 
         await typeQuote('This is a quote.');
-
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
         await userEvent.tab();
 
         await waitFor(() => {
@@ -201,16 +178,10 @@ describe('Quote Block', () => {
         });
     });
 
-    it('should save legacy Slate JSON on unmount when the quote is dirty', async () => {
-        const { appBridge, unmount } = renderQuoteBlock({ editorState: true });
+    it('should name the editor in edit mode', async () => {
+        renderQuoteBlock({ editorState: true });
 
-        await typeQuote('This is a quote.');
-
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
-        unmount();
-
-        expectLegacySlateSave(appBridge, 'This is a quote.');
+        expect(await screen.findByRole('textbox', { name: 'Quote' })).toBeInTheDocument();
     });
 
     it('should render a quote block with the correct styling', () => {

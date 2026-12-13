@@ -12,7 +12,7 @@ import {
 } from '@frontify/guideline-blocks-settings';
 import { RichTextEditor, getTitlePlugins } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { StyleProvider } from '@frontify/guideline-blocks-shared';
-import { type FC, useCallback, useEffect, useMemo } from 'react';
+import { type FC, useCallback, useEffect } from 'react';
 
 import blockScope from '../block-scope.json';
 
@@ -21,10 +21,12 @@ import { CUSTOM_QUOTE_STYLE_LEFT_ID, CUSTOM_QUOTE_STYLE_RIGHT_ID, DEFAULTS } fro
 import { QuotationMarksAnchoring, QuoteSize, QuoteStyle, QuoteType, type Settings, quoteSizeMap } from './types';
 import { flexBoxAlignmentClassNames, textAlignmentClassNames } from './utilities';
 
+const TITLE_PLUGINS = getTitlePlugins();
+const EDITOR_LABEL = 'Quote';
+
 export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
     const [blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
     const isEditing = useEditorState(appBridge);
-    const plugins = useMemo(() => getTitlePlugins(), []);
 
     const { blockAssets, deleteAssetIdsFromKey } = useBlockAssets(appBridge);
     const customLeftIcon = blockAssets?.[CUSTOM_QUOTE_STYLE_LEFT_ID]?.[0];
@@ -129,8 +131,9 @@ export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
                                 placeholder={isEditing ? 'Add your quote text here' : undefined}
                                 value={blockSettings.content ?? convertToRteValue(TextStyles.quote)}
                                 onTextChange={onChangeContent}
-                                plugins={plugins}
+                                plugins={TITLE_PLUGINS}
                                 isEditing={isEditing}
+                                aria-label={EDITOR_LABEL}
                             />
                         </blockquote>
                         {showAuthor && (
