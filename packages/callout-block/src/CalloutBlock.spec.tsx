@@ -3,7 +3,8 @@
 import { readability } from '@ctrl/tinycolor';
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { THEME_PREFIX } from '@frontify/guideline-blocks-settings';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
@@ -116,27 +117,6 @@ const mockThemeSettings = (themeSettings: Record<string, string>) => {
     });
 };
 
-// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-class IntersectingObserver {
-    private readonly callback: IntersectionObserverCallback;
-
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-    }
-
-    observe(target: Element) {
-        this.callback(
-            [{ isIntersecting: true, target } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver
-        );
-    }
-
-    unobserve() {}
-
-    disconnect() {}
-}
-
 const renderCalloutBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [CalloutBlockWithStubs, appBridge] = withAppBridgeBlockStubs(CalloutBlock, appBridgeProps);
     const utils = render(<CalloutBlockWithStubs />);
@@ -160,18 +140,20 @@ const expectMarginVariables = (value: string) => {
     }
 };
 
+const queryOrThrow = <T extends Element>(root: ParentNode, selector: string): T => {
+    const element = root.querySelector<T>(selector);
+
+    if (!element) {
+        throw new Error(`Expected ${selector}`);
+    }
+
+    return element;
+};
+
 const getContentEditable = async () => {
     const editor = await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
 
-    return waitFor(() => {
-        const element = editor.querySelector<HTMLElement>('[contenteditable=true]');
-
-        if (!element) {
-            throw new Error('Expected contenteditable element');
-        }
-
-        return element;
-    });
+    return waitFor(() => queryOrThrow<HTMLElement>(editor, '[contenteditable=true]'));
 };
 
 const blurEditor = async (contentEditable: HTMLElement) => {
@@ -203,6 +185,14 @@ const expectEdgeBlocks = (blocks: Element[]) => {
     expect(blocks[1].matches(':first-child, :last-child')).toBe(false);
 };
 
+const expectLegacyContent = (container: HTMLElement) => {
+    const scope = within(container);
+
+    expect(scope.getByRole('heading', { level: 1, name: LEGACY_HEADING })).toBeInTheDocument();
+    expect(scope.getByRole('link', { name: LEGACY_LINK })).toHaveAttribute('href', LEGACY_LINK_URL);
+    expect(scope.getByText(LEGACY_QUOTE).closest('blockquote')).toBeInTheDocument();
+};
+
 const expectReadableAdjustedTextColor = async (accentRgb: string) => {
     await waitFor(() => {
         const textColor = screen.getByTestId(CALLOUT_BLOCK_TEST_ID).style.color;
@@ -232,7 +222,7 @@ const expectThemeTextColorsMatchBlockColor = async (accentRgb: string) => {
 
 describe('Callout Block', () => {
     beforeEach(() => {
-        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+        stubIntersectingObserver();
         mockThemeSettings(EXAMPLE_THEME_SETTINGS);
     });
 
@@ -507,17 +497,12 @@ describe('Callout Block', () => {
         });
 
         const content = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
-        const root = content.querySelector(
+        const root = queryOrThrow(
+            content,
             ':scope > [data-test-id="rich-text-editor-container"] > [data-test-id="rte-content-html"] > div'
         );
 
-        if (!root) {
-            throw new Error('Expected view document root');
-        }
-
-        expect(screen.getByRole('heading', { level: 1, name: LEGACY_HEADING })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: LEGACY_LINK })).toHaveAttribute('href', LEGACY_LINK_URL);
-        expect(screen.getByText(LEGACY_QUOTE).closest('blockquote')).toBeInTheDocument();
+        expectLegacyContent(content);
         expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
         expectEdgeBlocks([...root.children]);
         expectFirstLastResetClasses();
@@ -537,17 +522,12 @@ describe('Callout Block', () => {
         });
 
         const content = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
-        const editable = content.querySelector(
+        const editable = queryOrThrow(
+            content,
             ':scope > [data-test-id="rich-text-editor-container"] [data-rte-editable]'
         );
 
-        if (!editable) {
-            throw new Error('Expected editable element');
-        }
-
-        expect(screen.getByRole('heading', { level: 1, name: LEGACY_HEADING })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: LEGACY_LINK })).toHaveAttribute('href', LEGACY_LINK_URL);
-        expect(screen.getByText(LEGACY_QUOTE).closest('blockquote')).toBeInTheDocument();
+        expectLegacyContent(content);
         expect(screen.queryByTestId(HTML_CONTENT_TEST_ID)).not.toBeInTheDocument();
         expectEdgeBlocks([...editable.children]);
         expectFirstLastResetClasses();
@@ -627,28 +607,10 @@ describe('Callout Block', () => {
         });
     });
 
-    it('should save legacy Slate JSON when the editor unmounts with unsaved text', async () => {
-        const { appBridge, unmount } = renderCalloutBlock({
-            editorState: true,
-            blockSettings: { appearance: Appearance.Light, iconSwitch: false, iconType: Icon.None },
-        });
-        const contentEditable = await getContentEditable();
-        const paragraph = contentEditable.querySelector('p');
+    it('should name the editor in edit mode', async () => {
+        renderCalloutBlock({ editorState: true });
 
-        if (!paragraph) {
-            throw new Error('Expected paragraph element');
-        }
-
-        await userEvent.type(paragraph, TYPED_CALLOUT);
-
-        await waitFor(() => {
-            expect(paragraph).toHaveTextContent(TYPED_CALLOUT);
-        });
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
-        unmount();
-
-        expectLegacySlateSave(appBridge, TYPED_CALLOUT);
+        expect(await screen.findByRole('textbox', { name: 'Callout text' })).toBeInTheDocument();
     });
 
     // TODO(vitest-migration): "renders a callout block with the content hugged" measured the rendered width

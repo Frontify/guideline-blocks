@@ -14,6 +14,8 @@ import { getOverwrittenThemeSettings } from './helpers/theme-settings';
 import { ICON_ASSET_ID } from './settings';
 import { Appearance, type BlockSettings, Icon, Width, alignmentMap, outerWidthMap, paddingMap } from './types';
 
+const EDITOR_LABEL = 'Callout text';
+
 export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
     const [backgroundColor, setBackgroundColor] = useState<string>('');
     const [textColor, setTextColor] = useState<string>('');
@@ -89,6 +91,7 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
 
     const textDivClassNames = joinClassNames([
         'tw-flex tw-items-center tw-min-h-5',
+        // The editor exposes no stable class on its view container yet, so these selectors rely on its test ids.
         '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div>*:first-child]:tw-mt-0',
         '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div>*:last-child]:tw-mb-0',
         '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:first-child]:tw-mt-0',
@@ -140,6 +143,7 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
                             placeholder="Type your text here"
                             value={blockSettings.textValue}
                             plugins={plugins}
+                            aria-label={EDITOR_LABEL}
                         />
                     </div>
                 </div>
