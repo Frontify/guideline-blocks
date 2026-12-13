@@ -52,7 +52,7 @@ export const AnimationCurveBlock = ({ appBridge }: BlockProps) => {
     };
 
     const handleDragStart = (event: DragStartEvent) => {
-        const activeCard = content.find((item) => item.id === event.active.id);
+        const activeCard = localItemsRef.current.find((item) => item.id === event.active.id);
         setActiveItem(activeCard ?? null);
     };
 
