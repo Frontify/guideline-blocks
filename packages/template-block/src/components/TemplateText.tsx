@@ -1,29 +1,42 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import {
-    AutoformatPlugin,
-    BoldPlugin,
-    ItalicPlugin,
-    PluginComposer,
-    ResetFormattingPlugin,
-    SoftBreakPlugin,
-    StrikethroughPlugin,
-    TextStylePlugin,
-    UnderlinePlugin,
-} from '@frontify/fondue/rte';
+    boldPlugin,
+    historyPlugin,
+    italicPlugin,
+    resetFormattingPlugin,
+    softBreakPlugin,
+    strikethroughPlugin,
+    underlinePlugin,
+} from '@frontify/fondue/rich-text-editor/plugins';
 import {
     BlockStyles,
-    RichTextEditor,
     THEME_PREFIX,
-    TextStylePluginsWithoutImage,
     TextStyles,
     convertToRteValue,
-    getDefaultPluginsWithLinkChooser,
     hasRichTextValue,
 } from '@frontify/guideline-blocks-settings';
-import { type CSSProperties, useCallback, useMemo } from 'react';
+import {
+    RichTextEditor,
+    TextStylePluginsWithoutImage,
+    getDefaultPluginsWithLinkChooser,
+} from '@frontify/guideline-blocks-settings/rich-text-editor';
+import { type ComponentProps, type CSSProperties, useCallback, useMemo } from 'react';
 
 import { type TemplateTextProps } from './types';
+
+const TITLE_PLUGINS: ComponentProps<typeof RichTextEditor>['plugins'] = [
+    historyPlugin(),
+    softBreakPlugin(),
+    ...TextStylePluginsWithoutImage,
+    boldPlugin(),
+    italicPlugin(),
+    underlinePlugin(),
+    strikethroughPlugin(),
+    resetFormattingPlugin(),
+];
+const TITLE_LABEL = 'Template title';
+const DESCRIPTION_LABEL = 'Template description';
 
 export const TemplateText = ({
     appBridge,
@@ -40,28 +53,17 @@ export const TemplateText = ({
 
     const saveTitle = useCallback(
         async (newTitle: string) => {
-            if (title !== newTitle) {
-                await updateBlockSettings({ title: newTitle });
-            }
+            await updateBlockSettings({ title: newTitle });
         },
-        [title, updateBlockSettings]
+        [updateBlockSettings]
     );
 
     const saveDescription = useCallback(
         async (newDescription: string) => {
-            if (description !== newDescription) {
-                await updateBlockSettings({ description: newDescription });
-            }
+            await updateBlockSettings({ description: newDescription });
         },
-        [description, updateBlockSettings]
+        [updateBlockSettings]
     );
-
-    const customTitlePlugins = useMemo(() => {
-        return new PluginComposer()
-            .setPlugin([new SoftBreakPlugin(), new TextStylePlugin({ textStyles: TextStylePluginsWithoutImage })])
-            .setPlugin([new BoldPlugin(), new ItalicPlugin(), new UnderlinePlugin(), new StrikethroughPlugin()])
-            .setPlugin([new ResetFormattingPlugin(), new AutoformatPlugin()]);
-    }, []);
 
     const descriptionPlugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);
 
@@ -73,11 +75,12 @@ export const TemplateText = ({
                 onTextChange={saveTitle}
                 isEditing={isEditing}
                 showSerializedText={hasRichTextValue(title)}
-                plugins={customTitlePlugins}
+                plugins={TITLE_PLUGINS}
+                aria-label={TITLE_LABEL}
                 key={templateTextKey}
             />
         ),
-        [customTitlePlugins, isEditing, saveTitle, title, templateTextKey]
+        [isEditing, saveTitle, title, templateTextKey]
     );
 
     const memoDescriptionRte = useMemo(
@@ -89,6 +92,7 @@ export const TemplateText = ({
                 showSerializedText={hasRichTextValue(description)}
                 isEditing={isEditing}
                 plugins={descriptionPlugins}
+                aria-label={DESCRIPTION_LABEL}
                 key={templateTextKey}
             />
         ),
