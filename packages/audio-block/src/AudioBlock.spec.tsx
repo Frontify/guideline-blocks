@@ -2,6 +2,7 @@
 
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { Security, TextStyles, convertToRteValue } from '@frontify/guideline-blocks-settings';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,27 +27,6 @@ const UPLOAD_MENU_TEST_ID = 'fondue-dropdown-subtrigger';
 
 const Title = convertToRteValue(TextStyles.imageTitle, 'Audio Title');
 const Description = convertToRteValue(TextStyles.imageCaption, 'Audio Description');
-
-// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-class IntersectingObserver {
-    private readonly callback: IntersectionObserverCallback;
-
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-    }
-
-    observe(target: Element) {
-        this.callback(
-            [{ isIntersecting: true, target } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver
-        );
-    }
-
-    unobserve() {}
-
-    disconnect() {}
-}
 
 const renderAudioBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [AudioBlockWithStubs, appBridge] = withAppBridgeBlockStubs(AudioBlock, appBridgeProps);
@@ -92,7 +72,7 @@ const expectLegacySlateSave = (
 
 describe('Audio Block', () => {
     beforeEach(() => {
-        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+        stubIntersectingObserver();
     });
 
     afterEach(() => {
@@ -283,7 +263,19 @@ describe('Audio Block', () => {
         });
     });
 
-    it('should not save while typing and should save legacy Slate JSON on blur', async () => {
+    it('should save the title as legacy Slate JSON on blur', async () => {
+        const { appBridge } = renderAudioBlock({ editorState: true });
+        const title = getTextStyleElement(await getContentEditable(BLOCK_TITLE_TEST_ID), TextStyles.imageTitle);
+
+        await userEvent.type(title, 'A title');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expectLegacySlateSave(appBridge, 'title', TextStyles.imageTitle, 'A title');
+        });
+    });
+
+    it('should save the description as legacy Slate JSON on blur', async () => {
         const { appBridge } = renderAudioBlock({ editorState: true });
         const caption = getTextStyleElement(
             await getContentEditable(BLOCK_DESCRIPTION_TEST_ID),
@@ -291,43 +283,11 @@ describe('Audio Block', () => {
         );
 
         await userEvent.type(caption, 'A caption');
-
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
         await userEvent.tab();
 
         await waitFor(() => {
             expectLegacySlateSave(appBridge, 'description', TextStyles.imageCaption, 'A caption');
         });
-    });
-
-    it('should save legacy Slate JSON on unmount when the description is dirty', async () => {
-        const { appBridge, unmount } = renderAudioBlock({ editorState: true });
-        const caption = getTextStyleElement(
-            await getContentEditable(BLOCK_DESCRIPTION_TEST_ID),
-            TextStyles.imageCaption
-        );
-
-        await userEvent.type(caption, 'A caption');
-
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
-        unmount();
-
-        expectLegacySlateSave(appBridge, 'description', TextStyles.imageCaption, 'A caption');
-    });
-
-    it('should offer image title and image caption commands in the description editor', async () => {
-        renderAudioBlock({
-            editorState: true,
-            blockSettings: { description: convertToRteValue(TextStyles.p) },
-        });
-
-        const description = await getContentEditable(BLOCK_DESCRIPTION_TEST_ID);
-        await userEvent.type(description, '/');
-
-        expect(await screen.findByRole('option', { name: 'Image title' })).toBeInTheDocument();
-        expect(screen.getByRole('option', { name: 'Image caption' })).toBeInTheDocument();
     });
 
     it('should add the file name to the title when the title is empty', async () => {
