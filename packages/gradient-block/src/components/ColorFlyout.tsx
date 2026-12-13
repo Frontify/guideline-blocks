@@ -45,7 +45,7 @@ export const ColorFlyout = ({
     };
 
     const addNewColor = (newColor: GradientColor) => {
-        const newGradientColors = [...(gradientColors ?? []), newColor].sort((a, b) => {
+        const newGradientColors = [...gradientColors, newColor].sort((a, b) => {
             return a.position - b.position;
         });
         setColors(newGradientColors);
