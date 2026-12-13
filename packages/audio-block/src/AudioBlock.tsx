@@ -15,23 +15,28 @@ import {
 import {
     AttachmentOperationsProvider,
     type BlockProps,
-    RichTextEditor,
     TextStyles,
     convertToRteValue,
     hasRichTextValue,
     joinClassNames,
     useBlockPrivacySettings,
 } from '@frontify/guideline-blocks-settings';
+import {
+    AllTextStylePlugins,
+    RichTextEditor,
+    getDefaultPluginsWithLinkChooser,
+    getTitlePlugins,
+} from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { DownloadButton, generateRandomId, StyleProvider } from '@frontify/guideline-blocks-shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import blockScope from '../block-scope.json';
 
 import { AudioPlayer, BlockAttachments, UploadPlaceholder } from './components';
-import { getDescriptionPlugins, titlePlugins } from './helpers/plugins';
 import { ATTACHMENTS_ASSET_ID, AUDIO_ID } from './settings';
 import { type BlockSettings, TextPosition } from './types';
 
+const TITLE_PLUGINS = getTitlePlugins();
 const DEFAULT_CONTENT_TITLE = convertToRteValue(TextStyles.imageTitle);
 const DEFAULT_CONTENT_DESCRIPTION = convertToRteValue(TextStyles.imageCaption);
 
@@ -97,7 +102,10 @@ export const AudioBlock = ({ appBridge }: BlockProps) => {
         [setBlockSettings]
     );
 
-    const descriptionPlugins = useMemo(() => getDescriptionPlugins(appBridge), [appBridge]);
+    const descriptionPlugins = useMemo(
+        () => getDefaultPluginsWithLinkChooser(appBridge, AllTextStylePlugins),
+        [appBridge]
+    );
 
     useEffect(() => {
         if (selectedFiles) {
@@ -156,7 +164,7 @@ export const AudioBlock = ({ appBridge }: BlockProps) => {
                             <div data-test-id="block-title">
                                 <RichTextEditor
                                     key={titleKey}
-                                    plugins={titlePlugins}
+                                    plugins={TITLE_PLUGINS}
                                     isEditing={isEditing}
                                     onTextChange={onTitleChange}
                                     value={titleValue}
