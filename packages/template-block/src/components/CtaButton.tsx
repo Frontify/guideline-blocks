@@ -10,6 +10,12 @@ import { type CtaButtonProps } from './types';
 
 const BUTTON_PLUGINS: NonNullable<RichTextEditorProps['plugins']> = [];
 const BUTTON_TEXT_LABEL = 'Button text';
+export const RTE_DOCUMENT_INHERIT_CLASSES = [
+    '[&_[class*="rte-document"]]:[color:inherit]',
+    '[&_[class*="rte-document"]]:[font-family:inherit]',
+    '[&_[class*="rte-document"]]:[font-size:inherit]',
+    '[&_[class*="rte-document"]]:[line-height:inherit]',
+];
 
 export const CtaButton = ({
     blockSettings,
@@ -53,10 +59,7 @@ export const CtaButton = ({
                 'disabled:tw-opacity-50',
                 marginOverwrites,
                 'tw-max-w-full',
-                '[&_[class*="rte-document"]]:[color:inherit]',
-                '[&_[class*="rte-document"]]:[font-family:inherit]',
-                '[&_[class*="rte-document"]]:[font-size:inherit]',
-                '[&_[class*="rte-document"]]:[line-height:inherit]',
+                ...RTE_DOCUMENT_INHERIT_CLASSES,
             ])}
             style={{
                 ...buttonStyles,
