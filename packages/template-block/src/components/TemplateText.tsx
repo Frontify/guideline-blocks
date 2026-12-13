@@ -1,6 +1,15 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import {
+    boldPlugin,
+    historyPlugin,
+    italicPlugin,
+    resetFormattingPlugin,
+    softBreakPlugin,
+    strikethroughPlugin,
+    underlinePlugin,
+} from '@frontify/fondue/rich-text-editor/plugins';
+import {
     BlockStyles,
     THEME_PREFIX,
     TextStyles,
@@ -11,13 +20,21 @@ import {
     RichTextEditor,
     TextStylePluginsWithoutImage,
     getDefaultPluginsWithLinkChooser,
-    getTitlePlugins,
 } from '@frontify/guideline-blocks-settings/rich-text-editor';
-import { type CSSProperties, useCallback, useMemo } from 'react';
+import { type ComponentProps, type CSSProperties, useCallback, useMemo } from 'react';
 
 import { type TemplateTextProps } from './types';
 
-const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage);
+const TITLE_PLUGINS: ComponentProps<typeof RichTextEditor>['plugins'] = [
+    historyPlugin(),
+    softBreakPlugin(),
+    ...TextStylePluginsWithoutImage,
+    boldPlugin(),
+    italicPlugin(),
+    underlinePlugin(),
+    strikethroughPlugin(),
+    resetFormattingPlugin(),
+];
 const TITLE_LABEL = 'Template title';
 const DESCRIPTION_LABEL = 'Template description';
 
