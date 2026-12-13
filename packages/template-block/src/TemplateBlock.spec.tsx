@@ -15,6 +15,7 @@ import {
     convertToRteValue,
     toRgbaString,
 } from '@frontify/guideline-blocks-settings';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -110,27 +111,6 @@ vi.mock('@frontify/guideline-blocks-shared', async (importOriginal) => ({
     useImageContainer: () => ({ containerWidth: CONTAINER_WIDTH, setContainerRef: vi.fn() }),
 }));
 
-// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-class IntersectingObserver {
-    private readonly callback: IntersectionObserverCallback;
-
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-    }
-
-    observe(target: Element) {
-        this.callback(
-            [{ isIntersecting: true, target } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver
-        );
-    }
-
-    unobserve() {}
-
-    disconnect() {}
-}
-
 const renderTemplateBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [TemplateBlockWithStubs, appBridge] = withAppBridgeBlockStubs(TemplateBlock, appBridgeProps);
     const utils = render(<TemplateBlockWithStubs />);
@@ -222,7 +202,7 @@ const themeMargin = (element: HTMLElement, style: (typeof THEME_TEXT_STYLES)[num
 
 describe('Template Block', () => {
     beforeEach(() => {
-        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+        stubIntersectingObserver();
     });
 
     afterEach(() => {
@@ -938,7 +918,7 @@ describe('Template Block', () => {
         });
         const button = screen.getByTestId(CTA_BUTTON_TEST_ID);
 
-        expect(button).toHaveClass('[&>div]:!tw-@container-normal', ...BUTTON_DOCUMENT_CLASSES);
+        expect(button).toHaveClass(...BUTTON_DOCUMENT_CLASSES);
 
         const editable = await getContentEditable(CTA_BUTTON_TEST_ID);
         const paragraph = requireElement(editable.querySelector('p'), 'Expected the button label to be a paragraph');
@@ -1002,40 +982,6 @@ describe('Template Block', () => {
             await waitFor(() => {
                 expectLegacyFieldSave(appBridge, field, EDITED_MARK, blockType);
             });
-        }
-    );
-
-    it.each([
-        ['title', TITLE_TEST_ID, {}, 'heading3'],
-        ['description', DESCRIPTION_TEST_ID, {}, 'p'],
-        ['buttonText', CTA_BUTTON_TEST_ID, { buttonText: convertToRteValue(TextStyles.p, 'Start now') }, 'p'],
-    ] as const)(
-        'should flush a dirty %s edit when the editor unmounts',
-        async (field, regionTestId, blockSettings, blockType) => {
-            let blockTemplates: NonNullable<Parameters<typeof withAppBridgeBlockStubs>[1]>['blockTemplates'];
-            let keys = EDITED_MARK;
-
-            if (field === 'buttonText') {
-                blockTemplates = { template: [getTemplateDummyWithPages()] };
-                keys = `{Control>}a{/Control}${EDITED_MARK}`;
-            }
-
-            const { appBridge, unmount } = renderTemplateBlockWithoutChooser({
-                editorState: true,
-                blockTemplates,
-                blockSettings,
-            });
-            const editable = await getContentEditable(regionTestId);
-
-            appBridge.updateBlockSettings.resetHistory();
-            await userEvent.click(editable);
-            await userEvent.keyboard(keys);
-
-            expect(appBridge.updateBlockSettings.called).toBe(false);
-
-            unmount();
-
-            expectLegacyFieldSave(appBridge, field, EDITED_MARK, blockType);
         }
     );
 

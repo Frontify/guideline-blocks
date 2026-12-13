@@ -34,20 +34,16 @@ export const TemplateText = ({
 
     const saveTitle = useCallback(
         async (newTitle: string) => {
-            if (title !== newTitle) {
-                await updateBlockSettings({ title: newTitle });
-            }
+            await updateBlockSettings({ title: newTitle });
         },
-        [title, updateBlockSettings]
+        [updateBlockSettings]
     );
 
     const saveDescription = useCallback(
         async (newDescription: string) => {
-            if (description !== newDescription) {
-                await updateBlockSettings({ description: newDescription });
-            }
+            await updateBlockSettings({ description: newDescription });
         },
-        [description, updateBlockSettings]
+        [updateBlockSettings]
     );
 
     const descriptionPlugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);

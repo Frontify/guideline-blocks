@@ -51,7 +51,6 @@ export const CtaButton = ({
             className={joinClassNames([
                 'disabled:tw-opacity-50',
                 marginOverwrites,
-                '[&>div]:!tw-@container-normal',
                 'tw-max-w-full',
                 '[&_[class*="rte-document"]]:[color:inherit]',
                 '[&_[class*="rte-document"]]:[font-family:inherit]',
