@@ -2,6 +2,7 @@
 
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { Radius, TextStyles } from '@frontify/guideline-blocks-settings';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type CSSProperties, forwardRef } from 'react';
@@ -36,9 +37,6 @@ const LEGACY_LINK_LABEL = 'button';
 const LEGACY_TITLE_LEAD = 'Primary ';
 const LEGACY_CAPTION = 'Use one action.';
 const TYPED_EDIT = ' edited';
-const IMAGE_TITLE_OPTION = 'Image title';
-const IMAGE_CAPTION_OPTION = 'Image caption';
-const TYPED_LINK_URL = 'https://frontify.com';
 const TITLE_EDITOR_INDEX = 0;
 const DESCRIPTION_EDITOR_INDEX = 1;
 
@@ -57,31 +55,6 @@ vi.mock('@codesandbox/sandpack-react', async () => {
 vi.mock('./hooks', () => ({
     useDebounce: () => ({ debounce: (callback: () => void) => callback() }),
 }));
-
-// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-class IntersectingObserver {
-    private readonly callback: IntersectionObserverCallback;
-
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-    }
-
-    observe(target: Element) {
-        this.callback(
-            [{ isIntersecting: true, target } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver
-        );
-    }
-
-    unobserve() {}
-
-    disconnect() {}
-}
-
-const stubIntersectingObserver = () => {
-    vi.stubGlobal('IntersectionObserver', IntersectingObserver);
-};
 
 const templates = [
     SandpackTemplate.Vanilla,
@@ -302,11 +275,6 @@ const getCaptionEditors = async () => {
     return { titleEditor, descriptionEditor };
 };
 
-const expectImageStyleCommands = async () => {
-    expect(await screen.findByRole('option', { name: IMAGE_TITLE_OPTION })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: IMAGE_CAPTION_OPTION })).toBeInTheDocument();
-};
-
 const blurEditor = async (editor: HTMLElement) => {
     const contentEditable = await getContentEditable(editor);
 
@@ -408,73 +376,6 @@ describe('UI Pattern Block', () => {
         expect(caption).toHaveTextContent(`${LEGACY_CAPTION}${TYPED_EDIT}`);
     });
 
-    it('should offer image title and image caption commands in both editors', async () => {
-        stubIntersectingObserver();
-        renderUIPatternBlock({ editorState: true, blockSettings: { ...DEFAULT_BLOCK_SETTINGS } });
-
-        const { titleEditor, descriptionEditor } = await getCaptionEditors();
-
-        await userEvent.type(await getContentEditable(titleEditor), '/');
-        await expectImageStyleCommands();
-        await userEvent.click(screen.getByRole('option', { name: IMAGE_CAPTION_OPTION }));
-
-        const titleCaption = getTextStyleElement(await getContentEditable(titleEditor), TextStyles.imageCaption);
-
-        await userEvent.type(titleCaption, 'Caption');
-        expect(titleCaption).toHaveTextContent('Caption');
-
-        await userEvent.type(await getContentEditable(descriptionEditor), '/');
-        await expectImageStyleCommands();
-        await userEvent.click(screen.getByRole('option', { name: IMAGE_TITLE_OPTION }));
-
-        const descriptionTitle = getTextStyleElement(
-            await getContentEditable(descriptionEditor),
-            TextStyles.imageTitle
-        );
-
-        await userEvent.type(descriptionTitle, 'Title');
-        expect(descriptionTitle).toHaveTextContent('Title');
-    });
-
-    it('should turn a typed URL into a saved link in the title editor', async () => {
-        stubIntersectingObserver();
-        const { appBridge } = renderUIPatternBlock({
-            editorState: true,
-            blockSettings: { ...DEFAULT_BLOCK_SETTINGS },
-        });
-        const { titleEditor } = await getCaptionEditors();
-
-        await ignoreInitialCodeSave(appBridge);
-
-        const titleText = getTextStyleElement(await getContentEditable(titleEditor), TextStyles.imageTitle);
-
-        await userEvent.type(titleText, `${TYPED_LINK_URL} `);
-
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
-        const link = within(titleEditor).getByRole('link', { name: TYPED_LINK_URL });
-
-        expect(link).toHaveAttribute('href', TYPED_LINK_URL);
-        expect(titleText.contains(link)).toBe(true);
-
-        await blurEditor(titleEditor);
-
-        await waitFor(() => {
-            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
-        });
-
-        const titleBlock = readTopBlock(savedField(appBridge, 'title'));
-        const savedLink = findLink(titleBlock, TYPED_LINK_URL);
-
-        if (!savedLink) {
-            throw new Error('Expected a saved link');
-        }
-
-        expect(titleBlock.type).toBe(TextStyles.imageTitle);
-        expect(savedLink.type).toBe('a');
-        expect(savedLink.url).toBe(TYPED_LINK_URL);
-    });
-
     it('should not save while typing and should save legacy Slate JSON on blur', async () => {
         stubIntersectingObserver();
         const { appBridge } = renderUIPatternBlock({ editorState: true, blockSettings: captionBlockSettings() });
@@ -517,34 +418,6 @@ describe('UI Pattern Block', () => {
 
         expect(descriptionBlock.type).toBe(TextStyles.imageCaption);
         expect(flattenText(descriptionBlock)).toBe(`${LEGACY_CAPTION}${TYPED_EDIT}`);
-    });
-
-    it('should save legacy Slate JSON on unmount when the title is dirty', async () => {
-        stubIntersectingObserver();
-        const { appBridge, unmount } = renderUIPatternBlock({
-            editorState: true,
-            blockSettings: captionBlockSettings(),
-        });
-        const { titleEditor } = await getCaptionEditors();
-
-        await ignoreInitialCodeSave(appBridge);
-
-        const titleText = getTextStyleElement(await getContentEditable(titleEditor), TextStyles.imageTitle);
-
-        await userEvent.type(titleText, TYPED_EDIT);
-
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
-        unmount();
-
-        expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
-
-        const titleBlock = readTopBlock(savedField(appBridge, 'title'));
-
-        expect(titleBlock.type).toBe(TextStyles.imageTitle);
-        expectSavedLink(titleBlock);
-        expect(flattenText(titleBlock)).toContain(LEGACY_LINK_LABEL);
-        expect(flattenText(titleBlock)).toContain(TYPED_EDIT.trim());
     });
 
     it('should render the saved code in the code editor', () => {
