@@ -2,27 +2,25 @@
 
 import { useBlockAssets, useBlockSettings, useEditorState } from '@frontify/app-bridge';
 import {
-    AutoformatPlugin,
-    BoldPlugin,
-    ItalicPlugin,
-    PluginComposer,
-    StrikethroughPlugin,
-    TextStylePlugin,
-    UnderlinePlugin,
-} from '@frontify/fondue/rte';
+    boldPlugin,
+    historyPlugin,
+    italicPlugin,
+    softBreakPlugin,
+    strikethroughPlugin,
+    underlinePlugin,
+} from '@frontify/fondue/rich-text-editor/plugins';
 import {
-    AllTextStylePlugins,
     type BlockProps,
     BlockStyles,
-    RichTextEditor,
     THEME_PREFIX,
     TextStyles,
     convertToRteValue,
     joinClassNames,
     toRgbaString,
 } from '@frontify/guideline-blocks-settings';
+import { AllTextStylePlugins, RichTextEditor } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { StyleProvider } from '@frontify/guideline-blocks-shared';
-import { type FC, useCallback, useEffect } from 'react';
+import { type ComponentProps, type FC, useCallback, useEffect } from 'react';
 
 import blockScope from '../block-scope.json';
 
@@ -31,16 +29,16 @@ import { CUSTOM_QUOTE_STYLE_LEFT_ID, CUSTOM_QUOTE_STYLE_RIGHT_ID, DEFAULTS } fro
 import { QuotationMarksAnchoring, QuoteSize, QuoteStyle, QuoteType, type Settings, quoteSizeMap } from './types';
 import { flexBoxAlignmentClassNames, textAlignmentClassNames } from './utilities';
 
-const customPlugins = new PluginComposer();
-customPlugins
-    .setPlugin([new TextStylePlugin({ textStyles: AllTextStylePlugins })])
-    .setPlugin([
-        new BoldPlugin(),
-        new ItalicPlugin(),
-        new UnderlinePlugin(),
-        new StrikethroughPlugin(),
-        new AutoformatPlugin(),
-    ]);
+const QUOTE_PLUGINS: ComponentProps<typeof RichTextEditor>['plugins'] = [
+    historyPlugin(),
+    softBreakPlugin(),
+    ...AllTextStylePlugins,
+    boldPlugin(),
+    italicPlugin(),
+    underlinePlugin(),
+    strikethroughPlugin(),
+];
+const EDITOR_LABEL = 'Quote';
 
 export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
     const [blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
@@ -139,15 +137,18 @@ export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
                             className={joinClassNames([
                                 isQuotationMarkType ? '' : accentLineClassName,
                                 textAlignmentClassNames[textAlignment],
-                                '[&>div]:!tw-@container-normal',
+                                // QuoteBlock owns the quote chrome rather than Fondue's default blockquote border.
+                                '[&_blockquote]:tw-border-s-0',
+                                '[&_blockquote]:tw-ps-0',
                             ])}
                         >
                             <RichTextEditor
                                 placeholder={isEditing ? 'Add your quote text here' : undefined}
                                 value={blockSettings.content ?? convertToRteValue(TextStyles.quote)}
                                 onTextChange={onChangeContent}
-                                plugins={customPlugins}
+                                plugins={QUOTE_PLUGINS}
                                 isEditing={isEditing}
+                                aria-label={EDITOR_LABEL}
                             />
                         </blockquote>
                         {showAuthor && (

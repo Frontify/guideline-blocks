@@ -1,6 +1,8 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
+import { TextStyles, convertToRteValue } from '@frontify/guideline-blocks-settings';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +14,7 @@ import { QuotationMarksAnchoring, QuoteSize, QuoteStyle, QuoteType, TextAlignmen
 const QUOTE_BLOCK_TEST_ID = 'quote-block';
 const QUOTE_BLOCK_AUTHOR_TEST_ID = 'quote-block-author';
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
+const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
 
 const EXAMPLE_COLOR = {
     red: 22,
@@ -25,27 +28,6 @@ const LEFT_ICON_PATH =
     'M0.457174 0.149994V0.351933L0.284083 0.500418L0.457174 0.648054V0.849994L0.166992 0.601388V0.399448L0.457174 0.149994ZM0.542871 0.399448L0.833053 0.149994V0.351933L0.659962 0.500418L0.833053 0.648054V0.849994L0.542871 0.601388V0.399448Z';
 const RIGHT_ICON_PATH = 'M0.681201 0.849994V0.149994H0.551937V0.731684H0.318604V0.849994H0.681201Z';
 
-// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-class IntersectingObserver {
-    private readonly callback: IntersectionObserverCallback;
-
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-    }
-
-    observe(target: Element) {
-        this.callback(
-            [{ isIntersecting: true, target } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver
-        );
-    }
-
-    unobserve() {}
-
-    disconnect() {}
-}
-
 const renderQuoteBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [QuoteBlockWithStubs, appBridge] = withAppBridgeBlockStubs(QuoteBlock, appBridgeProps);
     const utils = render(<QuoteBlockWithStubs />);
@@ -54,9 +36,41 @@ const renderQuoteBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockSt
 
 const getQuoteBlock = () => screen.getByTestId(QUOTE_BLOCK_TEST_ID);
 
+const getContentEditable = async () => {
+    const editor = await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
+
+    return waitFor(() => {
+        const element = editor.querySelector('[contenteditable=true]');
+
+        if (!(element instanceof HTMLElement)) {
+            throw new Error('Expected contenteditable element');
+        }
+
+        return element;
+    });
+};
+
+const expectLegacySlateSave = (appBridge: ReturnType<typeof renderQuoteBlock>['appBridge'], text: string) => {
+    expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+    expect(appBridge.updateBlockSettings.lastCall.args).toEqual([
+        { content: JSON.stringify([{ type: 'quote', children: [{ text }] }]) },
+    ]);
+};
+
+const typeQuote = async (text: string) => {
+    const contentEditable = await getContentEditable();
+    const quote = contentEditable.querySelector('blockquote');
+
+    if (!(quote instanceof HTMLElement)) {
+        throw new Error('Expected quote element');
+    }
+
+    await userEvent.type(quote, text);
+};
+
 describe('Quote Block', () => {
     beforeEach(() => {
-        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+        stubIntersectingObserver();
     });
 
     afterEach(() => {
@@ -67,6 +81,10 @@ describe('Quote Block', () => {
         renderQuoteBlock();
 
         expect(getQuoteBlock().querySelectorAll('svg')).toHaveLength(1);
+        expect(screen.getByTestId(QUOTE_BLOCK_AUTHOR_TEST_ID).querySelector('blockquote')).toHaveClass(
+            '[&_blockquote]:tw-border-s-0',
+            '[&_blockquote]:tw-ps-0'
+        );
     });
 
     it('should render a quote block with indentation', () => {
@@ -111,7 +129,7 @@ describe('Quote Block', () => {
     it('should render a quote block with a quote and an author', async () => {
         renderQuoteBlock({
             blockSettings: {
-                content: 'Space is cool!',
+                content: convertToRteValue(TextStyles.quote, 'Space is cool!'),
                 authorName: 'James Webb',
                 showAuthor: true,
             },
@@ -124,21 +142,45 @@ describe('Quote Block', () => {
         expect(screen.getByTestId(QUOTE_BLOCK_AUTHOR_TEST_ID)).toHaveTextContent('James Webb');
     });
 
+    it('should render stored quote content in view mode', async () => {
+        renderQuoteBlock({
+            blockSettings: {
+                content: convertToRteValue(TextStyles.quote, 'Space is cool!'),
+            },
+            editorState: false,
+        });
+
+        expect(await screen.findByTestId(RTE_CONTENT_HTML_TEST_ID)).toHaveTextContent('Space is cool!');
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+    });
+
     it('should write content to a quote block', async () => {
         renderQuoteBlock({ editorState: true });
 
-        const editor = await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
-        const contentEditable = await waitFor(() => {
-            const element = editor.querySelector<HTMLElement>('[contenteditable=true]');
-            expect(element).toBeInTheDocument();
-            return element as HTMLElement;
-        });
+        const contentEditable = await getContentEditable();
 
         await userEvent.type(contentEditable, 'This is a quote.');
 
         await waitFor(() => {
             expect(contentEditable).toHaveTextContent('This is a quote.');
         });
+    });
+
+    it('should save legacy Slate JSON to content on blur', async () => {
+        const { appBridge } = renderQuoteBlock({ editorState: true });
+
+        await typeQuote('This is a quote.');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expectLegacySlateSave(appBridge, 'This is a quote.');
+        });
+    });
+
+    it('should name the editor in edit mode', async () => {
+        renderQuoteBlock({ editorState: true });
+
+        expect(await screen.findByRole('textbox', { name: 'Quote' })).toBeInTheDocument();
     });
 
     it('should render a quote block with the correct styling', () => {
