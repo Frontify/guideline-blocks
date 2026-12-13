@@ -20,6 +20,23 @@ in use are the ones pinned in the `package.json` files and named in the version 
    (`pnpm exec blocks-release add --all --notes "…"`) when behaviour changes.
 4. Update the version baseline paragraph in `AGENTS.md`, and any doc that names a version or a behaviour that changed.
 
+## Notes from the rich text editor 1.0 tarball pin (2026-12-11)
+
+- Until guideline-blocks-settings 4.2.0 and the Fondue release with the rich text converter are published, every
+  `package.json` pins `@frontify/guideline-blocks-settings` and `@frontify/fondue` to packed builds:
+  `"file:../../.tarballs/frontify-<package>-<hash>.tgz"` (`file:.tarballs/…` in the root `package.json`).
+- `pnpm-workspace.yaml` overrides `@frontify/fondue` and `@frontify/fondue-rich-text-editor` to the same tarballs.
+  Without them, the settings package's Fondue peer and Fondue's editor dependency install the npm builds, and a
+  second Fondue copy or an editor without the converter ends up in the bundle. The lockfile must list each of the two
+  only as a `file:.tarballs/…` entry.
+- To repin, put the new `.tgz` in `.tarballs/`, delete the old one, replace every pin and override
+  (`git grep -l frontify-<package>- -- '*package.json' pnpm-workspace.yaml`), run `pnpm install` and commit the
+  lockfile with the pins.
+- Before merge, replace the pins with the published versions, remove the two overrides, delete `.tarballs/`, and
+  follow the procedure above.
+- The 1.0 editor's styles come in through `@frontify/guideline-blocks-settings/rich-text-editor/styles` in the shared
+  `styles.css`.
+
 ## Notes from the Fondue 14.0.0-rc.6 and guideline-blocks-settings 4.0.1 bump (2026-12-08)
 
 - guideline-blocks-settings 4.0.1 ships the same JavaScript and types as 4.0.0. Its bundled styles move to Fondue
