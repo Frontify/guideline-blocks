@@ -523,8 +523,9 @@ describe('Thumbnail Grid Block', () => {
         await waitFor(() => {
             expect(appBridge.updateBlockSettings.called).toBe(true);
         });
-        const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Thumbnail[] }).items;
-        expect(savedItems[0]).toEqual(expect.objectContaining({ id: '1', altText: 'A new alt text' }));
+
+        const savedSettings = appBridge.updateBlockSettings.lastCall.args[0] as { items: Thumbnail[] };
+        expect(savedSettings.items[0]).toEqual(expect.objectContaining({ id: '1', altText: 'A new alt text' }));
     });
 
     it('should delete an item by clicking the delete toolbar button', async () => {
