@@ -17,7 +17,6 @@ const buttonHoverVariables = {
 } as CSSProperties;
 
 const buttonClassNames = joinClassNames([
-    '[&>div]:!tw-@container-normal',
     'enabled:hover:!tw-bg-[color:var(--asset-kit-button-hover-background)]',
     'enabled:hover:!tw-border-[color:var(--asset-kit-button-hover-border)]',
     'enabled:hover:!tw-text-[color:var(--asset-kit-button-hover-color)]',

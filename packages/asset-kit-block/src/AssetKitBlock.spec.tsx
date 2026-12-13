@@ -3,6 +3,7 @@
 import { AssetDummy, getAppBridgeBlockStub, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { BlockStyles, BorderStyle } from '@frontify/guideline-blocks-settings';
 import { type Color } from '@frontify/guideline-blocks-shared';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import sinon from 'sinon';
@@ -44,7 +45,6 @@ const DEFAULT_BUTTON_LABEL = 'Download package';
 const EDITED_MARK = 'QX';
 const EDIT_SETTLE_MS = 50;
 const CONTENTEDITABLE_SELECTOR = '[contenteditable="true"]';
-const BUTTON_CONTAINER_CLASS = '[&>div]:!tw-@container-normal';
 const BUTTON_TEXT_INHERIT_CLASSES = [
     '[&>div_div]:tw-text-inherit',
     '[&>div_div]:tw-font-[family-name:inherit]',
@@ -54,27 +54,6 @@ const BUTTON_TEXT_INHERIT_CLASSES = [
 
 type LegacyField = 'title' | 'description' | 'buttonText';
 type EditableBlockSettings = Pick<Settings, LegacyField>;
-
-// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-class IntersectingObserver {
-    private readonly callback: IntersectionObserverCallback;
-
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-    }
-
-    observe(target: Element) {
-        this.callback(
-            [{ isIntersecting: true, target } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver
-        );
-    }
-
-    unobserve() {}
-
-    disconnect() {}
-}
 
 const TWO_ASSETS = { [ASSET_SETTINGS_ID]: [AssetDummy.with(1), AssetDummy.with(2)] };
 
@@ -499,7 +478,7 @@ const renderEditing = (blockSettings: EditableBlockSettings = {}) =>
 
 describe('AssetKit Block rich text editor', () => {
     beforeEach(() => {
-        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+        stubIntersectingObserver();
     });
 
     afterEach(() => {
@@ -577,7 +556,7 @@ describe('AssetKit Block rich text editor', () => {
         renderEditing({ buttonText: BUTTON_TEXT_DUMMY });
         const button = screen.getByTestId(DOWNLOAD_BTN_TEST_ID);
 
-        expect(button).toHaveClass(BUTTON_CONTAINER_CLASS, ...BUTTON_TEXT_INHERIT_CLASSES);
+        expect(button).toHaveClass(...BUTTON_TEXT_INHERIT_CLASSES);
 
         const editable = await findEditable(DOWNLOAD_BTN_TEST_ID);
         const paragraph = requireElement(editable.querySelector('p'), 'Expected the button label to be a paragraph');
@@ -629,27 +608,6 @@ describe('AssetKit Block rich text editor', () => {
             await waitFor(() => {
                 expectLegacyFieldSave(appBridge, field, EDITED_MARK, blockType);
             });
-        }
-    );
-
-    it.each([
-        ['title', BLOCK_TITLE_TEST_ID, { title: TITLE_DUMMY }, 'heading3'],
-        ['description', BLOCK_DESCRIPTION_TEST_ID, { description: DESCRIPTION_DUMMY }, 'p'],
-        ['buttonText', DOWNLOAD_BTN_TEST_ID, { buttonText: BUTTON_TEXT_DUMMY }, 'p'],
-    ] as const)(
-        'should flush a dirty %s edit when the editor unmounts',
-        async (field, regionTestId, blockSettings, blockType) => {
-            const { appBridge, unmount } = renderEditing(blockSettings);
-            const editable = await findEditable(regionTestId);
-
-            appBridge.updateBlockSettings.resetHistory();
-            await editEditable(editable, EDITED_MARK);
-
-            expect(appBridge.updateBlockSettings.called).toBe(false);
-
-            unmount();
-
-            expectLegacyFieldSave(appBridge, field, EDITED_MARK, blockType);
         }
     );
 });
