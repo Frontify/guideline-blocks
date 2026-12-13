@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-XGEn-d-S.js";e();
