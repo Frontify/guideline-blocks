@@ -10,7 +10,7 @@ import {
 } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { type CSSProperties, memo, useCallback, useMemo } from 'react';
 
-const titlePlugins = getTitlePlugins(TextStylePluginsWithoutImage);
+const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage);
 
 type TitleMarginTopReset = CSSProperties &
     Record<
@@ -53,7 +53,7 @@ export const RichTextEditors = memo((props: RichTextEditorsProps) => {
                     onTextChange={handleTitleChange}
                     value={title ?? convertToRteValue(TextStyles.heading3)}
                     placeholder="Add a title"
-                    plugins={titlePlugins}
+                    plugins={TITLE_PLUGINS}
                 />
             </div>
         ),

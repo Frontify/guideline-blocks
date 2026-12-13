@@ -2,6 +2,7 @@
 
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { BorderStyle, GutterSpacing, Radius, Security } from '@frontify/guideline-blocks-settings';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,6 +27,8 @@ const THUMBNAIL_IMAGE_PLACEHOLDER_TEST_ID = 'thumbnail-image-placeholder';
 const THUMBNAIL_ITEM_TEST_ID = 'thumbnail-item';
 const BLOCK_ITEM_WRAPPER_TEST_ID = 'block-item-wrapper';
 const BLOCK_ITEM_WRAPPER_BUTTON_TEST_ID = 'block-item-wrapper-toolbar-btn';
+const BLOCK_ITEM_WRAPPER_FLYOUT_TEST_ID = 'block-item-wrapper-toolbar-flyout';
+const ALT_TEXT_SAVE_BUTTON_TEST_ID = 'save-button';
 const ASSET_VIEWER_BUTTON_TEST_ID = 'thumbnail-grid-block-asset-viewer-button';
 const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
@@ -60,27 +63,6 @@ const createThumbnail = (id = '1'): Thumbnail => ({
     description: `Test Description ${id}`,
     altText: `A custom alt text ${id}`,
 });
-
-// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-class IntersectingObserver {
-    private readonly callback: IntersectionObserverCallback;
-
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-    }
-
-    observe(target: Element) {
-        this.callback(
-            [{ isIntersecting: true, target } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver
-        );
-    }
-
-    unobserve() {}
-
-    disconnect() {}
-}
 
 const getCaptionEditors = async () => {
     const caption = screen.getByTestId(THUMBNAIL_CAPTION_TEST_ID);
@@ -185,7 +167,7 @@ const renderThumbnailGridBlock = (appBridgeProps: Parameters<typeof withAppBridg
 
 describe('Thumbnail Grid Block', () => {
     beforeEach(() => {
-        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+        stubIntersectingObserver();
     });
 
     afterEach(() => {
@@ -517,6 +499,32 @@ describe('Thumbnail Grid Block', () => {
         expect(savedItems).toHaveLength(2);
         expect(savedItems[0].title).toContain('Test Title');
         expect(savedItems[1]).not.toHaveProperty('title');
+    });
+
+    it('should save the new alt text of the item', async () => {
+        const { appBridge } = renderThumbnailGridBlock({
+            editorState: true,
+            blockSettings: {
+                ...defaultSettings,
+                items: [createThumbnail('1')],
+            },
+            blockAssets: {
+                '1': [AssetDummy.with(1)],
+            },
+        });
+
+        await userEvent.click(screen.getAllByTestId(BLOCK_ITEM_WRAPPER_FLYOUT_TEST_ID)[0]);
+        await userEvent.click(await screen.findByRole('menuitem', { name: 'Set alt text' }));
+        const altTextInput = await screen.findByRole('textbox', { name: 'Alt text' });
+        await userEvent.clear(altTextInput);
+        await userEvent.type(altTextInput, 'A new alt text');
+        await userEvent.click(screen.getByTestId(ALT_TEXT_SAVE_BUTTON_TEST_ID));
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.called).toBe(true);
+        });
+        const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Thumbnail[] }).items;
+        expect(savedItems[0]).toEqual(expect.objectContaining({ id: '1', altText: 'A new alt text' }));
     });
 
     it('should delete an item by clicking the delete toolbar button', async () => {

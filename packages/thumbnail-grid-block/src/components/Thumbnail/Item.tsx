@@ -176,7 +176,7 @@ export const Item = forwardRef<HTMLDivElement, ThumbnailItemProps>(
                             showAltTextMenu={showAltTextMenu}
                             setLocalAltText={setLocalAltText}
                             defaultAltText={altText}
-                            onSave={() => updateItem({ ...item, altText: localAltText || '' })}
+                            onSave={() => updateItem({ id, altText: localAltText || '' })}
                             localAltText={localAltText}
                         />
                         <Image
