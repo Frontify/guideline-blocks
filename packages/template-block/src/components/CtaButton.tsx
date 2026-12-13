@@ -9,6 +9,7 @@ import { PreviewType } from '../types';
 import { type CtaButtonProps } from './types';
 
 const BUTTON_PLUGINS: NonNullable<RichTextEditorProps['plugins']> = [];
+const BUTTON_TEXT_LABEL = 'Button text';
 
 export const CtaButton = ({
     blockSettings,
@@ -68,6 +69,7 @@ export const CtaButton = ({
                 plugins={BUTTON_PLUGINS}
                 showToolbar={false}
                 onTextChange={onButtonTextChange}
+                aria-label={BUTTON_TEXT_LABEL}
             />
         </button>
     );

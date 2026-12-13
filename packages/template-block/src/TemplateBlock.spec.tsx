@@ -855,6 +855,17 @@ describe('Template Block', () => {
         expect(screen.queryByTestId(RTE_CONTENT_HTML_TEST_ID)).not.toBeInTheDocument();
     });
 
+    it('should name the title, description and button text editors in edit mode', async () => {
+        renderTemplateBlockWithoutChooser({
+            editorState: true,
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+        });
+
+        expect(await screen.findByRole('textbox', { name: 'Template title' })).toBeInTheDocument();
+        expect(await screen.findByRole('textbox', { name: 'Template description' })).toBeInTheDocument();
+        expect(await screen.findByRole('textbox', { name: 'Button text' })).toBeInTheDocument();
+    });
+
     it('should remount the title and description editors when a template is chosen', async () => {
         const [TemplateBlockWithStubs, appBridge] = withAppBridgeBlockStubs(TemplateBlock, { editorState: true });
         let onTemplateChosen: ((event: { template: TemplateLegacy }) => Promise<void>) | undefined;

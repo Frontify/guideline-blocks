@@ -18,6 +18,8 @@ import { type CSSProperties, useCallback, useMemo } from 'react';
 import { type TemplateTextProps } from './types';
 
 const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage);
+const TITLE_LABEL = 'Template title';
+const DESCRIPTION_LABEL = 'Template description';
 
 export const TemplateText = ({
     appBridge,
@@ -57,6 +59,7 @@ export const TemplateText = ({
                 isEditing={isEditing}
                 showSerializedText={hasRichTextValue(title)}
                 plugins={TITLE_PLUGINS}
+                aria-label={TITLE_LABEL}
                 key={templateTextKey}
             />
         ),
@@ -72,6 +75,7 @@ export const TemplateText = ({
                 showSerializedText={hasRichTextValue(description)}
                 isEditing={isEditing}
                 plugins={descriptionPlugins}
+                aria-label={DESCRIPTION_LABEL}
                 key={templateTextKey}
             />
         ),
