@@ -11,6 +11,10 @@ import { useMemo } from 'react';
 
 import { type CardTextProps } from '../types';
 
+const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage);
+const TITLE_LABEL = 'Animation curve title';
+const DESCRIPTION_LABEL = 'Animation curve description';
+
 export const CardText = ({
     appBridge,
     title,
@@ -20,7 +24,6 @@ export const CardText = ({
     setTitle,
     setDescription,
 }: CardTextProps) => {
-    const titlePlugins = useMemo(() => getTitlePlugins(TextStylePluginsWithoutImage), []);
     const descriptionPlugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);
 
     const memoTitleRte = useMemo(() => {
@@ -30,10 +33,11 @@ export const CardText = ({
                 placeholder="Add a title"
                 onTextChange={setTitle}
                 isEditing={isEditing}
-                plugins={titlePlugins}
+                plugins={TITLE_PLUGINS}
+                aria-label={TITLE_LABEL}
             />
         );
-    }, [title, isEditing, setTitle, titlePlugins]);
+    }, [title, isEditing, setTitle]);
 
     const memoDescriptionRte = useMemo(() => {
         return (
@@ -43,6 +47,7 @@ export const CardText = ({
                 onTextChange={setDescription}
                 isEditing={isEditing}
                 plugins={descriptionPlugins}
+                aria-label={DESCRIPTION_LABEL}
             />
         );
     }, [description, isEditing, setDescription, descriptionPlugins]);
