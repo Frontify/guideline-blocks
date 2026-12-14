@@ -1,13 +1,8 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { useSortable } from '@dnd-kit/sortable';
-import {
-    RichTextEditor,
-    getDefaultPluginsWithLinkChooser,
-    hasRichTextValue,
-    joinClassNames,
-    toRgbaString,
-} from '@frontify/guideline-blocks-settings';
+import { hasRichTextValue, joinClassNames, toRgbaString } from '@frontify/guideline-blocks-settings';
+import { RichTextEditor, getDefaultPluginsWithLinkChooser } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { type CSSProperties, memo, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { DoDontItemWrapper } from './components/DoDontItemWrapper';
@@ -16,6 +11,11 @@ import IconComponent from './components/IconComponent';
 import ImageComponent from './components/ImageComponent';
 import { useDoDontAssets } from './hooks/useDoDontAssets';
 import { BlockMode, type DoDontItemProps, DoDontStyle, DoDontType, type SortableDoDontItemProps } from './types';
+
+const DESCRIPTION_LABELS: Record<DoDontType, string> = {
+    [DoDontType.Do]: 'Description of do item',
+    [DoDontType.Dont]: "Description of don't item",
+};
 
 export const DoDontItem = memo((props: DoDontItemProps) => {
     const {
@@ -98,9 +98,10 @@ export const DoDontItem = memo((props: DoDontItemProps) => {
                 onTextChange={onBodyTextChange}
                 plugins={plugins}
                 placeholder="Add a description"
+                aria-label={DESCRIPTION_LABELS[type]}
             />
         ),
-        [body, editing, onBodyTextChange, plugins]
+        [body, editing, onBodyTextChange, plugins, type]
     );
 
     return (

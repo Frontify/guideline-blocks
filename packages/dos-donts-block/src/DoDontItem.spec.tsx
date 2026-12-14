@@ -7,8 +7,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { DoDontItem } from './DoDontItem';
 import { BlockMode, type DoDontItemProps, DoDontStyle, DoDontType, ItemIconChoice } from './types';
 
-import type * as GuidelineBlocksSettings from '@frontify/guideline-blocks-settings';
-
 const DOS_DONTS_ASSETS = 'dos-donts-assets';
 const DOS_DONTS_ICON = 'dos-donts-icon';
 const DOS_DONTS_HEADING = 'dos-donts-heading';
@@ -29,8 +27,7 @@ vi.mock('./hooks/useDoDontAssets', () => ({
     }),
 }));
 
-vi.mock('@frontify/guideline-blocks-settings', async (importOriginal) => ({
-    ...(await importOriginal<typeof GuidelineBlocksSettings>()),
+vi.mock('@frontify/guideline-blocks-settings/rich-text-editor', () => ({
     RichTextEditor: () => <div data-test-id="rich-text-editor" />,
     getDefaultPluginsWithLinkChooser: () => [],
 }));
