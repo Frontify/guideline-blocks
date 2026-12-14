@@ -228,6 +228,42 @@ describe('Template Block', () => {
         });
     });
 
+    it('should subscribe to the template chooser once, also after a template is chosen', async () => {
+        const template: TemplateLegacy = {
+            id: TEMPLATE_ID,
+            title: 'Chosen template',
+            description: 'Chosen description',
+            previewUrl: 'https://preview.url',
+            projectId: 1,
+            height: 1080,
+            width: 1920,
+            published: true,
+        };
+        const appBridge = getAppBridgeBlockStub({ editorState: true });
+        appBridge.subscribe.callsFake((eventName, callback) => {
+            if (eventName === 'templateChosen' && appBridge.subscribe.withArgs('templateChosen').callCount === 1) {
+                (callback as (event: { template: TemplateLegacy }) => void)({ template });
+            }
+            return () => {};
+        });
+        const { rerender } = render(<TemplateBlock appBridge={appBridge} />);
+
+        await waitFor(() => {
+            expect(
+                appBridge.updateBlockSettings.calledWithMatch({
+                    description: convertToRteValue(TextStyles.p, template.description ?? ''),
+                })
+            ).toBe(true);
+        });
+        rerender(<TemplateBlock appBridge={appBridge} />);
+        rerender(<TemplateBlock appBridge={appBridge} />);
+
+        await waitFor(() => {
+            expect(appBridge.dispatch.called).toBe(true);
+        });
+        expect(appBridge.subscribe.withArgs('templateChosen').callCount).toBe(1);
+    });
+
     it('should render a custom preview image in the size it is displayed at if preview mode is set to custom', async () => {
         const asset = { ...AssetDummy.with(ASSET_ID), previewUrl: 'https://preview.url/?width={width}', width: 1200 };
         const expectedPreviewUrl = `https://preview.url/?width=${CONTAINER_WIDTH}&format=webp&quality=80`;
