@@ -28,6 +28,7 @@ export const InformationSection = ({
     isEditing,
     setBlockSettings,
     title,
+    titleId,
     appBridge,
 }: InformationSectionProps) => {
     const customTitlePlugins = useMemo(() => {
@@ -49,7 +50,7 @@ export const InformationSection = ({
 
     return (
         <div className="tw-flex-1 tw-space-y-2">
-            <div data-test-id="block-title">
+            <div id={titleId} data-test-id="block-title">
                 <RichTextEditor
                     isEditing={isEditing}
                     plugins={customTitlePlugins}

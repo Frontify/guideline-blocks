@@ -8,7 +8,7 @@ import {
     hasRichTextValue,
     joinClassNames,
 } from '@frontify/guideline-blocks-settings';
-import { type CSSProperties } from 'react';
+import { type CSSProperties, useId } from 'react';
 
 import { type DownloadPackageButtonProps } from '../types';
 
@@ -23,7 +23,7 @@ const buttonHoverVariables = {
 } as CSSProperties;
 
 const buttonClassNames = joinClassNames([
-    '[&>div]:!tw-@container-normal',
+    '[&>span>div]:!tw-@container-normal',
     'enabled:hover:!tw-bg-[color:var(--asset-kit-button-hover-background)]',
     'enabled:hover:!tw-border-[color:var(--asset-kit-button-hover-border)]',
     'enabled:hover:!tw-text-[color:var(--asset-kit-button-hover-color)]',
@@ -39,11 +39,15 @@ export const DownloadPackageButton = ({
     onButtonTextChange,
     onDownload,
     screenReaderRef,
+    titleId,
 }: DownloadPackageButtonProps) => {
+    const labelId = useId();
+
     return (
         <button
             type="button"
             data-test-id="asset-kit-block-download-button"
+            aria-labelledby={titleId ? `${labelId} ${titleId}` : undefined}
             className={buttonClassNames}
             disabled={isDisabled}
             onClick={isEditing ? undefined : onDownload}
@@ -54,12 +58,14 @@ export const DownloadPackageButton = ({
                 overflow: 'visible',
             }}
         >
-            <RichTextEditor
-                value={hasRichTextValue(buttonText) ? buttonText : convertToRteValue('p', 'Download package')}
-                isEditing={isEditing}
-                plugins={buttonPlugins}
-                onTextChange={onButtonTextChange}
-            />
+            <span id={labelId} className="tw-block">
+                <RichTextEditor
+                    value={hasRichTextValue(buttonText) ? buttonText : convertToRteValue('p', 'Download package')}
+                    isEditing={isEditing}
+                    plugins={buttonPlugins}
+                    onTextChange={onButtonTextChange}
+                />
+            </span>
             <span
                 data-test-id="asset-kit-block-screen-reader"
                 ref={screenReaderRef}
