@@ -379,7 +379,6 @@ describe('AnimationCurve Block', () => {
 
         const flyout = await openBlankSlateFlyout();
         await selectCurveFromDropdown(flyout, 'Custom');
-        // TODO(vitest-migration): dragging the start/end handles on the flyout canvas and asserting the resulting x1/y1/x2/y2 values dropped — the pointer-to-parameter mapping divides by the SVG's measured size, which is zero in happy-dom.
         await userEvent.click(getFlyoutButtons(flyout).saveButton);
 
         await waitFor(() => {
@@ -415,7 +414,6 @@ describe('AnimationCurve Block', () => {
         await userEvent.click(getCardToolbar(0).editButton);
         const flyout = await screen.findByRole('dialog');
         await selectCurveFromDropdown(flyout, 'Custom');
-        // TODO(vitest-migration): dragging the start handle on the flyout canvas and asserting the resulting x1/y1/x2/y2 values dropped — the pointer-to-parameter mapping divides by the SVG's measured size, which is zero in happy-dom.
         await userEvent.click(getFlyoutButtons(flyout).saveButton);
 
         await waitFor(() => {
@@ -442,44 +440,51 @@ describe('AnimationCurve Block', () => {
         }
     );
 
-    it('should attach window pointer listeners only while a curve handle is dragged', async () => {
-        vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockReturnValue(
-            DOMRect.fromRect({ x: 0, y: 0, width: 450, height: 200 })
-        );
-        const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
-        const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
-        renderAnimationCurveBlock({
-            editorState: true,
-            blockSettings: { content: [AnimationCurveDummy.with()] },
-        });
+    it.each([
+        { handle: 'startPoint', expected: { x1: 0.2, y1: 0.25, x2: 1, y2: 1 }, movedInput: 'x1Input' },
+        { handle: 'endpoint', expected: { x1: 0.42, y1: 0, x2: 0.2, y2: 0.25 }, movedInput: 'x2Input' },
+    ] as const)(
+        'should attach window pointer listeners only while the $handle handle is dragged',
+        async ({ handle, expected, movedInput }) => {
+            vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockReturnValue(
+                DOMRect.fromRect({ x: 0, y: 0, width: 450, height: 200 })
+            );
+            const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
+            const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
+            renderAnimationCurveBlock({
+                editorState: true,
+                blockSettings: { content: [AnimationCurveDummy.with()] },
+            });
 
-        await userEvent.click(getCardToolbar(0).editButton);
-        const flyout = await screen.findByRole('dialog');
+            await userEvent.click(getCardToolbar(0).editButton);
+            const flyout = await screen.findByRole('dialog');
 
-        fireEvent.pointerDown(within(flyout).getByTestId('startPoint'));
-        expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
+            fireEvent.pointerDown(within(flyout).getByTestId(handle));
+            expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
 
-        fireEvent.pointerMove(window, { clientX: 225, clientY: 50 });
-        fireEvent.pointerMove(window, { clientX: 90, clientY: 150 });
-        expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
+            fireEvent.pointerMove(window, { clientX: 225, clientY: 50 });
+            fireEvent.pointerMove(window, { clientX: 90, clientY: 150 });
+            expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
 
-        const { x1Input, y1Input, x2Input, y2Input } = getParameterInputs(flyout);
-        await waitFor(() => {
-            expect(x1Input).toHaveValue(0.2);
-        });
-        expect(y1Input).toHaveValue(0.25);
-        expect(x2Input).toHaveValue(1);
-        expect(y2Input).toHaveValue(1);
+            const inputs = getParameterInputs(flyout);
+            await waitFor(() => {
+                expect(inputs[movedInput]).toHaveValue(0.2);
+            });
+            expect(inputs.x1Input).toHaveValue(expected.x1);
+            expect(inputs.y1Input).toHaveValue(expected.y1);
+            expect(inputs.x2Input).toHaveValue(expected.x2);
+            expect(inputs.y2Input).toHaveValue(expected.y2);
 
-        fireEvent.pointerUp(window);
-        await waitFor(() => {
-            expect(getWindowPointerListenerCalls(removeEventListenerSpy)).toHaveLength(2);
-        });
-        expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
+            fireEvent.pointerUp(window);
+            await waitFor(() => {
+                expect(getWindowPointerListenerCalls(removeEventListenerSpy)).toHaveLength(2);
+            });
+            expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
 
-        fireEvent.pointerMove(window, { clientX: 450, clientY: 0 });
-        expect(x1Input).toHaveValue(0.2);
-    });
+            fireEvent.pointerMove(window, { clientX: 450, clientY: 0 });
+            expect(inputs[movedInput]).toHaveValue(0.2);
+        }
+    );
 
     it('should add two animation curves and delete one of them', async () => {
         renderAnimationCurveBlock({

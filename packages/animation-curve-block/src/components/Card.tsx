@@ -165,7 +165,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
                                 endpointColor={endpointsColor || DEFAULT_LINE_COLOR}
                                 gridColor={gridColor || DEFAULT_GRID_COLOR}
                                 viewBox={DEFAULT_ANIMATION_CANVAS_VIEWBOX}
-                                setCanvasHeight={isEditing ? setCanvasHeight : undefined}
+                                setCanvasHeight={setCanvasHeight}
                                 title={
                                     // oxlint-disable-next-line typescript/no-unsafe-assignment
                                     title && hasRichTextValue(title)
