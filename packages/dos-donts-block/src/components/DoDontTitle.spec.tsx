@@ -10,6 +10,7 @@ import DoDontTitle from './DoDontTitle';
 const defaultProps: DoDontTitleProps = {
     id: 'item-1',
     type: DoDontType.Do,
+    typeLabel: 'Do',
     title: 'Title',
     editing: true,
     headingColor: '#000',
@@ -17,6 +18,24 @@ const defaultProps: DoDontTitleProps = {
 };
 
 describe('DoDontTitle', () => {
+    it('should announce the type label in front of the title in view mode', () => {
+        render(<DoDontTitle {...defaultProps} editing={false} typeLabel="Richtig" />);
+
+        expect(screen.getByRole('heading', { name: 'Richtig: Title' })).toBeInTheDocument();
+    });
+
+    it('should announce the type label of an item without a title in view mode', () => {
+        render(<DoDontTitle {...defaultProps} editing={false} typeLabel="Richtig" title="" />);
+
+        expect(screen.getByText('Richtig:')).toBeInTheDocument();
+    });
+
+    it('should name the title field by the type, not by the type label, in edit mode', () => {
+        render(<DoDontTitle {...defaultProps} type={DoDontType.Dont} typeLabel="Falsch" />);
+
+        expect(screen.getByRole('textbox', { name: "Title of don't item" })).toBeInTheDocument();
+    });
+
     it('should keep the same focused textarea after a blur saves a changed title', () => {
         const onChangeItem = vi.fn();
         const { rerender } = render(<DoDontTitle {...defaultProps} onChangeItem={onChangeItem} />);

@@ -250,6 +250,46 @@ describe("Dos & Don'ts Block", () => {
         expect((secondTextarea as HTMLTextAreaElement).value).toBe('Dont do this');
     });
 
+    describe('type labels', () => {
+        const ITEMS: Item[] = [
+            { id: '1', type: DoDontType.Do, title: 'Keep clear space', body: '' },
+            { id: '2', type: DoDontType.Dont, title: 'Stretch the logo', body: '' },
+        ];
+
+        it('should announce the default labels when none are set', () => {
+            const [DosDontsBlockWithStubs] = withAppBridgeBlockStubs(DosDontsBlock, {
+                blockSettings: { columns: 2, items: ITEMS },
+            });
+
+            render(<DosDontsBlockWithStubs />);
+
+            expect(screen.getByRole('heading', { name: 'Do: Keep clear space' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: "Don't: Stretch the logo" })).toBeInTheDocument();
+        });
+
+        it('should announce the labels from the settings', () => {
+            const [DosDontsBlockWithStubs] = withAppBridgeBlockStubs(DosDontsBlock, {
+                blockSettings: { columns: 2, items: ITEMS, doLabel: 'Richtig', dontLabel: 'Falsch' },
+            });
+
+            render(<DosDontsBlockWithStubs />);
+
+            expect(screen.getByRole('heading', { name: 'Richtig: Keep clear space' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: 'Falsch: Stretch the logo' })).toBeInTheDocument();
+        });
+
+        it('should fall back to the default labels when they are cleared', () => {
+            const [DosDontsBlockWithStubs] = withAppBridgeBlockStubs(DosDontsBlock, {
+                blockSettings: { columns: 2, items: ITEMS, doLabel: '', dontLabel: '' },
+            });
+
+            render(<DosDontsBlockWithStubs />);
+
+            expect(screen.getByRole('heading', { name: 'Do: Keep clear space' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: "Don't: Stretch the logo" })).toBeInTheDocument();
+        });
+    });
+
     describe('saving items', () => {
         const items = [
             { id: '1', title: 'Saved title', body: '', type: DoDontType.Do },

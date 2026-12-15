@@ -39,7 +39,8 @@ through `POST /api/marketplace/app/manifest/validate`.
   | `frontify-machine-translatable`  | boolean | Eligible for machine translation. Requires `frontify-translatable: true` on the same node. |
   | `frontify-serializable`          | boolean | Included in the block's text content (search indexing and the GraphQL `content` field). The root must be serializable (bubbled up from any child) or the content is `null`. |
   | `frontify-serialization-index`   | integer | Order of serializable fields in that text.                                                |
-  | `frontify-serialization-role`    | string  | What a serializable value is in that text: `text` (default), or `heading` / `code` on a plain string only (no `frontify-type`). The GraphQL `contentMarkdown` field renders `heading` as a `###` line and `code` as a fenced code block. |
+  | `frontify-serialization-role`    | string  | What a serializable value is in that text: `text` (default), or `heading` / `code` / `label` on a plain string only (no `frontify-type`). The GraphQL `contentMarkdown` field renders `heading` as a `###` line, `code` as a fenced code block and `label` as `Label:` in front of the next text of the same object (inside the heading when that is next). |
+  | `frontify-serialization-label-setting` | string | On a `oneOf` entry of a `label` setting, next to `const` and `title`: the JSON pointer of the setting that holds the text for that value, so the label follows the page translation. The text is that setting in the requested language, then in the main language, then the entry's `title`, then the stored value. |
   | `frontify-type`                  | string  | `fondueRte` (RichTextEditor JSON, validated server-side) or `htmlRte`, so the platform knows how to read the string. |
 
   `api-read`, `api-write`, `translatable`, `machine-translatable` and `serializable` bubble up: `true` on a

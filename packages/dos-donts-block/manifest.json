@@ -86,6 +86,21 @@
                 "frontify-api-write": true
             },
 
+            "doLabel": {
+                "type": "string",
+                "default": "Do",
+                "frontify-api-read": true,
+                "frontify-api-write": true,
+                "frontify-translatable": true
+            },
+            "dontLabel": {
+                "type": "string",
+                "default": "Don't",
+                "frontify-api-read": true,
+                "frontify-api-write": true,
+                "frontify-translatable": true
+            },
+
             "hasCustomDoIcon": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
             "doIconChoice": {
                 "type": "string",
@@ -285,10 +300,25 @@
                         "type": {
                             "type": "string",
                             "enum": ["Do", "Dont"],
+                            "oneOf": [
+                                {
+                                    "const": "Do",
+                                    "title": "Do",
+                                    "frontify-serialization-label-setting": "/doLabel"
+                                },
+                                {
+                                    "const": "Dont",
+                                    "title": "Don't",
+                                    "frontify-serialization-label-setting": "/dontLabel"
+                                }
+                            ],
                             "frontify-api-read": true,
                             "frontify-api-write": true,
                             "frontify-translatable": true,
-                            "frontify-machine-translatable": false
+                            "frontify-machine-translatable": false,
+                            "frontify-serializable": true,
+                            "frontify-serialization-index": 0,
+                            "frontify-serialization-role": "label"
                         },
                         "title": {
                             "type": "string",

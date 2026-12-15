@@ -35,6 +35,9 @@ const isGroupedSideBySide = (bundle: Bundle): boolean =>
     !!bundle.getBlock('isGroupedByType')?.value &&
     bundle.getBlock('groupArrangement')?.value === GroupArrangement.SideBySide;
 
+const LABEL_INFO =
+    "Not shown on the page. Screen readers announce it in front of an item's title, and it is translated with the page.";
+
 const settingsStructure = defineSettings({
     main: [
         {
@@ -79,6 +82,25 @@ const settingsStructure = defineSettings({
                             icon: 'TextAlignmentLeft20',
                         },
                     ],
+                },
+            ],
+        },
+        {
+            id: 'labelsSection',
+            type: 'sectionHeading',
+            label: 'Labels',
+            blocks: [
+                {
+                    id: 'doLabel',
+                    type: 'input',
+                    label: 'Do label',
+                    info: LABEL_INFO,
+                },
+                {
+                    id: 'dontLabel',
+                    type: 'input',
+                    label: "Don't label",
+                    info: LABEL_INFO,
                 },
             ],
         },

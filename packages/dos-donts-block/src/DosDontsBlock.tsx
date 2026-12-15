@@ -102,6 +102,8 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         doColor: customDoColor,
         dontColor: customDontColor,
         style,
+        doLabel,
+        dontLabel,
         hasCustomDoIcon,
         doIconChoice,
         hasCustomDontIcon,
@@ -301,6 +303,8 @@ export const DosDontsBlock: FC<BlockProps> = ({ appBridge }) => {
         title: item.title,
         body: item.body,
         type: item.type,
+        // A cleared label falls back to the default, so the type is always announced.
+        typeLabel: item.type === DoDontType.Do ? doLabel || DEFAULTS.doLabel : dontLabel || DEFAULTS.dontLabel,
         style,
         doColor: resolvedDoColor,
         linkedImage: blockAssets?.[item.id]?.[0],
