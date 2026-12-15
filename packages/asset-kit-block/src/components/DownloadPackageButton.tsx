@@ -47,7 +47,7 @@ export const DownloadPackageButton = ({
         <button
             type="button"
             data-test-id="asset-kit-block-download-button"
-            aria-labelledby={titleId ? `${labelId} ${titleId}` : undefined}
+            aria-labelledby={titleId ? `${labelId} ${titleId}` : labelId}
             className={buttonClassNames}
             disabled={isDisabled}
             onClick={isEditing ? undefined : onDownload}
