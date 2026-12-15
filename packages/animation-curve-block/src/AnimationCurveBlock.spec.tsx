@@ -2,10 +2,10 @@
 
 import { withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { BorderStyle, GutterSpacing, Radius, TextStyles, convertToRteValue } from '@frontify/guideline-blocks-settings';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Profiler } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AnimationCurveBlock } from './AnimationCurveBlock';
 import { type AnimationCurve, AnimationCurveType, defaultAnimationCurveTypeValues } from './types';
@@ -88,7 +88,14 @@ const pasteNegativeValue = async (input: HTMLElement) => {
     await userEvent.paste('-1');
 };
 
+const getWindowPointerListenerCalls = (spy: { mock: { calls: unknown[][] } }) =>
+    spy.mock.calls.filter(([type]) => type === 'pointermove' || type === 'pointerup');
+
 describe('AnimationCurve Block', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     it('should render an animation curve block with the default values', () => {
         renderAnimationCurveBlock();
         expect(screen.getByTestId(BLOCK_TEST_ID)).toBeInTheDocument();
@@ -415,6 +422,63 @@ describe('AnimationCurve Block', () => {
             expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         });
         expect(screen.getAllByTestId(CARD_TEST_ID)).toHaveLength(1);
+    });
+
+    it.each([false, true])(
+        'should not attach window pointer listeners while no handle is dragged (edit mode: %s)',
+        async (editorState) => {
+            const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
+            renderAnimationCurveBlock({
+                editorState,
+                blockSettings: { content: [AnimationCurveDummy.with(), AnimationCurveDummy.with('2')] },
+            });
+
+            if (editorState) {
+                await userEvent.click(getCardToolbar(0).editButton);
+                await screen.findByRole('dialog');
+            }
+
+            expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(0);
+        }
+    );
+
+    it('should attach window pointer listeners only while a curve handle is dragged', async () => {
+        vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockReturnValue(
+            DOMRect.fromRect({ x: 0, y: 0, width: 450, height: 200 })
+        );
+        const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
+        const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
+        renderAnimationCurveBlock({
+            editorState: true,
+            blockSettings: { content: [AnimationCurveDummy.with()] },
+        });
+
+        await userEvent.click(getCardToolbar(0).editButton);
+        const flyout = await screen.findByRole('dialog');
+
+        fireEvent.pointerDown(within(flyout).getByTestId('startPoint'));
+        expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
+
+        fireEvent.pointerMove(window, { clientX: 225, clientY: 50 });
+        fireEvent.pointerMove(window, { clientX: 90, clientY: 150 });
+        expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
+
+        const { x1Input, y1Input, x2Input, y2Input } = getParameterInputs(flyout);
+        await waitFor(() => {
+            expect(x1Input).toHaveValue(0.2);
+        });
+        expect(y1Input).toHaveValue(0.25);
+        expect(x2Input).toHaveValue(1);
+        expect(y2Input).toHaveValue(1);
+
+        fireEvent.pointerUp(window);
+        await waitFor(() => {
+            expect(getWindowPointerListenerCalls(removeEventListenerSpy)).toHaveLength(2);
+        });
+        expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
+
+        fireEvent.pointerMove(window, { clientX: 450, clientY: 0 });
+        expect(x1Input).toHaveValue(0.2);
     });
 
     it('should add two animation curves and delete one of them', async () => {
