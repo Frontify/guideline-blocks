@@ -317,11 +317,13 @@ describe('AssetKit Block', () => {
         expect(screen.getByTestId(DOWNLOAD_BTN_TEST_ID)).toHaveAccessibleName('Download package');
     });
 
-    it('should not link the download button to the title in edit mode', () => {
-        renderAssetKitBlock({ editorState: true, blockAssets: TWO_ASSETS, blockSettings: { title: TITLE_DUMMY } });
+    it('should not link the download button to the title in edit mode', async () => {
+    renderAssetKitBlock({ editorState: true, blockAssets: TWO_ASSETS, blockSettings: { title: TITLE_DUMMY } });
 
-        expect(screen.getByTestId(DOWNLOAD_BTN_TEST_ID)).not.toHaveAccessibleName(/test/);
-    });
+    const button = await screen.findByRole('button', { name: 'Download package' });
+
+    expect(button).toHaveAttribute('data-test-id', DOWNLOAD_BTN_TEST_ID);
+});
 
     it('should style the download button with the theme primary button and derive its hover colours from it', () => {
         renderAssetKitBlock({ blockAssets: TWO_ASSETS });
