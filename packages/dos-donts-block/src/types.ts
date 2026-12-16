@@ -79,7 +79,6 @@ export enum ImageFitChoice {
 export type SortableDoDontItemProps = {
     id: string;
     type: DoDontType;
-    /** The word that names the type to assistive technology, in the language of the page. */
     typeLabel: string;
     style: DoDontStyle;
     doColor: Color;
