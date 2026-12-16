@@ -300,25 +300,11 @@
                         "type": {
                             "type": "string",
                             "enum": ["Do", "Dont"],
-                            "oneOf": [
-                                {
-                                    "const": "Do",
-                                    "title": "Do",
-                                    "frontify-serialization-label-setting": "/doLabel"
-                                },
-                                {
-                                    "const": "Dont",
-                                    "title": "Don't",
-                                    "frontify-serialization-label-setting": "/dontLabel"
-                                }
-                            ],
                             "frontify-api-read": true,
                             "frontify-api-write": true,
                             "frontify-translatable": true,
                             "frontify-machine-translatable": false,
-                            "frontify-serializable": true,
-                            "frontify-serialization-index": 0,
-                            "frontify-serialization-role": "label"
+                            "frontify-serialization-labels": { "Do": "/doLabel", "Dont": "/dontLabel" }
                         },
                         "title": {
                             "type": "string",
