@@ -11,11 +11,21 @@ import {
     numericalOrPixelRule,
     presetCustomValue,
 } from '@frontify/guideline-blocks-settings';
-import { withSchemaDefaults } from '@frontify/guideline-blocks-shared';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
 
 import manifest from '../manifest.json';
 
-import { Alignment, Appearance, Icon, Padding, Type, Width, leftRightPaddingMap, topBottomPaddingMap } from './types';
+import {
+    Alignment,
+    Appearance,
+    type BlockSettings,
+    Icon,
+    Padding,
+    Type,
+    Width,
+    leftRightPaddingMap,
+    topBottomPaddingMap,
+} from './types';
 
 const PADDING_CHOICE_ID = 'paddingChoice';
 const PADDING_TOP_ID = 'paddingTop';
@@ -23,6 +33,10 @@ const PADDING_LEFT_ID = 'paddingLeft';
 const PADDING_RIGHT_ID = 'paddingRight';
 const PADDING_BOTTOM_ID = 'paddingBottom';
 export const ICON_ASSET_ID = 'icon';
+const LABEL_INFO =
+    "Not shown on the page. Screen readers announce it in front of the callout's text, and it is translated with the page.";
+
+export const DEFAULTS = getSettingsDefaults<BlockSettings, typeof manifest>(manifest);
 
 const settingsStructure = defineSettings({
     main: [
@@ -110,6 +124,17 @@ const settingsStructure = defineSettings({
                         },
                     ],
                 },
+            ],
+        },
+        {
+            id: 'labelsSection',
+            type: 'sectionHeading',
+            label: 'Labels',
+            blocks: [
+                { id: 'infoLabel', type: 'input', label: 'Information label', info: LABEL_INFO },
+                { id: 'noteLabel', type: 'input', label: 'Note label', info: LABEL_INFO },
+                { id: 'tipLabel', type: 'input', label: 'Tip label', info: LABEL_INFO },
+                { id: 'warningLabel', type: 'input', label: 'Warning label', info: LABEL_INFO },
             ],
         },
     ],
