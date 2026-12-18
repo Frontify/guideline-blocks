@@ -8,7 +8,7 @@ import './styles.css';
 import { CopyButton, StyleProvider } from '@frontify/guideline-blocks-shared';
 import CodeMirror from '@uiw/react-codemirror';
 import debounce from 'lodash-es/debounce';
-import { type FC, useMemo, useState } from 'react';
+import { type FC, useEffect, useMemo, useState } from 'react';
 
 import blockScope from '../block-scope.json';
 
@@ -47,7 +47,30 @@ export const CodeSnippetBlock: FC<BlockProps> = ({ appBridge }) => {
             : radiusStyleMap[blockSettings.extendedRadiusChoice],
     };
 
-    const handleChange = debounce((value: string) => setBlockSettings({ content: value }), 500);
+    const handleChange = useMemo(
+        () => debounce((value: string) => setBlockSettings({ content: value }), 500),
+        [setBlockSettings]
+    );
+    useEffect(
+        () => () => {
+            // oxlint-disable-next-line typescript/no-floating-promises
+            handleChange.flush();
+        },
+        [handleChange]
+    );
+
+    const basicSetup = useMemo(
+        () => ({
+            lineNumbers: withRowNumbers,
+            searchKeymap: false,
+            highlightActiveLineGutter: false,
+            highlightActiveLine: false,
+            lintKeymap: false,
+            autocompletion: false,
+            syntaxHighlighting: true,
+        }),
+        [withRowNumbers]
+    );
 
     const handleLanguageChange = async (value: Language) => {
         setPendingLanguage(value);
@@ -91,15 +114,7 @@ export const CodeSnippetBlock: FC<BlockProps> = ({ appBridge }) => {
                         extensions={extensions}
                         onChange={handleChange}
                         readOnly={!isEditing}
-                        basicSetup={{
-                            lineNumbers: withRowNumbers,
-                            searchKeymap: false,
-                            highlightActiveLineGutter: false,
-                            highlightActiveLine: false,
-                            lintKeymap: false,
-                            autocompletion: false,
-                            syntaxHighlighting: true,
-                        }}
+                        basicSetup={basicSetup}
                         onCreateEditor={(view) =>
                             view.dom.querySelector('.cm-content')?.setAttribute('aria-labelledby', labelId)
                         }
