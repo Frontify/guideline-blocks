@@ -88,14 +88,14 @@
 
             "doLabel": {
                 "type": "string",
-                "default": "Do",
+                "default": "Do:",
                 "frontify-api-read": true,
                 "frontify-api-write": true,
                 "frontify-translatable": true
             },
             "dontLabel": {
                 "type": "string",
-                "default": "Don't",
+                "default": "Don't:",
                 "frontify-api-read": true,
                 "frontify-api-write": true,
                 "frontify-translatable": true

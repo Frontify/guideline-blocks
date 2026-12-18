@@ -269,13 +269,13 @@ describe("Dos & Don'ts Block", () => {
 
         it('should announce the labels from the settings', () => {
             const [DosDontsBlockWithStubs] = withAppBridgeBlockStubs(DosDontsBlock, {
-                blockSettings: { columns: 2, items: ITEMS, doLabel: 'Richtig', dontLabel: 'Falsch' },
+                blockSettings: { columns: 2, items: ITEMS, doLabel: 'Richtig:', dontLabel: 'Falsch –' },
             });
 
             render(<DosDontsBlockWithStubs />);
 
             expect(screen.getByRole('heading', { name: 'Richtig: Keep clear space' })).toBeInTheDocument();
-            expect(screen.getByRole('heading', { name: 'Falsch: Stretch the logo' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { name: 'Falsch – Stretch the logo' })).toBeInTheDocument();
         });
 
         it('should fall back to the default labels when they are cleared', () => {
