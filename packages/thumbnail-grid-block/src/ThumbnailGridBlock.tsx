@@ -15,7 +15,7 @@ import {
 } from '@frontify/app-bridge';
 import { type BlockProps, gutterSpacingStyleMap, useBlockPrivacySettings } from '@frontify/guideline-blocks-settings';
 import { generateRandomId, StyleProvider, useDndSensors } from '@frontify/guideline-blocks-shared';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import blockScope from '../block-scope.json';
 
@@ -40,7 +40,6 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
     });
     const { open: openAssetInAssetViewer } = useAssetViewer(appBridge);
     const { openAssetChooser, closeAssetChooser } = useAssetChooser(appBridge);
-    const assetChooserItemIdRef = useRef<string>();
 
     const addNewItemsIfNeeded = (assetsToAdd: Asset[] | FileList) => {
         const [, ...newAssets] = Array.from(assetsToAdd as Asset[]);
@@ -73,12 +72,10 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
     };
 
     const onOpenAssetChooser = (itemId: string) => {
-        assetChooserItemIdRef.current = itemId;
         openAssetChooser(
             (assets) => {
                 // oxlint-disable-next-line typescript/no-floating-promises
                 onAssetsSelected(assets, itemId);
-                assetChooserItemIdRef.current = undefined;
                 closeAssetChooser();
             },
             {
@@ -146,10 +143,6 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
     );
 
     const onRemoveItem = async (itemId: string) => {
-        if (assetChooserItemIdRef.current === itemId) {
-            assetChooserItemIdRef.current = undefined;
-            closeAssetChooser();
-        }
         if ((blockAssets[itemId] || []).length > 0) {
             await deleteAssetIdsFromKey(
                 itemId,
