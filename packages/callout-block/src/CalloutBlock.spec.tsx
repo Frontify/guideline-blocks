@@ -385,10 +385,10 @@ describe('Callout Block', () => {
 
         it('should announce the label from the settings', () => {
             renderCalloutBlock({
-                blockSettings: { textValue: TEXT_VALUE, type: Type.Warning, warningLabel: 'Achtung' },
+                blockSettings: { textValue: TEXT_VALUE, type: Type.Warning, warningLabel: 'Achtung –' },
             });
 
-            expect(screen.getByText('Achtung:')).toBeInTheDocument();
+            expect(screen.getByText('Achtung –')).toBeInTheDocument();
             expect(screen.queryByText('Warning:')).not.toBeInTheDocument();
         });
 

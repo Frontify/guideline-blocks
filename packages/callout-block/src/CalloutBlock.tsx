@@ -146,7 +146,7 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
                             />
                         )}
                         {!isEditing && hasRichTextValue(blockSettings.textValue) && (
-                            <span className="tw-sr-only">{typeLabel}: </span>
+                            <span className="tw-sr-only">{typeLabel} </span>
                         )}
                         <RichTextEditor
                             isEditing={isEditing}

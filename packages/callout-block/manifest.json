@@ -76,14 +76,14 @@
             },
             "infoLabel": {
                 "type": "string",
-                "default": "Information",
+                "default": "Information:",
                 "frontify-api-read": true,
                 "frontify-api-write": true,
                 "frontify-translatable": true
             },
             "noteLabel": {
                 "type": "string",
-                "default": "Note",
+                "default": "Note:",
                 "frontify-api-read": true,
                 "frontify-api-write": true,
                 "frontify-translatable": true
@@ -129,7 +129,7 @@
             },
             "tipLabel": {
                 "type": "string",
-                "default": "Tip",
+                "default": "Tip:",
                 "frontify-api-read": true,
                 "frontify-api-write": true,
                 "frontify-translatable": true
@@ -149,7 +149,7 @@
             },
             "warningLabel": {
                 "type": "string",
-                "default": "Warning",
+                "default": "Warning:",
                 "frontify-api-read": true,
                 "frontify-api-write": true,
                 "frontify-translatable": true
