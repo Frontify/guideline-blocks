@@ -392,8 +392,8 @@ describe('Callout Block', () => {
             expect(screen.queryByText('Warning:')).not.toBeInTheDocument();
         });
 
-        it('should fall back to the default label when it is cleared', () => {
-            renderCalloutBlock({ blockSettings: { textValue: TEXT_VALUE, type: Type.Warning, warningLabel: '' } });
+        it.each(['', ' '])('should fall back to the default label when it is cleared (%j)', (warningLabel) => {
+            renderCalloutBlock({ blockSettings: { textValue: TEXT_VALUE, type: Type.Warning, warningLabel } });
 
             expect(screen.getByText('Warning:')).toBeInTheDocument();
         });

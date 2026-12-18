@@ -119,7 +119,7 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
     };
 
     const iconType = blockSettings.iconSwitch ? Icon.Custom : blockSettings.iconType;
-    const typeLabel = blockSettings[`${type}Label`] || DEFAULTS[`${type}Label`];
+    const typeLabel = blockSettings[`${type}Label`]?.trim() || DEFAULTS[`${type}Label`];
 
     const overwrittenThemeSettings = getOverwrittenThemeSettings(textColor, iconType);
 

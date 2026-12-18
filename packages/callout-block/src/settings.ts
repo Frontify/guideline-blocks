@@ -34,7 +34,7 @@ const PADDING_RIGHT_ID = 'paddingRight';
 const PADDING_BOTTOM_ID = 'paddingBottom';
 export const ICON_ASSET_ID = 'icon';
 const LABEL_INFO =
-    "Not shown on the page. Screen readers announce it in front of the callout's text, and it is translated with the page. Include the punctuation, like the colon in \"Warning:\".";
+    'Not shown on the page. Screen readers announce it in front of the callout\'s text, and it is translated with the page. Include the punctuation, like the colon in "Warning:".';
 
 export const DEFAULTS = getSettingsDefaults<BlockSettings, typeof manifest>(manifest);
 
