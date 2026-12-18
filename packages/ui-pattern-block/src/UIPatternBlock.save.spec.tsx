@@ -36,6 +36,9 @@ const SAVED_FILES = {
         '/index.html': '<div>Saved</div>',
         '/styles.css': 'body {}',
     },
+    [SandpackTemplate.React]: {
+        '/App.js': 'export default () => null;',
+    },
 };
 
 const renderUIPatternBlock = () => {
@@ -72,10 +75,10 @@ describe('UI Pattern Block saving', () => {
         const saves = getFileSaves(appBridge);
         expect(saves).toHaveLength(1);
         expect(saves[0]?.args[0]).toEqual({
-            files: { [SandpackTemplate.Vanilla]: { '/index.html': '<div>Changed</div>' } },
-        });
-        expect(appBridge.context('settings').get()).toMatchObject({
-            files: { [SandpackTemplate.Vanilla]: { '/index.html': '<div>Changed</div>', '/styles.css': 'body {}' } },
+            files: {
+                ...SAVED_FILES,
+                [SandpackTemplate.Vanilla]: { '/index.html': '<div>Changed</div>', '/styles.css': 'body {}' },
+            },
         });
     });
 
@@ -91,6 +94,7 @@ describe('UI Pattern Block saving', () => {
         expect(saves).toHaveLength(1);
         expect(saves[0]?.args[0]).toEqual({
             files: {
+                ...SAVED_FILES,
                 [SandpackTemplate.Vanilla]: {
                     '/index.html': '<div>Changed</div>',
                     '/styles.css': 'body { margin: 0; }',
@@ -117,9 +121,7 @@ describe('UI Pattern Block saving', () => {
         typeInEditor('/index.html', '<div>Saved</div>');
         await act(() => vi.runAllTimersAsync());
 
-        expect(getFileSaves(appBridge)[0]?.args[0]).toEqual({
-            files: { [SandpackTemplate.Vanilla]: { '/index.html': '<div>Saved</div>' } },
-        });
+        expect(getFileSaves(appBridge)[0]?.args[0]).toEqual({ files: SAVED_FILES });
     });
 
     it('should save pending changes when the block is closed', () => {
@@ -130,7 +132,32 @@ describe('UI Pattern Block saving', () => {
         unmount();
 
         expect(getFileSaves(appBridge)[0]?.args[0]).toEqual({
-            files: { [SandpackTemplate.Vanilla]: { '/index.html': '<div>Changed</div>' } },
+            files: {
+                ...SAVED_FILES,
+                [SandpackTemplate.Vanilla]: { '/index.html': '<div>Changed</div>', '/styles.css': 'body {}' },
+            },
+        });
+    });
+
+    it('should keep the files of earlier saves in a later save', async () => {
+        const { appBridge } = renderUIPatternBlock();
+
+        typeInEditor('/index.html', '<div>Changed</div>');
+        await act(() => vi.runAllTimersAsync());
+        fireEvent.click(screen.getByRole('tab', { name: 'CSS' }));
+        typeInEditor('/styles.css', 'body { margin: 0; }');
+        await act(() => vi.runAllTimersAsync());
+
+        const saves = getFileSaves(appBridge);
+        expect(saves).toHaveLength(2);
+        expect(saves[1]?.args[0]).toEqual({
+            files: {
+                ...SAVED_FILES,
+                [SandpackTemplate.Vanilla]: {
+                    '/index.html': '<div>Changed</div>',
+                    '/styles.css': 'body { margin: 0; }',
+                },
+            },
         });
     });
 });

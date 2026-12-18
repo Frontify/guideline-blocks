@@ -147,8 +147,16 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
                 ...templateFiles,
             };
         }
+        // The server replaces the stored files with the payload, so send every template's files
+        const completeFiles: TemplateFiles = { ...files };
+        for (const [template, templateFiles] of Object.entries(savedFilesRef.current)) {
+            completeFiles[template as SandpackTemplate] = {
+                ...files?.[template as SandpackTemplate],
+                ...templateFiles,
+            };
+        }
         // oxlint-disable-next-line typescript/no-floating-promises
-        setBlockSettings({ files: pendingFiles });
+        setBlockSettings({ files: completeFiles });
     };
 
     const onCodeChange = (filename: string, code: string) => {

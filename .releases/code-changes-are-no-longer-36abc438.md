@@ -2,4 +2,4 @@
 blocks: [ui-pattern-block]
 ---
 
-The block no longer saves when nothing changed.
+Code changes are no longer lost when switching between files, and the block no longer saves when nothing changed.
