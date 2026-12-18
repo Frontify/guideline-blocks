@@ -1,7 +1,6 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { useSortable } from '@dnd-kit/sortable';
-import { merge } from '@frontify/fondue/rte';
 import {
     RichTextEditor,
     getDefaultPluginsWithLinkChooser,
@@ -105,7 +104,7 @@ export const DoDontItem = memo((props: DoDontItemProps) => {
     );
 
     return (
-        <div className={merge(['tw-relative', isDragging && 'tw-bg-surface'])}>
+        <div className={joinClassNames(['tw-relative', isDragging && 'tw-bg-surface'])}>
             <DoDontItemWrapper
                 id={id}
                 type={type}

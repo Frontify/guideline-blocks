@@ -2,8 +2,7 @@
 
 import { useEditorState } from '@frontify/app-bridge';
 import { IconArrowSync, IconSpeechBubbleQuote, IconTrashBin } from '@frontify/fondue/icons';
-import { merge } from '@frontify/fondue/rte';
-import { BlockItemWrapper, type MenuToolbarItem } from '@frontify/guideline-blocks-settings';
+import { BlockItemWrapper, type MenuToolbarItem, joinClassNames } from '@frontify/guideline-blocks-settings';
 import { EditAltTextFlyout, ResponsiveImage, useImageContainer } from '@frontify/guideline-blocks-shared';
 import { useState } from 'react';
 
@@ -37,7 +36,7 @@ export const PreviewImage = ({
           };
     const { containerWidth, setContainerRef } = useImageContainer();
     const imageAlt = blockSettings.altText ?? 'Template preview';
-    const imageClassName = merge(['tw-relative tw-w-full tw-h-full', previewDisplayValues[previewDisplay]]);
+    const imageClassName = joinClassNames(['tw-relative tw-w-full tw-h-full', previewDisplayValues[previewDisplay]]);
     const imageStyle = {
         objectPosition: previewImageAnchoring ? previewImageAnchoringValues[previewImageAnchoring] : 'center',
     };

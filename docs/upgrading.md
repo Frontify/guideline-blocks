@@ -20,6 +20,15 @@ in use are the ones pinned in the `package.json` files and named in the version 
    (`pnpm exec blocks-release add --all --notes "…"`) when behaviour changes.
 4. Update the version baseline paragraph in `AGENTS.md`, and any doc that names a version or a behaviour that changed.
 
+## Notes from the Fondue 14.0.0-rc.6 and guideline-blocks-settings 4.0.1 bump (2026-12-08)
+
+- guideline-blocks-settings 4.0.1 ships the same JavaScript and types as 4.0.0. Its bundled styles move to Fondue
+  14.0.0-rc.6, and its peer dependency on `@frontify/app-bridge` moves to `^4.0.0`.
+- `@frontify/fondue-rte` 0.2.0-rc.1 ships the same JavaScript and types as 0.2.0-rc.0. No block imports the new
+  `@frontify/fondue/rich-text-editor` entry yet.
+- Replace `merge` from `@frontify/fondue/rte` with `joinClassNames` from `@frontify/guideline-blocks-settings` for
+  joining class names. Both filter falsy values and join them with a space.
+
 ## Notes from the stable 4.0.0 bump (2026-12-01)
 
 - app-bridge 4.0.0 and guideline-blocks-settings 4.0.0 ship the same JavaScript and types as 4.0.0-alpha.83 and

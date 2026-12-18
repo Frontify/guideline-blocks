@@ -12,7 +12,6 @@ import {
 } from '@frontify/app-bridge';
 import { LoadingCircle } from '@frontify/fondue/components';
 import { IconArrowCircleUp, IconImageStack, IconTrashBin } from '@frontify/fondue/icons';
-import { merge } from '@frontify/fondue/rte';
 import {
     AttachmentOperationsProvider,
     BlockItemWrapper,
@@ -20,6 +19,7 @@ import {
     TextStyles,
     convertToRteValue,
     hasRichTextValue,
+    joinClassNames,
     toColorObject,
     useBlockPrivacySettings,
 } from '@frontify/guideline-blocks-settings';
@@ -159,7 +159,7 @@ export const ImageBlock = ({ appBridge }: BlockProps) => {
                         className={`tw-flex tw-h-auto ${mapCaptionPositionClasses[positioning]}`}
                     >
                         <div
-                            className={merge([
+                            className={joinClassNames([
                                 'tw-relative',
                                 attachmentCount > 0 && 'tw-min-h-11',
                                 [CaptionPosition.Above, CaptionPosition.Below].includes(positioning)
