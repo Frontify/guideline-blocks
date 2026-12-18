@@ -74,6 +74,20 @@
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
+            "infoLabel": {
+                "type": "string",
+                "default": "Information:",
+                "frontify-api-read": true,
+                "frontify-api-write": true,
+                "frontify-translatable": true
+            },
+            "noteLabel": {
+                "type": "string",
+                "default": "Note:",
+                "frontify-api-read": true,
+                "frontify-api-write": true,
+                "frontify-translatable": true
+            },
             "paddingBottom": {
                 "type": "string",
                 "pattern": "^([0-9]+px)?$",
@@ -113,12 +127,32 @@
                 "frontify-api-read": true,
                 "frontify-api-write": true
             },
+            "tipLabel": {
+                "type": "string",
+                "default": "Tip:",
+                "frontify-api-read": true,
+                "frontify-api-write": true,
+                "frontify-translatable": true
+            },
             "type": {
                 "type": "string",
                 "enum": ["tip", "info", "warning", "note"],
                 "default": "info",
                 "frontify-api-read": true,
-                "frontify-api-write": true
+                "frontify-api-write": true,
+                "frontify-serialization-labels": {
+                    "info": "/infoLabel",
+                    "note": "/noteLabel",
+                    "tip": "/tipLabel",
+                    "warning": "/warningLabel"
+                }
+            },
+            "warningLabel": {
+                "type": "string",
+                "default": "Warning:",
+                "frontify-api-read": true,
+                "frontify-api-write": true,
+                "frontify-translatable": true
             },
             "width": {
                 "type": "string",

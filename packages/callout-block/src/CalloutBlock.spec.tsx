@@ -369,6 +369,48 @@ describe('Callout Block', () => {
         });
     });
 
+    describe('type label', () => {
+        const TEXT_VALUE = JSON.stringify([{ type: 'p', children: [{ text: 'Text value' }] }]);
+
+        it.each([
+            [Type.Info, 'Information:'],
+            [Type.Note, 'Note:'],
+            [Type.Tip, 'Tip:'],
+            [Type.Warning, 'Warning:'],
+        ])('should announce the default label of type %s', (type, label) => {
+            renderCalloutBlock({ blockSettings: { textValue: TEXT_VALUE, type } });
+
+            expect(screen.getByText(label)).toHaveClass('tw-sr-only');
+        });
+
+        it('should announce the label from the settings', () => {
+            renderCalloutBlock({
+                blockSettings: { textValue: TEXT_VALUE, type: Type.Warning, warningLabel: 'Achtung –' },
+            });
+
+            expect(screen.getByText('Achtung –')).toBeInTheDocument();
+            expect(screen.queryByText('Warning:')).not.toBeInTheDocument();
+        });
+
+        it.each(['', ' '])('should fall back to the default label when it is cleared (%j)', (warningLabel) => {
+            renderCalloutBlock({ blockSettings: { textValue: TEXT_VALUE, type: Type.Warning, warningLabel } });
+
+            expect(screen.getByText('Warning:')).toBeInTheDocument();
+        });
+
+        it('should not announce a label when the callout has no text', () => {
+            renderCalloutBlock({ blockSettings: { type: Type.Warning } });
+
+            expect(screen.queryByText('Warning:')).not.toBeInTheDocument();
+        });
+
+        it('should not announce a label in edit mode', () => {
+            renderCalloutBlock({ blockSettings: { textValue: TEXT_VALUE, type: Type.Warning }, editorState: true });
+
+            expect(screen.queryByText('Warning:')).not.toBeInTheDocument();
+        });
+    });
+
     // TODO(vitest-migration): "renders a callout block with the content hugged" measured the rendered width
     // of a hug-contents block; happy-dom has no layout engine. The `tw-w-fit` class is covered by the layout test.
 });

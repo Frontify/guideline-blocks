@@ -17,7 +17,7 @@ import blockScope from '../block-scope.json';
 import { CalloutIcon } from './components/CalloutIcon';
 import { computeStyles } from './helpers/color';
 import { getOverwrittenThemeSettings } from './helpers/theme-settings';
-import { ICON_ASSET_ID } from './settings';
+import { DEFAULTS, ICON_ASSET_ID } from './settings';
 import { Appearance, type BlockSettings, Icon, Width, alignmentMap, outerWidthMap, paddingMap } from './types';
 
 export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
@@ -119,6 +119,7 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
     };
 
     const iconType = blockSettings.iconSwitch ? Icon.Custom : blockSettings.iconType;
+    const typeLabel = blockSettings[`${type}Label`]?.trim() || DEFAULTS[`${type}Label`];
 
     const overwrittenThemeSettings = getOverwrittenThemeSettings(textColor, iconType);
 
@@ -143,6 +144,9 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
                                 customIcon={customIcon}
                                 color={textColor}
                             />
+                        )}
+                        {!isEditing && hasRichTextValue(blockSettings.textValue) && (
+                            <span className="tw-sr-only">{typeLabel} </span>
                         )}
                         <RichTextEditor
                             isEditing={isEditing}

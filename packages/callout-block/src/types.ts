@@ -66,6 +66,10 @@ export type BlockSettings = {
     hasCustomPadding: boolean;
     paddingChoice: Padding;
     appearance: Appearance;
+    infoLabel?: string;
+    noteLabel?: string;
+    tipLabel?: string;
+    warningLabel?: string;
 } & RadiusExtendedSettings &
     CustomPaddingStyles;
 
