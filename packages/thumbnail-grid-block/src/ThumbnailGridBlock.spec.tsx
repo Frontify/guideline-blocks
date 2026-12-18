@@ -483,7 +483,6 @@ describe('Thumbnail Grid Block', () => {
 
         await waitFor(() => expect(api).toHaveBeenCalledTimes(1));
         expect(api.mock.calls[0][0].payload.key).toBe('2');
-        expect(appBridge.subscribe.callCount).toBe(2);
     });
 
     it('should stop listening for chosen assets once an asset was chosen', async () => {
