@@ -37,7 +37,15 @@ import {
 } from './helpers';
 import { useDebounce } from './hooks';
 import { ATTACHMENTS_ASSET_ID, DEFAULTS } from './settings';
-import { Alignment, Height, SandpackTemplate, type Settings, TextAlignment, sandpackThemeValues } from './types';
+import {
+    Alignment,
+    Height,
+    SandpackTemplate,
+    type Settings,
+    type TemplateFiles,
+    TextAlignment,
+    sandpackThemeValues,
+} from './types';
 
 export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps): ReactElement => {
     const [blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
@@ -84,6 +92,9 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
     const [resetFiles, setResetFiles] = useState(false);
     const [hasCodeChanges, setHasCodeChanges] = useState(false);
     const previewRef = useRef<SandpackPreviewRef>(null);
+    const pendingFilesRef = useRef<TemplateFiles>({});
+    // Settings only update once the host answers, so remember what was sent until then
+    const savedFilesRef = useRef<TemplateFiles>({});
 
     const cssToInject = useMemo(() => {
         const alignmentCss = alignment === Alignment.Center ? centeringCss : '';
@@ -127,6 +138,27 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
         [setBlockSettings]
     );
 
+    const savePendingFiles = () => {
+        const pendingFiles = pendingFilesRef.current;
+        pendingFilesRef.current = {};
+        for (const [template, templateFiles] of Object.entries(pendingFiles)) {
+            savedFilesRef.current[template as SandpackTemplate] = {
+                ...savedFilesRef.current[template as SandpackTemplate],
+                ...templateFiles,
+            };
+        }
+        // The server replaces the stored files with the payload, so send every template's files
+        const completeFiles: TemplateFiles = { ...files };
+        for (const [template, templateFiles] of Object.entries(savedFilesRef.current)) {
+            completeFiles[template as SandpackTemplate] = {
+                ...files?.[template as SandpackTemplate],
+                ...templateFiles,
+            };
+        }
+        // oxlint-disable-next-line typescript/no-floating-promises
+        setBlockSettings({ files: completeFiles });
+    };
+
     const onCodeChange = (filename: string, code: string) => {
         if (!isEditing) {
             const existingFiles = {
@@ -139,17 +171,21 @@ export const UIPatternBlock = withAttachmentsProvider(({ appBridge }: BlockProps
             return;
         }
         setHasCodeChanges(false);
-        debounce(() =>
-            setBlockSettings({
-                files: {
-                    ...blockSettings.files,
-                    [sandpackTemplate]: {
-                        ...blockSettings.files?.[sandpackTemplate],
-                        [filename]: code,
-                    },
-                },
-            })
-        );
+
+        const pendingTemplateFiles = pendingFilesRef.current[sandpackTemplate] ?? {};
+        const savedCode =
+            savedFilesRef.current[sandpackTemplate]?.[filename] ??
+            files?.[sandpackTemplate]?.[filename] ??
+            getDefaultFilesOfTemplate(sandpackTemplate, preprocessor)[filename];
+        if (!(filename in pendingTemplateFiles) && code === savedCode) {
+            return;
+        }
+
+        pendingFilesRef.current = {
+            ...pendingFilesRef.current,
+            [sandpackTemplate]: { ...pendingTemplateFiles, [filename]: code },
+        };
+        debounce(savePendingFiles);
     };
 
     const onDependenciesChanged = (newDependencies: string, source: 'npm' | 'external') => {
