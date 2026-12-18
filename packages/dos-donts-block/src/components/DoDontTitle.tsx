@@ -57,12 +57,12 @@ const DoDontTitle = ({ id, type, typeLabel, title, editing, headingColor, onChan
     }
 
     if (!title) {
-        return <span className="tw-sr-only">{typeLabel}: </span>;
+        return <span className="tw-sr-only">{typeLabel} </span>;
     }
 
     return (
         <h3 data-test-id="do-dont-heading" style={styles} className="tw-w-full tw-break-words tw-whitespace-pre-wrap">
-            <span className="tw-sr-only">{typeLabel}: </span>
+            <span className="tw-sr-only">{typeLabel} </span>
             {title}
         </h3>
     );
