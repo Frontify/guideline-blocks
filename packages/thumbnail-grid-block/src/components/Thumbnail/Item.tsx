@@ -1,14 +1,7 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { useSortable } from '@dnd-kit/sortable';
-import {
-    AssetChooserObjectType,
-    FileExtensionSets,
-    closeAssetChooser,
-    openAssetChooser,
-    useAssetUpload,
-    useFileInput,
-} from '@frontify/app-bridge';
+import { useAssetUpload, useFileInput } from '@frontify/app-bridge';
 import {
     IconArrowCircleUp,
     IconArrowMove,
@@ -44,7 +37,7 @@ export const Item = forwardRef<HTMLDivElement, ThumbnailItemProps>(
             isLoading,
             onFilesSelected,
             onFilesUploaded,
-            onAssetsSelected,
+            onOpenAssetChooser,
             replaceWithPlaceholder = false,
             isAssetViewerEnabled = false,
             openAssetInAssetViewer,
@@ -67,23 +60,7 @@ export const Item = forwardRef<HTMLDivElement, ThumbnailItemProps>(
             uploadFile(files);
         };
 
-        const onOpenAssetChooser = () => {
-            // oxlint-disable-next-line typescript/no-floating-promises
-            appBridge.dispatch(
-                openAssetChooser({
-                    multiSelection: true,
-                    selectedValueId: image?.id,
-                    objectTypes: [AssetChooserObjectType.ImageVideo],
-                    extensions: FileExtensionSets.Images,
-                })
-            );
-            const unsusbcribe = appBridge.subscribe('assetsChosen', ({ assets }) => {
-                onAssetsSelected(assets, id);
-                // oxlint-disable-next-line typescript/no-floating-promises
-                appBridge.dispatch(closeAssetChooser());
-                unsusbcribe();
-            });
-        };
+        const openAssetChooserForItem = () => onOpenAssetChooser(id);
 
         useEffect(() => {
             if (selectedFiles) {
@@ -163,7 +140,7 @@ export const Item = forwardRef<HTMLDivElement, ThumbnailItemProps>(
                                     {
                                         title: image ? 'Replace with asset' : 'Browse asset',
                                         icon: <IconImageStack size={20} />,
-                                        onClick: onOpenAssetChooser,
+                                        onClick: openAssetChooserForItem,
                                     },
                                 ],
                             ].filter((item) => item.length > 0),
@@ -189,7 +166,7 @@ export const Item = forwardRef<HTMLDivElement, ThumbnailItemProps>(
                             altText={altText}
                             onOpenFileDialog={openFileDialog}
                             onFilesDrop={startUpload}
-                            onAssetChooserClick={onOpenAssetChooser}
+                            onAssetChooserClick={openAssetChooserForItem}
                             openAssetInAssetViewer={openAssetInAssetViewer}
                         />
                         {(image || isEditing) && (
