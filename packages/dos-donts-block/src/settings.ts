@@ -36,7 +36,7 @@ const isGroupedSideBySide = (bundle: Bundle): boolean =>
     bundle.getBlock('groupArrangement')?.value === GroupArrangement.SideBySide;
 
 const LABEL_INFO =
-    "Not shown on the page. Screen readers announce it in front of an item's title, and it is translated with the page. Include the punctuation, like the colon in \"Do:\".";
+    'Not shown on the page. Screen readers announce it in front of an item\'s title, and it is translated with the page. Include the punctuation, like the colon in "Do:".';
 
 const settingsStructure = defineSettings({
     main: [

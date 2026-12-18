@@ -280,7 +280,7 @@ describe("Dos & Don'ts Block", () => {
 
         it('should fall back to the default labels when they are cleared', () => {
             const [DosDontsBlockWithStubs] = withAppBridgeBlockStubs(DosDontsBlock, {
-                blockSettings: { columns: 2, items: ITEMS, doLabel: '', dontLabel: '' },
+                blockSettings: { columns: 2, items: ITEMS, doLabel: '', dontLabel: ' ' },
             });
 
             render(<DosDontsBlockWithStubs />);
