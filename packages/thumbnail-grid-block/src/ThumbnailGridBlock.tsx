@@ -229,6 +229,7 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
                                 <SortableItem
                                     key={item.id}
                                     item={item}
+                                    itemNumber={i + 1}
                                     isAssetViewerEnabled={isAssetViewerEnabled}
                                     image={blockAssets?.[item.id]?.[0]}
                                     isLoading={getIsItemUploading(item.id)}
@@ -244,6 +245,7 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
                             <Item
                                 key={draggedItem.id}
                                 item={draggedItem}
+                                itemNumber={itemsState.findIndex(({ id }) => id === draggedItem.id) + 1}
                                 image={blockAssets?.[draggedItem.id]?.[0]}
                                 isLoading={getIsItemUploading(draggedItem.id)}
                                 isDragging

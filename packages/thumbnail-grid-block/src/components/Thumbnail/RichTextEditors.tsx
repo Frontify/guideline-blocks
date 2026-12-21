@@ -30,16 +30,20 @@ const TITLE_MARGIN_TOP_RESET: TitleMarginTopReset = {
     [`${THEME_PREFIX}quote-margin-top`]: '0px',
 };
 
+const getTitleLabel = (itemNumber: number) => `Title of thumbnail ${itemNumber}`;
+const getDescriptionLabel = (itemNumber: number) => `Description of thumbnail ${itemNumber}`;
+
 type RichTextEditorsProps = {
     isEditing: boolean;
     updateItem: (key: 'title' | 'description', value: string) => void;
     title?: string;
     description?: string;
+    itemNumber: number;
     appBridge: AppBridgeBlock;
 };
 
 export const RichTextEditors = memo((props: RichTextEditorsProps) => {
-    const { isEditing, updateItem, title, description, appBridge } = props;
+    const { isEditing, updateItem, title, description, itemNumber, appBridge } = props;
 
     const descriptionPlugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);
     const handleTitleChange = useCallback((value: string) => updateItem('title', value), [updateItem]);
@@ -54,10 +58,11 @@ export const RichTextEditors = memo((props: RichTextEditorsProps) => {
                     value={title ?? convertToRteValue(TextStyles.heading3)}
                     placeholder="Add a title"
                     plugins={TITLE_PLUGINS}
+                    aria-label={getTitleLabel(itemNumber)}
                 />
             </div>
         ),
-        [title, isEditing, handleTitleChange]
+        [title, isEditing, handleTitleChange, itemNumber]
     );
     const memoizedDescription = useMemo(
         () => (
@@ -67,9 +72,10 @@ export const RichTextEditors = memo((props: RichTextEditorsProps) => {
                 plugins={descriptionPlugins}
                 onTextChange={handleDescriptionChange}
                 placeholder="Add a description"
+                aria-label={getDescriptionLabel(itemNumber)}
             />
         ),
-        [description, isEditing, handleDescriptionChange, descriptionPlugins]
+        [description, isEditing, handleDescriptionChange, descriptionPlugins, itemNumber]
     );
 
     return (

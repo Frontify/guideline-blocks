@@ -65,6 +65,7 @@ export type SortableThumbnailItemProps = {
     updateItem: (updatedItem: ThumbnailPatch) => void;
     thumbnailStyles: ThumbnailStylesProps;
     item: Thumbnail;
+    itemNumber: number;
     onAssetsSelected: (assets: Asset[], id: string) => void;
     onFilesSelected: (files: FileList, id: string) => void;
     onFilesUploaded: (assets: Asset[], id: string) => void;

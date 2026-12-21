@@ -30,6 +30,7 @@ export const Item = forwardRef<HTMLDivElement, ThumbnailItemProps>(
         {
             appBridge,
             item,
+            itemNumber,
             image,
             isEditing,
             transformStyle = {},
@@ -197,6 +198,7 @@ export const Item = forwardRef<HTMLDivElement, ThumbnailItemProps>(
                                 title={title}
                                 isEditing={isEditing}
                                 description={description}
+                                itemNumber={itemNumber}
                                 updateItem={updateRTEItem}
                                 appBridge={appBridge}
                             />

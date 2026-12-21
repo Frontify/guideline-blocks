@@ -230,6 +230,21 @@ describe('Thumbnail Grid Block', () => {
         expect(screen.getAllByTestId(THUMBNAIL_ITEM_TEST_ID)).toHaveLength(3);
     });
 
+    it('should give each editor an accessible name that tells the items apart', async () => {
+        renderThumbnailGridBlock({
+            editorState: true,
+            blockSettings: {
+                ...defaultSettings,
+                items: [createThumbnail('1'), createThumbnail('2')],
+            },
+        });
+
+        expect(await screen.findByRole('textbox', { name: 'Title of thumbnail 1' })).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Description of thumbnail 1' })).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Title of thumbnail 2' })).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Description of thumbnail 2' })).toBeInTheDocument();
+    });
+
     it('should render multiple items with images in view mode', async () => {
         renderThumbnailGridBlock({
             editorState: false,
