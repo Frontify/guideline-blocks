@@ -706,6 +706,26 @@ describe('AnimationCurve Block', () => {
         expect(canvasTitle(card)).toHaveAccessibleName('Ease In');
     });
 
+    it('should convert typographic shortcuts typed in the title to an em dash', async () => {
+        const { appBridge } = renderAnimationCurveBlock({
+            editorState: true,
+            blockSettings: { content: [curveWithTitle('')] },
+        });
+        const card = getCard();
+        const titleField = await findTitleField(card);
+
+        appBridge.updateBlockSettings.resetHistory();
+        await userEvent.click(titleField);
+        await userEvent.type(titleField, 'a -- b');
+
+        titleField.blur();
+
+        await waitFor(() => {
+            expect(readSavedText(appBridge.updateBlockSettings.lastCall.args[0], 'title')).toContain('—');
+        });
+        expect(readSavedText(appBridge.updateBlockSettings.lastCall.args[0], 'title')).not.toContain('--');
+    });
+
     it('should save both the title and the description when editing ends', async () => {
         const [AnimationCurveBlockWithStubs, appBridge] = withAppBridgeBlockStubs(AnimationCurveBlock, {
             editorState: true,

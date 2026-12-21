@@ -6,12 +6,13 @@ import {
     TextStylePluginsWithoutImage,
     getDefaultPluginsWithLinkChooser,
     getTitlePlugins,
+    legacyAutoformatPlugin,
 } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { useMemo } from 'react';
 
 import { type CardTextProps } from '../types';
 
-const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage);
+const TITLE_PLUGINS = [...getTitlePlugins(TextStylePluginsWithoutImage), legacyAutoformatPlugin()];
 const TITLE_LABEL = 'Animation curve title';
 const DESCRIPTION_LABEL = 'Animation curve description';
 
