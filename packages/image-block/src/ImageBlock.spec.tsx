@@ -632,6 +632,16 @@ describe('Image Block', () => {
         expect(screen.queryByTestId(RTE_CONTENT_HTML_TEST_ID)).not.toBeInTheDocument();
     });
 
+    it('should expose the image title and description editors by accessible name in edit mode', async () => {
+        renderImageBlock({
+            editorState: true,
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+
+        expect(await screen.findByLabelText('Image title')).toBeInTheDocument();
+        expect(await screen.findByLabelText('Image description')).toBeInTheDocument();
+    });
+
     it('should save a centered image caption only when the editor blurs', async () => {
         const { appBridge } = renderImageBlock({
             editorState: true,

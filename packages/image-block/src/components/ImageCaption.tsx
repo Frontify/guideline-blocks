@@ -65,6 +65,7 @@ export const ImageCaption = ({
                     showSerializedText={hasTitle}
                     value={name ?? convertToRteValue(TextStyles.imageTitle, '', 'center')}
                     onTextChange={onNameChange}
+                    aria-label="Image title"
                 />
                 <RichTextEditor
                     isEditing={isEditing}
@@ -73,6 +74,7 @@ export const ImageCaption = ({
                     placeholder="Add a description here"
                     showSerializedText={hasDescription}
                     value={description ?? convertToRteValue(TextStyles.imageCaption, '', 'center')}
+                    aria-label="Image description"
                 />
             </div>
         </div>
