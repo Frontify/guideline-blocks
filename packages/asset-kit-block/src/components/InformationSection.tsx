@@ -11,7 +11,8 @@ import { useCallback, useMemo } from 'react';
 
 import { type InformationSectionProps } from '../types';
 
-const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage);
+const ALIGN_PLUGIN_ID = 'align';
+const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage).filter((plugin) => plugin.id !== ALIGN_PLUGIN_ID);
 const TITLE_LABEL = 'Title';
 const DESCRIPTION_LABEL = 'Description';
 

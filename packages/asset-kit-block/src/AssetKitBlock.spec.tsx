@@ -49,6 +49,7 @@ const DEFAULT_BUTTON_LABEL = 'Download package';
 const EDITED_MARK = 'QX';
 const EDIT_SETTLE_MS = 50;
 const CONTENTEDITABLE_SELECTOR = '[contenteditable="true"]';
+const ALIGNMENT_GROUP_NAME = /align/i;
 const BUTTON_TEXT_INHERIT_CLASSES = [
     '[&>span_div]:tw-text-inherit',
     '[&>span_div]:tw-font-[family-name:inherit]',
@@ -431,8 +432,8 @@ const blurEditor = async (editable: HTMLElement): Promise<void> => {
     });
 };
 
-const selectParagraph = async (editable: HTMLElement): Promise<HTMLElement> => {
-    const paragraph = requireElement(editable.querySelector('p'), 'Expected a paragraph');
+const selectTextBlock = async (editable: HTMLElement): Promise<HTMLElement> => {
+    const paragraph = requireElement(editable.querySelector('p, h3'), 'Expected a paragraph or heading');
 
     await act(async () => {
         editable.focus();
@@ -626,7 +627,7 @@ describe('AssetKit Block rich text editor', () => {
         editable.focus();
         expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
 
-        await selectParagraph(editable);
+        await selectTextBlock(editable);
         expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
 
         pressBold(editable, 'ctrlKey');
@@ -670,4 +671,24 @@ describe('AssetKit Block rich text editor', () => {
             });
         }
     );
+
+    it('should offer no text alignment in the title toolbar', async () => {
+        renderEditing({ title: TITLE_DUMMY, description: DESCRIPTION_DUMMY });
+
+        await selectTextBlock(await findEditable(BLOCK_TITLE_TEST_ID));
+
+        const toolbar = await screen.findByRole('toolbar');
+
+        expect(within(toolbar).queryByRole('radiogroup', { name: ALIGNMENT_GROUP_NAME })).not.toBeInTheDocument();
+    });
+
+    it('should offer text alignment in the description toolbar', async () => {
+        renderEditing({ title: TITLE_DUMMY, description: DESCRIPTION_DUMMY });
+
+        await selectTextBlock(await findEditable(BLOCK_DESCRIPTION_TEST_ID));
+
+        const toolbar = await screen.findByRole('toolbar');
+
+        expect(within(toolbar).getByRole('radiogroup', { name: ALIGNMENT_GROUP_NAME })).toBeInTheDocument();
+    });
 });
