@@ -18,7 +18,11 @@ import {
     joinClassNames,
     toRgbaString,
 } from '@frontify/guideline-blocks-settings';
-import { AllTextStylePlugins, RichTextEditor } from '@frontify/guideline-blocks-settings/rich-text-editor';
+import {
+    AllTextStylePlugins,
+    RichTextEditor,
+    legacyAutoformatPlugin,
+} from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { StyleProvider } from '@frontify/guideline-blocks-shared';
 import { type ComponentProps, type FC, useCallback, useEffect } from 'react';
 
@@ -37,6 +41,7 @@ const QUOTE_PLUGINS: ComponentProps<typeof RichTextEditor>['plugins'] = [
     italicPlugin(),
     underlinePlugin(),
     strikethroughPlugin(),
+    legacyAutoformatPlugin(),
 ];
 const EDITOR_LABEL = 'Quote';
 

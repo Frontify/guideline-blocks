@@ -178,6 +178,17 @@ describe('Quote Block', () => {
         });
     });
 
+    it('should convert typed dashes and ellipsis to typographic characters on blur', async () => {
+        const { appBridge } = renderQuoteBlock({ editorState: true });
+
+        await typeQuote('a -- b ... c');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expectLegacySlateSave(appBridge, 'a — b … c');
+        });
+    });
+
     it('should render bold marks from stored legacy Slate JSON in view mode', async () => {
         renderQuoteBlock({
             blockSettings: { content: LEGACY_SLATE_WITH_BOLD },
