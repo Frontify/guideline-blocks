@@ -101,10 +101,8 @@ export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
         if (isFullWidth) {
             return 'tw-flex tw-justify-between tw-gap-x-7';
         }
-        if (!isFullWidth) {
-            return joinClassNames(['tw-flex tw-gap-x-7', flexBoxAlignmentClassNames[textAlignment]]);
-        }
-        return '';
+
+        return joinClassNames(['tw-flex tw-gap-x-7', flexBoxAlignmentClassNames[textAlignment]]);
     };
 
     return (

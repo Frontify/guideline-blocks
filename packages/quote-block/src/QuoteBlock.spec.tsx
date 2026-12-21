@@ -27,6 +27,7 @@ const EXAMPLE_COLOR = {
 const LEFT_ICON_PATH =
     'M0.457174 0.149994V0.351933L0.284083 0.500418L0.457174 0.648054V0.849994L0.166992 0.601388V0.399448L0.457174 0.149994ZM0.542871 0.399448L0.833053 0.149994V0.351933L0.659962 0.500418L0.833053 0.648054V0.849994L0.542871 0.601388V0.399448Z';
 const RIGHT_ICON_PATH = 'M0.681201 0.849994V0.149994H0.551937V0.731684H0.318604V0.849994H0.681201Z';
+const LEGACY_SLATE_WITH_BOLD = '[{"type":"quote","children":[{"text":"a"},{"text":"b","bold":true}]}]';
 
 const renderQuoteBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [QuoteBlockWithStubs, appBridge] = withAppBridgeBlockStubs(QuoteBlock, appBridgeProps);
@@ -77,7 +78,7 @@ describe('Quote Block', () => {
         vi.unstubAllGlobals();
     });
 
-    it('should render a quote block with a quotation mark', () => {
+    it('should render a quotation mark and clear the blockquote border and padding', () => {
         renderQuoteBlock();
 
         expect(getQuoteBlock().querySelectorAll('svg')).toHaveLength(1);
@@ -174,6 +175,60 @@ describe('Quote Block', () => {
 
         await waitFor(() => {
             expectLegacySlateSave(appBridge, 'This is a quote.');
+        });
+    });
+
+    it('should render bold marks from stored legacy Slate JSON in view mode', async () => {
+        renderQuoteBlock({
+            blockSettings: { content: LEGACY_SLATE_WITH_BOLD },
+            editorState: false,
+        });
+
+        const content = await screen.findByTestId(RTE_CONTENT_HTML_TEST_ID);
+        expect(content.querySelector('strong')).toHaveTextContent(/^b$/);
+    });
+
+    it('should not save stored legacy Slate JSON when the editor is only focused and blurred', async () => {
+        const { appBridge } = renderQuoteBlock({
+            blockSettings: { content: LEGACY_SLATE_WITH_BOLD },
+            editorState: true,
+        });
+
+        await userEvent.click(await getContentEditable());
+        await userEvent.tab();
+
+        expect(appBridge.updateBlockSettings.called).toBe(false);
+    });
+
+    it('should show plain text content that is not Slate JSON in edit mode', async () => {
+        renderQuoteBlock({
+            blockSettings: { content: 'Space is cool!' },
+            editorState: true,
+        });
+
+        await waitFor(() => {
+            expect(screen.getByTestId(RICH_TEXT_EDITOR_TEST_ID)).toHaveTextContent('Space is cool!');
+        });
+    });
+
+    it('should show plain text content that is not Slate JSON in view mode', async () => {
+        renderQuoteBlock({
+            blockSettings: { content: 'Space is cool!' },
+            editorState: false,
+        });
+
+        expect(await screen.findByTestId(RTE_CONTENT_HTML_TEST_ID)).toHaveTextContent('Space is cool!');
+    });
+
+    it('should save a soft line break from Shift+Enter on blur', async () => {
+        const { appBridge } = renderQuoteBlock({ editorState: true });
+
+        await typeQuote('a');
+        await userEvent.keyboard('{Shift>}{Enter}{/Shift}b');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expectLegacySlateSave(appBridge, 'a\nb');
         });
     });
 
