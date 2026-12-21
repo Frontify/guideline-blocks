@@ -20,6 +20,8 @@ interface Props {
 
 const TITLE_PLACEHOLDER = 'Pattern name';
 const DESCRIPTION_PLACEHOLDER = 'Add a description here';
+const TITLE_LABEL = 'Pattern title';
+const DESCRIPTION_LABEL = 'Pattern description';
 
 export const Captions = ({
     appBridge,
@@ -42,6 +44,7 @@ export const Captions = ({
                 plugins={plugins}
                 showSerializedText={hasRichTextValue(title)}
                 value={titleValue}
+                aria-label={TITLE_LABEL}
             />
             <RichTextEditor
                 isEditing={isEditing}
@@ -50,6 +53,7 @@ export const Captions = ({
                 plugins={plugins}
                 showSerializedText={hasRichTextValue(description)}
                 value={descriptionValue}
+                aria-label={DESCRIPTION_LABEL}
             />
         </div>
     );

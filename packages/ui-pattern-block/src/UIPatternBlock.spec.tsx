@@ -376,6 +376,14 @@ describe('UI Pattern Block', () => {
         expect(caption).toHaveTextContent(`${LEGACY_CAPTION}${TYPED_EDIT}`);
     });
 
+    it('should find the title and description editors by their accessible names in edit mode', async () => {
+        stubIntersectingObserver();
+        renderUIPatternBlock({ editorState: true, blockSettings: captionBlockSettings() });
+
+        expect(await screen.findByRole('textbox', { name: 'Pattern title' })).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Pattern description' })).toBeInTheDocument();
+    });
+
     it('should not save while typing and should save legacy Slate JSON on blur', async () => {
         stubIntersectingObserver();
         const { appBridge } = renderUIPatternBlock({ editorState: true, blockSettings: captionBlockSettings() });
