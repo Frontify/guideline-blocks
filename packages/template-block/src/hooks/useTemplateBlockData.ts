@@ -91,7 +91,7 @@ export const useTemplateBlockData = (appBridge: BlockProps['appBridge']) => {
                     title: convertToRteValue(TextStyles.heading3, result.template.title),
                     description: convertToRteValue(TextStyles.p, result.template.description ?? undefined),
                 });
-                setTemplateTextKey(templateTextKey + 1);
+                setTemplateTextKey((key) => key + 1);
             } catch (error) {
                 setLastErrorMessage(error as string);
             } finally {
@@ -99,7 +99,7 @@ export const useTemplateBlockData = (appBridge: BlockProps['appBridge']) => {
                 await appBridge.dispatch(closeTemplateChooser());
             }
         },
-        [appBridge, templateTextKey, updateBlockSettings, updateTemplateIdsFromKey]
+        [appBridge, updateBlockSettings, updateTemplateIdsFromKey]
     );
 
     const handleDeleteCustomPreview = useCallback(

@@ -200,6 +200,37 @@ describe('Code Snippet Block', () => {
         });
     });
 
+    it('should save the last edit when the block unmounts before the save delay has passed', () => {
+        const { container, appBridge, unmount } = renderCodeSnippetBlock({
+            editorState: true,
+            blockSettings: { content: '' },
+        });
+        const editor = EditorView.findFromDOM(container.querySelector(EDITOR_SELECTOR) as HTMLElement) as EditorView;
+
+        act(() => {
+            editor.dispatch({ changes: { from: 0, insert: 'const a = 1;' } });
+        });
+        expect(appBridge.updateBlockSettings.calledWithMatch({ content: 'const a = 1;' })).toBe(false);
+
+        unmount();
+
+        expect(appBridge.updateBlockSettings.calledWithMatch({ content: 'const a = 1;' })).toBe(true);
+    });
+
+    it('should not reconfigure the editor when the block re-renders without changes', () => {
+        const [CodeSnippetBlockWithStubs] = withAppBridgeBlockStubs(CodeSnippetBlock, {
+            editorState: true,
+            blockSettings: { content: 'const a = 1;', withRowNumbers: true },
+        });
+        const { container, rerender } = render(<CodeSnippetBlockWithStubs />);
+        const editor = EditorView.findFromDOM(container.querySelector(EDITOR_SELECTOR) as HTMLElement) as EditorView;
+        const dispatch = vi.spyOn(editor, 'dispatch');
+
+        rerender(<CodeSnippetBlockWithStubs />);
+
+        expect(dispatch).not.toHaveBeenCalled();
+    });
+
     it('should switch the language from the dropdown inside the block', async () => {
         const user = userEvent.setup();
         renderCodeSnippetBlock({

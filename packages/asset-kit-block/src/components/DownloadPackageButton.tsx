@@ -2,7 +2,7 @@
 
 import { BlockStyles, convertToRteValue, hasRichTextValue, joinClassNames } from '@frontify/guideline-blocks-settings';
 import { RichTextEditor, type RichTextEditorProps } from '@frontify/guideline-blocks-settings/rich-text-editor';
-import { type CSSProperties } from 'react';
+import { type CSSProperties, useId } from 'react';
 
 import { type DownloadPackageButtonProps } from '../types';
 
@@ -36,11 +36,15 @@ export const DownloadPackageButton = ({
     onButtonTextChange,
     onDownload,
     screenReaderRef,
+    titleId,
 }: DownloadPackageButtonProps) => {
+    const labelId = useId();
+
     return (
         <button
             type="button"
             data-test-id="asset-kit-block-download-button"
+            aria-labelledby={titleId ? `${labelId} ${titleId}` : labelId}
             className={buttonClassNames}
             disabled={isDisabled}
             onClick={isEditing ? undefined : onDownload}
@@ -51,13 +55,15 @@ export const DownloadPackageButton = ({
                 overflow: 'visible',
             }}
         >
-            <RichTextEditor
-                value={hasRichTextValue(buttonText) ? buttonText : convertToRteValue('p', 'Download package')}
-                isEditing={isEditing}
-                plugins={BUTTON_PLUGINS}
-                showToolbar={false}
-                onTextChange={onButtonTextChange}
-            />
+            <span id={labelId} className="tw-block">
+                <RichTextEditor
+                    value={hasRichTextValue(buttonText) ? buttonText : convertToRteValue('p', 'Download package')}
+                    isEditing={isEditing}
+                    plugins={BUTTON_PLUGINS}
+                    showToolbar={false}
+                    onTextChange={onButtonTextChange}
+                />
+            </span>
             <span
                 data-test-id="asset-kit-block-screen-reader"
                 ref={screenReaderRef}

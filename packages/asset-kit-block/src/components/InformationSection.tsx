@@ -18,6 +18,7 @@ export const InformationSection = ({
     isEditing,
     setBlockSettings,
     title,
+    titleId,
     appBridge,
 }: InformationSectionProps) => {
     const descriptionPlugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);
@@ -32,7 +33,7 @@ export const InformationSection = ({
 
     return (
         <div className="tw-flex-1 tw-space-y-2">
-            <div data-test-id="block-title">
+            <div id={titleId} data-test-id="block-title">
                 <RichTextEditor
                     isEditing={isEditing}
                     plugins={TITLE_PLUGINS}

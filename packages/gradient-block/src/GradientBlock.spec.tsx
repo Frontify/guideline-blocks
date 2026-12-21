@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ColorTooltip } from './components';
 import { HEIGHT_OF_SQUARE_BADGE } from './constants';
 import { GradientBlock } from './GradientBlock';
 import {
@@ -16,6 +17,13 @@ import {
     ORIENTATION_SIMPLE_ID,
 } from './settings';
 import { GradientHeight, GradientOrientation } from './types';
+
+import type * as Components from './components';
+
+vi.mock('./components', async (importOriginal) => {
+    const actual = await importOriginal<typeof Components>();
+    return { ...actual, ColorTooltip: vi.fn(actual.ColorTooltip) };
+});
 
 const ADD_COLOR_BUTTON_TEST_ID = 'add-color-button';
 const COLOR_TOOLTIP_TEST_ID = 'color-tooltip';
@@ -310,6 +318,37 @@ describe('Gradient Block', () => {
         });
 
         expect(screen.getByTestId(ADD_COLOR_BUTTON_TEST_ID)).toBeInTheDocument();
+    });
+
+    it('should not re-render the color tooltips when the mouse moves over the divider', () => {
+        renderGradientBlock({
+            editorState: true,
+            blockSettings: { gradientColors },
+        });
+        const divider = screen.getByTestId(GRADIENT_BLOCK_DIVIDER_TEST_ID);
+        vi.mocked(ColorTooltip).mockClear();
+
+        for (const clientX of [100, 200, 300, 400]) {
+            fireEvent.mouseMove(divider, { clientX, clientY: 10 });
+        }
+
+        expect(screen.getByTestId(ADD_COLOR_BUTTON_TEST_ID)).toHaveStyle({ left: '392px' });
+        expect(ColorTooltip).not.toHaveBeenCalled();
+    });
+
+    it('should open the color flyout at the hovered position when the add color button is clicked', async () => {
+        renderGradientBlock({
+            editorState: true,
+            blockSettings: { gradientColors },
+        });
+
+        fireEvent.mouseMove(screen.getByTestId(GRADIENT_BLOCK_DIVIDER_TEST_ID), {
+            clientX: ADD_COLOR_MOUSE_X,
+            clientY: 10,
+        });
+        fireEvent.click(screen.getByTestId(ADD_COLOR_BUTTON_TEST_ID));
+
+        expect(await screen.findByRole('spinbutton', { name: 'Stop' })).toHaveValue(50);
     });
 
     it('should open the color chooser when the color input in the color flyout is opened', async () => {
