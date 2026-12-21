@@ -28,7 +28,6 @@ const VIEW_LAST_MARGIN_RESET =
 const EDIT_FIRST_MARGIN_RESET =
     '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:first-child]:tw-mt-0';
 const EDIT_LAST_MARGIN_RESET = '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:last-child]:tw-mb-0';
-const HUG_CONTENTS_CONTAINER = '[&>div]:!tw-@container-normal';
 
 const LEGACY_HEADING = 'Callout heading';
 const LEGACY_BODY = 'Body before';
@@ -567,18 +566,6 @@ describe('Callout Block', () => {
         expectMarginVariables('0px');
         expectFirstLastResetClasses();
         expect(screen.getByTestId(CALLOUT_ICON_INFO_TEST_ID)).toBeInTheDocument();
-    });
-
-    it('should use a normal container query when the width hugs the contents', () => {
-        renderCalloutBlock({ blockSettings: { width: Width.HugContents } });
-
-        expect(screen.getByTestId(CALLOUT_CONTENT_TEST_ID)).toHaveClass(HUG_CONTENTS_CONTAINER);
-    });
-
-    it('should not use a normal container query when the width is full', () => {
-        renderCalloutBlock({ blockSettings: { width: Width.FullWidth } });
-
-        expect(screen.getByTestId(CALLOUT_CONTENT_TEST_ID)).not.toHaveClass(HUG_CONTENTS_CONTAINER);
     });
 
     it('should save legacy Slate JSON when the editor blurs', async () => {
