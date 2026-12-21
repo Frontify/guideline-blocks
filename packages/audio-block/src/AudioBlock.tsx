@@ -37,6 +37,8 @@ import { ATTACHMENTS_ASSET_ID, AUDIO_ID } from './settings';
 import { type BlockSettings, TextPosition } from './types';
 
 const TITLE_PLUGINS = getTitlePlugins();
+const TITLE_LABEL = 'Audio title';
+const DESCRIPTION_LABEL = 'Audio description';
 const DEFAULT_CONTENT_TITLE = convertToRteValue(TextStyles.imageTitle);
 const DEFAULT_CONTENT_DESCRIPTION = convertToRteValue(TextStyles.imageCaption);
 
@@ -170,6 +172,7 @@ export const AudioBlock = ({ appBridge }: BlockProps) => {
                                     value={titleValue}
                                     placeholder="Asset name"
                                     showSerializedText={hasRichTextValue(titleValue)}
+                                    aria-label={TITLE_LABEL}
                                 />
                             </div>
 
@@ -181,6 +184,7 @@ export const AudioBlock = ({ appBridge }: BlockProps) => {
                                     value={descriptionValue}
                                     placeholder="Add a description here"
                                     showSerializedText={hasRichTextValue(descriptionValue)}
+                                    aria-label={DESCRIPTION_LABEL}
                                 />
                             </div>
                         </div>

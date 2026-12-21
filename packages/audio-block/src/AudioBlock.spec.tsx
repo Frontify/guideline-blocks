@@ -242,6 +242,13 @@ describe('Audio Block', () => {
         ).toBeInTheDocument();
     });
 
+    it('should name the title and description editors for assistive technology', async () => {
+        renderAudioBlock({ editorState: true });
+
+        expect(await screen.findByRole('textbox', { name: 'Audio title' })).toBeInTheDocument();
+        expect(await screen.findByRole('textbox', { name: 'Audio description' })).toBeInTheDocument();
+    });
+
     it('should keep an image caption description editable', async () => {
         renderAudioBlock({
             editorState: true,
