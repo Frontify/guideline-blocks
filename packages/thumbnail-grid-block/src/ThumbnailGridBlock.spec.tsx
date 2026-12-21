@@ -467,6 +467,20 @@ describe('Thumbnail Grid Block', () => {
         expect(content[1]).toHaveTextContent('Legacy Description');
         expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
         expect(caption.firstElementChild).toHaveStyle({ '--f-theme-settings-heading3-margin-top': '0px' });
+        expect(caption.firstElementChild).toHaveClass('tw-flow-root');
+    });
+
+    it('should give the title wrapper its own block formatting context', () => {
+        renderThumbnailGridBlock({
+            editorState: true,
+            blockSettings: {
+                ...defaultSettings,
+                items: [createThumbnail('1')],
+            },
+        });
+
+        const caption = screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID)[0];
+        expect(caption.firstElementChild).toHaveClass('tw-flow-root');
     });
 
     it('should save once on blur and leave the placeholder out while typing', async () => {

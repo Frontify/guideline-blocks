@@ -51,7 +51,7 @@ export const RichTextEditors = memo((props: RichTextEditorsProps) => {
 
     const memoizedTitle = useMemo(
         () => (
-            <div style={TITLE_MARGIN_TOP_RESET}>
+            <div className="tw-flow-root" style={TITLE_MARGIN_TOP_RESET}>
                 <RichTextEditor
                     isEditing={isEditing}
                     onTextChange={handleTitleChange}
