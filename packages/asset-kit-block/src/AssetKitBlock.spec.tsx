@@ -287,6 +287,44 @@ describe('AssetKit Block', () => {
         });
     });
 
+    it('should name the download button after its text followed by the block title in view mode', async () => {
+        renderAssetKitBlock({ blockAssets: TWO_ASSETS, blockSettings: { title: TITLE_DUMMY } });
+
+        const button = await screen.findByRole('button', { name: /^Download package\s*test$/ });
+
+        expect(button).toHaveAttribute('data-test-id', DOWNLOAD_BTN_TEST_ID);
+    });
+
+    it('should keep the download announcement out of the button name', async () => {
+        renderAssetKitBlock({ blockAssets: TWO_ASSETS, blockSettings: { title: TITLE_DUMMY } });
+
+        await userEvent.click(await screen.findByRole('button', { name: /^Download package\s*test$/ }));
+        await waitFor(() => {
+            expect(screen.getByTestId(DOWNLOAD_ANNOUNCEMENT_TEST_ID)).toHaveTextContent('downloaded');
+        });
+
+        expect(screen.getByTestId(DOWNLOAD_BTN_TEST_ID)).toHaveAccessibleName(/^Download package\s*test$/);
+    });
+
+    it('should name the download button after its text only if the block has no title', async () => {
+        renderAssetKitBlock({ blockAssets: TWO_ASSETS, blockSettings: { title: '' } });
+
+        await userEvent.click(await screen.findByRole('button', { name: 'Download package' }));
+        await waitFor(() => {
+            expect(screen.getByTestId(DOWNLOAD_ANNOUNCEMENT_TEST_ID)).toHaveTextContent('downloaded');
+        });
+
+        expect(screen.getByTestId(DOWNLOAD_BTN_TEST_ID)).toHaveAccessibleName('Download package');
+    });
+
+    it('should not link the download button to the title in edit mode', async () => {
+        renderAssetKitBlock({ editorState: true, blockAssets: TWO_ASSETS, blockSettings: { title: TITLE_DUMMY } });
+
+        const button = await screen.findByRole('button', { name: 'Download package' });
+
+        expect(button).toHaveAttribute('data-test-id', DOWNLOAD_BTN_TEST_ID);
+    });
+
     it('should style the download button with the theme primary button and derive its hover colours from it', () => {
         renderAssetKitBlock({ blockAssets: TWO_ASSETS });
         const button = screen.getByTestId(DOWNLOAD_BTN_TEST_ID);

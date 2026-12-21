@@ -1,17 +1,10 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { toHexString } from '@frontify/guideline-blocks-settings';
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { DEFAULT_LINE_COLOR } from '../constants';
-import {
-    type AnimationCanvasProps,
-    AnimationCurveType,
-    type AnimationFunction,
-    ControlPoint,
-    type Point,
-    type Size,
-} from '../types';
+import { type AnimationCanvasProps, AnimationCurveType, ControlPoint, type Point, type Size } from '../types';
 
 import { AnimationCurveCanvasGrid, Circle, Line } from './';
 
@@ -84,99 +77,85 @@ export const AnimationCanvas = ({
         updateScale();
     }, [updateScale, viewBox.width, viewBox.height]);
 
-    useEffect(() => {
-        const svg = svgRef.current;
-        if (svg && setCanvasHeight) {
-            setCanvasHeight(svgRef.current.parentElement?.getBoundingClientRect().height || 0);
-        }
+    const latestRef = useRef({ animationFunction, setAnimationFunction, viewBox });
+    useLayoutEffect(() => {
+        latestRef.current = { animationFunction, setAnimationFunction, viewBox };
     });
 
-    const handleMovePoint = useCallback(
-        (event: MouseEvent) => {
-            if (!draggingPoint || !svgRef.current) {
-                return;
-            }
-
-            const clientPosition: Point = { x: event.clientX, y: event.clientY };
-            const svgBoundingBox = svgRef.current.getBoundingClientRect();
-
-            const positionRelativeToSvg: Point = {
-                x: clientPosition.x - svgBoundingBox.left,
-                y: clientPosition.y - svgBoundingBox.top,
-            };
-
-            const positionWithinViewBox: Point = {
-                x: (positionRelativeToSvg.x * viewBox.width) / svgBoundingBox.width,
-                y: (positionRelativeToSvg.y * viewBox.height) / svgBoundingBox.height,
-            };
-
-            const animationValues = {
-                x: Math.max(Math.min(positionWithinViewBox.x / viewBox.width, 1), 0),
-                y: 1 - positionWithinViewBox.y / viewBox.height,
-            };
-
-            setAnimationFunction?.(updatedAnimationFunction(animationValues, draggingPoint));
-        },
-        // oxlint-disable-next-line @eslint-react/exhaustive-deps
-        [draggingPoint, viewBox.width, viewBox.height]
-    );
-
-    const updatedAnimationFunction = (animationValues: Point, draggingPoint: ControlPoint): AnimationFunction => {
-        if (draggingPoint === ControlPoint.Start) {
-            return {
-                ...animationFunction,
-                type: AnimationCurveType.Custom,
-                parameters: {
-                    ...animationFunction.parameters,
-                    x1: Math.round(animationValues.x * 100) / 100,
-                    y1: Math.round(animationValues.y * 100) / 100,
-                },
-            };
-        } else {
-            return {
-                ...animationFunction,
-                type: AnimationCurveType.Custom,
-                parameters: {
-                    ...animationFunction.parameters,
-                    x2: Math.round(animationValues.x * 100) / 100,
-                    y2: Math.round(animationValues.y * 100) / 100,
-                },
-            };
-        }
-    };
-
-    const handleDragEnd = useCallback(() => {
+    useEffect(() => {
         if (!draggingPoint) {
             return;
         }
-        setAnimationFunction?.(animationFunction);
-        setDraggingPoint(null);
-    }, [draggingPoint, animationFunction, setAnimationFunction]);
 
-    useEffect(() => {
-        window.addEventListener('pointerup', handleDragEnd);
+        const handleMovePoint = (event: PointerEvent) => {
+            const svg = svgRef.current;
+            if (!svg) {
+                return;
+            }
+
+            const { animationFunction, setAnimationFunction, viewBox } = latestRef.current;
+            const svgBoundingBox = svg.getBoundingClientRect();
+
+            const positionWithinViewBox: Point = {
+                x: ((event.clientX - svgBoundingBox.left) * viewBox.width) / svgBoundingBox.width,
+                y: ((event.clientY - svgBoundingBox.top) * viewBox.height) / svgBoundingBox.height,
+            };
+
+            const animationValues: Point = {
+                x: Math.round(Math.max(Math.min(positionWithinViewBox.x / viewBox.width, 1), 0) * 100) / 100,
+                y: Math.round((1 - positionWithinViewBox.y / viewBox.height) * 100) / 100,
+            };
+
+            setAnimationFunction?.({
+                ...animationFunction,
+                type: AnimationCurveType.Custom,
+                parameters: {
+                    ...animationFunction.parameters,
+                    ...(draggingPoint === ControlPoint.Start
+                        ? { x1: animationValues.x, y1: animationValues.y }
+                        : { x2: animationValues.x, y2: animationValues.y }),
+                },
+            });
+        };
+
+        const handleDragEnd = () => {
+            const { animationFunction, setAnimationFunction } = latestRef.current;
+            setAnimationFunction?.(animationFunction);
+            setDraggingPoint(null);
+        };
+
         window.addEventListener('pointermove', handleMovePoint);
+        window.addEventListener('pointerup', handleDragEnd);
 
         return () => {
-            window.removeEventListener('pointerup', handleDragEnd);
             window.removeEventListener('pointermove', handleMovePoint);
+            window.removeEventListener('pointerup', handleDragEnd);
         };
-    }, [handleDragEnd, handleMovePoint]);
+    }, [draggingPoint]);
 
     useEffect(() => {
-        const resizeObserver = new ResizeObserver(() => {
-            updateScale();
-        });
-
         const svgNode = svgRef.current;
         if (!svgNode) {
             return;
         }
+        const parentNode = svgNode.parentElement;
+
+        const resizeObserver = new ResizeObserver(() => {
+            updateScale();
+            if (setCanvasHeight && parentNode) {
+                setCanvasHeight(parentNode.getBoundingClientRect().height);
+            }
+        });
+
         resizeObserver.observe(svgNode);
+        if (setCanvasHeight && parentNode) {
+            resizeObserver.observe(parentNode, { box: 'border-box' });
+        }
+
         return () => {
-            resizeObserver.unobserve(svgNode);
+            resizeObserver.disconnect();
         };
-    }, [updateScale, svgRef]);
+    }, [updateScale, setCanvasHeight]);
 
     return (
         <svg

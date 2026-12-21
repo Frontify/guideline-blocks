@@ -9,7 +9,7 @@ import {
 } from '@frontify/app-bridge';
 import { type BlockProps, hasRichTextValue, joinClassNames } from '@frontify/guideline-blocks-settings';
 import { StyleProvider } from '@frontify/guideline-blocks-shared';
-import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactElement, useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import blockScope from '../block-scope.json';
 
@@ -20,6 +20,7 @@ import { type Settings } from './types';
 
 export const AssetKitBlock = ({ appBridge }: BlockProps): ReactElement | null => {
     const screenReaderRef = useRef<HTMLSpanElement>(null);
+    const titleId = useId();
     const [blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
     const isEditing = useEditorState(appBridge);
     const { blockAssets, addAssetIdsToKey, deleteAssetIdsFromKey, updateAssetIdsFromKey } = useBlockAssets(appBridge);
@@ -102,6 +103,7 @@ export const AssetKitBlock = ({ appBridge }: BlockProps): ReactElement | null =>
                         isEditing={isEditing}
                         setBlockSettings={setBlockSettings}
                         title={title}
+                        titleId={titleId}
                         appBridge={appBridge}
                     />
                     <div className="tw-flex-none">
@@ -112,6 +114,7 @@ export const AssetKitBlock = ({ appBridge }: BlockProps): ReactElement | null =>
                             onButtonTextChange={onButtonTextChange}
                             onDownload={startDownload}
                             screenReaderRef={screenReaderRef}
+                            titleId={!isEditing && hasTitle ? titleId : undefined}
                         />
                     </div>
                 </div>
