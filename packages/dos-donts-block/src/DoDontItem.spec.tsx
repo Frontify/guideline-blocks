@@ -10,7 +10,6 @@ import { BlockMode, type DoDontItemProps, DoDontStyle, DoDontType, ItemIconChoic
 const DOS_DONTS_ASSETS = 'dos-donts-assets';
 const DOS_DONTS_ICON = 'dos-donts-icon';
 const DOS_DONTS_HEADING = 'dos-donts-heading';
-const DOS_DONTS_CONTENT = 'dos-donts-content';
 
 vi.mock('./components/ImageComponent', () => ({
     default: () => <div data-test-id="dos-donts-assets" />,
@@ -109,11 +108,5 @@ describe('DoDontItem', () => {
             'placeholder',
             'Add a title'
         );
-    });
-
-    it('should contain the description margins in their own formatting context', () => {
-        renderDoDontItem();
-
-        expect(screen.getByTestId(DOS_DONTS_CONTENT)).toHaveClass('tw-flow-root');
     });
 });

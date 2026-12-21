@@ -196,10 +196,7 @@ export const DoDontItem = memo((props: DoDontItemProps) => {
                         className="tw-w-full tw-my-3 tw-h-[3px] tw-border-none tw-rounded-medium"
                     />
                 )}
-                <div
-                    data-test-id="dos-donts-content"
-                    className={joinClassNames(['tw-flow-root', style === DoDontStyle.Icons ? 'tw-mt-3' : 'tw-mt-2'])}
-                >
+                <div data-test-id="dos-donts-content" className={style === DoDontStyle.Icons ? 'tw-mt-3' : 'tw-mt-2'}>
                     {memoizedRichTextEditor}
                 </div>
             </DoDontItemWrapper>
