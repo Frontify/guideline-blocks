@@ -7,10 +7,11 @@ import {
     TextStylePluginsWithoutImage,
     getDefaultPluginsWithLinkChooser,
     getTitlePlugins,
+    legacyAutoformatPlugin,
 } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { type CSSProperties, memo, useCallback, useMemo } from 'react';
 
-const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage);
+const TITLE_PLUGINS = [...getTitlePlugins(TextStylePluginsWithoutImage), legacyAutoformatPlugin()];
 
 type TitleMarginTopReset = CSSProperties &
     Record<
@@ -51,7 +52,7 @@ export const RichTextEditors = memo((props: RichTextEditorsProps) => {
 
     const memoizedTitle = useMemo(
         () => (
-            <div className="tw-flow-root" style={TITLE_MARGIN_TOP_RESET}>
+            <div style={TITLE_MARGIN_TOP_RESET}>
                 <RichTextEditor
                     isEditing={isEditing}
                     onTextChange={handleTitleChange}

@@ -409,6 +409,24 @@ describe('Thumbnail Grid Block', () => {
         });
     });
 
+    it('should rewrite typed dashes and dots in the title like the legacy editor', async () => {
+        const { appBridge } = renderThumbnailGridBlock({
+            editorState: true,
+            blockSettings: { ...defaultSettings },
+        });
+
+        const editors = await getCaptionEditors();
+        await typeIntoEditor(editors[0], 'a--b...');
+        await blurEditor(editors[0]);
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.called).toBe(true);
+        });
+        const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Thumbnail[] }).items;
+        expect(savedItems[0].title).toContain('a—b…');
+        expect(savedItems[0].title).not.toContain('--');
+    });
+
     it('should add an item by adding a text in the description', async () => {
         renderThumbnailGridBlock({
             editorState: true,
@@ -467,20 +485,6 @@ describe('Thumbnail Grid Block', () => {
         expect(content[1]).toHaveTextContent('Legacy Description');
         expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
         expect(caption.firstElementChild).toHaveStyle({ '--f-theme-settings-heading3-margin-top': '0px' });
-        expect(caption.firstElementChild).toHaveClass('tw-flow-root');
-    });
-
-    it('should give the title wrapper its own block formatting context', () => {
-        renderThumbnailGridBlock({
-            editorState: true,
-            blockSettings: {
-                ...defaultSettings,
-                items: [createThumbnail('1')],
-            },
-        });
-
-        const caption = screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID)[0];
-        expect(caption.firstElementChild).toHaveClass('tw-flow-root');
     });
 
     it('should save once on blur and leave the placeholder out while typing', async () => {
