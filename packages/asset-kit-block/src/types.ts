@@ -64,10 +64,12 @@ export type DownloadPackageButtonProps = {
     onButtonTextChange: (buttonText: string) => void;
     onDownload: () => void;
     screenReaderRef: RefObject<HTMLSpanElement>;
+    titleId?: string;
 };
 
 export type InformationSectionProps = {
     title?: string;
+    titleId: string;
     description?: string;
     isEditing: boolean;
     appBridge: AppBridgeBlock;
