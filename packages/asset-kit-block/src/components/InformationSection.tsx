@@ -6,13 +6,17 @@ import {
     TextStylePluginsWithoutImage,
     getDefaultPluginsWithLinkChooser,
     getTitlePlugins,
+    legacyAutoformatPlugin,
 } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { useCallback, useMemo } from 'react';
 
 import { type InformationSectionProps } from '../types';
 
 const ALIGN_PLUGIN_ID = 'align';
-const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage).filter((plugin) => plugin.id !== ALIGN_PLUGIN_ID);
+const TITLE_PLUGINS = [
+    ...getTitlePlugins(TextStylePluginsWithoutImage).filter((plugin) => plugin.id !== ALIGN_PLUGIN_ID),
+    legacyAutoformatPlugin(),
+];
 const TITLE_LABEL = 'Title';
 const DESCRIPTION_LABEL = 'Description';
 
@@ -36,7 +40,7 @@ export const InformationSection = ({
 
     return (
         <div className="tw-flex-1 tw-space-y-2">
-            <div id={titleId} className="tw-flow-root" data-test-id="block-title">
+            <div id={titleId} data-test-id="block-title">
                 <RichTextEditor
                     isEditing={isEditing}
                     plugins={TITLE_PLUGINS}
@@ -47,7 +51,7 @@ export const InformationSection = ({
                     aria-label={TITLE_LABEL}
                 />
             </div>
-            <div className="tw-flow-root" data-test-id="block-description">
+            <div data-test-id="block-description">
                 <RichTextEditor
                     isEditing={isEditing}
                     onTextChange={saveDescription}

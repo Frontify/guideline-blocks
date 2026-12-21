@@ -29,7 +29,6 @@ const DOWNLOAD_MESSAGE_ERROR_TEST_ID = 'asset-kit-error-message';
 const LOADING_CIRCLE_TEST_ID = 'fondue-loading-circle-content';
 const DOWNLOAD_ANNOUNCEMENT_TEST_ID = 'asset-kit-block-screen-reader';
 const ASSET_COUNT_TEST_ID = 'asset-kit-count';
-const FLOW_ROOT_CLASS = 'tw-flow-root';
 
 const BLACK: Color = { red: 0, green: 0, blue: 0, alpha: 1 };
 const PINK: Color = { red: 255, green: 0, blue: 255, alpha: 1 };
@@ -48,6 +47,8 @@ const BUTTON_TEXT_LABEL = 'Download button label';
 const DEFAULT_BUTTON_LABEL = 'Download package';
 const EDITED_MARK = 'QX';
 const EDIT_SETTLE_MS = 50;
+const TYPED_DASHES_TEXT = 'a -- b';
+const REWRITTEN_DASHES_TEXT = 'a \u2014 b';
 const CONTENTEDITABLE_SELECTOR = '[contenteditable="true"]';
 const ALIGNMENT_GROUP_NAME = /align/i;
 const BUTTON_TEXT_INHERIT_CLASSES = [
@@ -557,16 +558,6 @@ describe('AssetKit Block rich text editor', () => {
         expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
     });
 
-    it('should contain the title and description margins inside their wrappers', () => {
-        renderAssetKitBlock({
-            blockSettings: { title: TITLE_DUMMY, description: DESCRIPTION_DUMMY },
-            blockAssets: TWO_ASSETS,
-        });
-
-        expect(screen.getByTestId(BLOCK_TITLE_TEST_ID)).toHaveClass(FLOW_ROOT_CLASS);
-        expect(screen.getByTestId(BLOCK_DESCRIPTION_TEST_ID)).toHaveClass(FLOW_ROOT_CLASS);
-    });
-
     it('should hide empty title and description content in view mode', () => {
         renderAssetKitBlock({
             blockSettings: { title: '', description: '' },
@@ -671,6 +662,15 @@ describe('AssetKit Block rich text editor', () => {
             });
         }
     );
+
+    it('should rewrite typed dashes in the title like the legacy autoformat', async () => {
+        renderEditing({ title: '' });
+        const editable = await findEditable(BLOCK_TITLE_TEST_ID);
+
+        await userEvent.type(editable, TYPED_DASHES_TEXT);
+
+        expect(editable.textContent).toBe(REWRITTEN_DASHES_TEXT);
+    });
 
     it('should offer no text alignment in the title toolbar', async () => {
         renderEditing({ title: TITLE_DUMMY, description: DESCRIPTION_DUMMY });
