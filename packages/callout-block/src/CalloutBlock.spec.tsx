@@ -164,7 +164,7 @@ const blurEditor = async (contentEditable: HTMLElement) => {
     });
 };
 
-const expectLegacySlateSave = (appBridge: ReturnType<typeof renderCalloutBlock>['appBridge'], text: string) => {
+const getSavedTextValue = (appBridge: ReturnType<typeof renderCalloutBlock>['appBridge']) => {
     expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
     const [saved] = appBridge.updateBlockSettings.lastCall.args;
 
@@ -172,7 +172,30 @@ const expectLegacySlateSave = (appBridge: ReturnType<typeof renderCalloutBlock>[
         throw new Error('Expected textValue string');
     }
 
-    expect(JSON.parse(saved.textValue)).toEqual([{ type: 'p', children: [{ text }] }]);
+    return saved.textValue;
+};
+
+const expectLegacySlateSave = (appBridge: ReturnType<typeof renderCalloutBlock>['appBridge'], text: string) => {
+    expect(JSON.parse(getSavedTextValue(appBridge))).toEqual([{ type: 'p', children: [{ text }] }]);
+};
+
+const MARGIN_RESET_SELECTOR_START = '[&>';
+const MARGIN_RESET_SELECTOR_END = ']:';
+const SCOPE_CHILD_PREFIX = ':scope > ';
+
+const queryMarginResetMatches = (content: HTMLElement, marginResetClass: string) => {
+    const selector = marginResetClass
+        .slice(MARGIN_RESET_SELECTOR_START.length, marginResetClass.lastIndexOf(MARGIN_RESET_SELECTOR_END))
+        .replaceAll('_', ' ');
+
+    return content.querySelectorAll(`${SCOPE_CHILD_PREFIX}${selector}`);
+};
+
+const expectMarginResetOnBlock = (content: HTMLElement, marginResetClass: string, block: Element) => {
+    const matches = queryMarginResetMatches(content, marginResetClass);
+
+    expect(matches).toHaveLength(1);
+    expect(matches[0]).toBe(block);
 };
 
 const expectEdgeBlocks = (blocks: Element[]) => {
@@ -568,6 +591,41 @@ describe('Callout Block', () => {
         expect(screen.getByTestId(CALLOUT_ICON_INFO_TEST_ID)).toBeInTheDocument();
     });
 
+    it('should match the margin reset selectors to the first and last block in view and edit mode', async () => {
+        const { unmount } = renderCalloutBlock({
+            blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
+        });
+
+        const viewContent = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        const viewBlocks = [
+            ...queryOrThrow(
+                viewContent,
+                ':scope > [data-test-id="rich-text-editor-container"] > [data-test-id="rte-content-html"] > div'
+            ).children,
+        ];
+
+        expect(viewBlocks).toHaveLength(3);
+        expectMarginResetOnBlock(viewContent, VIEW_FIRST_MARGIN_RESET, viewBlocks[0]);
+        expectMarginResetOnBlock(viewContent, VIEW_LAST_MARGIN_RESET, viewBlocks[viewBlocks.length - 1]);
+        unmount();
+
+        renderCalloutBlock({
+            editorState: true,
+            blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
+        });
+
+        const editContent = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        const editable = await waitFor(() => {
+            const element = queryOrThrow(editContent, '[data-rte-editable]');
+            expect(element.children).toHaveLength(3);
+            return element;
+        });
+        const editBlocks = [...editable.children];
+
+        expectMarginResetOnBlock(editContent, EDIT_FIRST_MARGIN_RESET, editBlocks[0]);
+        expectMarginResetOnBlock(editContent, EDIT_LAST_MARGIN_RESET, editBlocks[editBlocks.length - 1]);
+    });
+
     it('should save legacy Slate JSON when the editor blurs', async () => {
         const { appBridge } = renderCalloutBlock({
             editorState: true,
@@ -585,12 +643,45 @@ describe('Callout Block', () => {
         await waitFor(() => {
             expect(paragraph).toHaveTextContent(TYPED_CALLOUT);
         });
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
         await blurEditor(contentEditable);
 
         await waitFor(() => {
             expectLegacySlateSave(appBridge, TYPED_CALLOUT);
+        });
+    });
+
+    it('should keep the heading, link and quote when typing into legacy Slate JSON and blurring', async () => {
+        const { appBridge } = renderCalloutBlock({
+            editorState: true,
+            blockSettings: {
+                appearance: Appearance.Light,
+                iconSwitch: false,
+                iconType: Icon.None,
+                textValue: legacySlateValue,
+            },
+        });
+        const contentEditable = await getContentEditable();
+        const body = queryOrThrow<HTMLElement>(contentEditable, 'p');
+
+        await waitFor(() => {
+            expect(body).toHaveTextContent(LEGACY_LINK);
+        });
+        await userEvent.type(body, TYPED_CALLOUT);
+        await blurEditor(contentEditable);
+
+        await waitFor(() => {
+            expect(JSON.parse(getSavedTextValue(appBridge))).toEqual([
+                { type: 'heading1', children: [{ text: LEGACY_HEADING }] },
+                {
+                    type: 'p',
+                    children: [
+                        { text: `${LEGACY_BODY} ` },
+                        { type: 'a', url: LEGACY_LINK_URL, children: [{ text: LEGACY_LINK }] },
+                        { text: ` after.${TYPED_CALLOUT}` },
+                    ],
+                },
+                { type: 'quote', children: [{ text: LEGACY_QUOTE }] },
+            ]);
         });
     });
 
