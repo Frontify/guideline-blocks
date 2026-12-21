@@ -7,6 +7,7 @@ import { type CSSProperties, useId } from 'react';
 import { type DownloadPackageButtonProps } from '../types';
 
 const BUTTON_PLUGINS: NonNullable<RichTextEditorProps['plugins']> = [];
+const BUTTON_TEXT_LABEL = 'Download button label';
 
 const { hover: buttonPrimaryHover, ...buttonPrimaryStyles } = BlockStyles.buttonPrimary ?? {};
 
@@ -23,10 +24,10 @@ const buttonClassNames = joinClassNames([
     'enabled:focus-visible:!tw-bg-[color:var(--asset-kit-button-hover-background)]',
     'enabled:focus-visible:!tw-border-[color:var(--asset-kit-button-hover-border)]',
     'enabled:focus-visible:!tw-text-[color:var(--asset-kit-button-hover-color)]',
-    '[&>div_div]:tw-text-inherit',
-    '[&>div_div]:tw-font-[family-name:inherit]',
-    '[&>div_div]:tw-text-[length:inherit]',
-    '[&>div_div]:tw-leading-[inherit]',
+    '[&>span_div]:tw-text-inherit',
+    '[&>span_div]:tw-font-[family-name:inherit]',
+    '[&>span_div]:tw-text-[length:inherit]',
+    '[&>span_div]:tw-leading-[inherit]',
 ]);
 
 export const DownloadPackageButton = ({
@@ -39,6 +40,13 @@ export const DownloadPackageButton = ({
     titleId,
 }: DownloadPackageButtonProps) => {
     const labelId = useId();
+
+    // In view mode the button is named by its content, so the editor label must not be set there.
+    let buttonTextAriaLabel: string | undefined;
+
+    if (isEditing) {
+        buttonTextAriaLabel = BUTTON_TEXT_LABEL;
+    }
 
     return (
         <button
@@ -62,6 +70,7 @@ export const DownloadPackageButton = ({
                     plugins={BUTTON_PLUGINS}
                     showToolbar={false}
                     onTextChange={onButtonTextChange}
+                    aria-label={buttonTextAriaLabel}
                 />
             </span>
             <span

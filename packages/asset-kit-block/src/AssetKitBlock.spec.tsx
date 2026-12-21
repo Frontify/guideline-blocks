@@ -41,15 +41,18 @@ const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
 const TITLE_PLACEHOLDER = 'Add a title here ...';
 const DESCRIPTION_PLACEHOLDER = 'Add a description here ...';
+const TITLE_LABEL = 'Title';
+const DESCRIPTION_LABEL = 'Description';
+const BUTTON_TEXT_LABEL = 'Download button label';
 const DEFAULT_BUTTON_LABEL = 'Download package';
 const EDITED_MARK = 'QX';
 const EDIT_SETTLE_MS = 50;
 const CONTENTEDITABLE_SELECTOR = '[contenteditable="true"]';
 const BUTTON_TEXT_INHERIT_CLASSES = [
-    '[&>div_div]:tw-text-inherit',
-    '[&>div_div]:tw-font-[family-name:inherit]',
-    '[&>div_div]:tw-text-[length:inherit]',
-    '[&>div_div]:tw-leading-[inherit]',
+    '[&>span_div]:tw-text-inherit',
+    '[&>span_div]:tw-font-[family-name:inherit]',
+    '[&>span_div]:tw-text-[length:inherit]',
+    '[&>span_div]:tw-leading-[inherit]',
 ] as const;
 
 type LegacyField = 'title' | 'description' | 'buttonText';
@@ -588,6 +591,14 @@ describe('AssetKit Block rich text editor', () => {
         );
         expect(button.querySelector('p')).toHaveTextContent(DEFAULT_BUTTON_LABEL);
         expect(screen.queryByTestId(RTE_CONTENT_HTML_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should name the title, description, and download button label editors when editing', async () => {
+        renderEditing({ title: '', description: '' });
+
+        expect(await findEditable(BLOCK_TITLE_TEST_ID)).toHaveAccessibleName(TITLE_LABEL);
+        expect(await findEditable(BLOCK_DESCRIPTION_TEST_ID)).toHaveAccessibleName(DESCRIPTION_LABEL);
+        expect(await findEditable(DOWNLOAD_BTN_TEST_ID)).toHaveAccessibleName(BUTTON_TEXT_LABEL);
     });
 
     it('should edit the download button as a paragraph without a toolbar, slash menu, or bold', async () => {

@@ -12,6 +12,8 @@ import { useCallback, useMemo } from 'react';
 import { type InformationSectionProps } from '../types';
 
 const TITLE_PLUGINS = getTitlePlugins(TextStylePluginsWithoutImage);
+const TITLE_LABEL = 'Title';
+const DESCRIPTION_LABEL = 'Description';
 
 export const InformationSection = ({
     description,
@@ -41,6 +43,7 @@ export const InformationSection = ({
                     placeholder="Add a title here ..."
                     showSerializedText={hasRichTextValue(title)}
                     value={title ?? convertToRteValue(TextStyles.heading3)}
+                    aria-label={TITLE_LABEL}
                 />
             </div>
             <div data-test-id="block-description">
@@ -51,6 +54,7 @@ export const InformationSection = ({
                     showSerializedText={hasRichTextValue(description)}
                     value={description}
                     plugins={descriptionPlugins}
+                    aria-label={DESCRIPTION_LABEL}
                 />
             </div>
         </div>
