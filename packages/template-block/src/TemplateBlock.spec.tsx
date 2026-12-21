@@ -1040,10 +1040,15 @@ describe('Template Block', () => {
         expect(await screen.findAllByLabelText(/align/i)).not.toHaveLength(0);
     });
 
-    it('should wrap the title in a flow-root container', () => {
+    it('should turn typed double dashes in the title into an em dash', async () => {
         renderTemplateBlockWithoutChooser({ editorState: true });
-        const title = screen.getByTestId(TITLE_TEST_ID);
 
-        expect(title.classList.contains('tw-flow-root')).toBe(true);
+        const titleEditable = await getContentEditable(TITLE_TEST_ID);
+        await userEvent.click(titleEditable);
+        await userEvent.keyboard('{Control>}a{/Control}');
+        await userEvent.keyboard('A--');
+        await userEvent.keyboard(' ');
+
+        await waitFor(() => expect(screen.getByTestId(TITLE_TEST_ID).textContent).toContain('A—'));
     });
 });

@@ -12,14 +12,16 @@ import {
     TextStylePluginsWithoutImage,
     getDefaultPluginsWithLinkChooser,
     getTitlePlugins,
+    legacyAutoformatPlugin,
 } from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { type ComponentProps, type CSSProperties, useCallback, useMemo } from 'react';
 
 import { type TemplateTextProps } from './types';
 
-const TITLE_PLUGINS: ComponentProps<typeof RichTextEditor>['plugins'] = getTitlePlugins(
-    TextStylePluginsWithoutImage
-).filter((plugin) => plugin.id !== 'align');
+const TITLE_PLUGINS: ComponentProps<typeof RichTextEditor>['plugins'] = [
+    ...getTitlePlugins(TextStylePluginsWithoutImage).filter((plugin) => plugin.id !== 'align'),
+    legacyAutoformatPlugin(),
+];
 const TITLE_LABEL = 'Template title';
 const DESCRIPTION_LABEL = 'Template description';
 
@@ -113,7 +115,7 @@ export const TemplateText = ({
 
     return (
         <div>
-            <div className="tw-flow-root" data-test-id="title" style={getOverwrittenThemeSettings()}>
+            <div data-test-id="title" style={getOverwrittenThemeSettings()}>
                 {memoTitleRte}
             </div>
 
