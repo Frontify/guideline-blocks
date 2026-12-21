@@ -128,7 +128,7 @@ export const TemplateText = ({
 
     return (
         <div>
-            <div data-test-id="title" style={getOverwrittenThemeSettings()}>
+            <div className="tw-flow-root" data-test-id="title" style={getOverwrittenThemeSettings()}>
                 {memoTitleRte}
             </div>
 

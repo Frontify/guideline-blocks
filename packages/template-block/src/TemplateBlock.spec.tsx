@@ -1020,4 +1020,11 @@ describe('Template Block', () => {
             expect(themeMargin(title, style, 'bottom')).toBe('0');
         }
     });
+
+    it('should wrap the title in a flow-root container', () => {
+        renderTemplateBlockWithoutChooser({ editorState: true });
+        const title = screen.getByTestId(TITLE_TEST_ID);
+
+        expect(title.classList.contains('tw-flow-root')).toBe(true);
+    });
 });
