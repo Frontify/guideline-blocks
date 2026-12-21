@@ -1021,6 +1021,25 @@ describe('Template Block', () => {
         }
     });
 
+    it('should show alignment buttons in the description toolbar but not in the title toolbar', async () => {
+        renderTemplateBlockWithoutChooser({
+            editorState: true,
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+        });
+
+        const titleEditable = await getContentEditable(TITLE_TEST_ID);
+        await userEvent.click(titleEditable);
+        await userEvent.keyboard('{Control>}a{/Control}');
+        expect(await screen.findAllByLabelText('Bold')).not.toHaveLength(0);
+        expect(screen.queryAllByLabelText(/align/i)).toHaveLength(0);
+
+        const descriptionEditable = await getContentEditable(DESCRIPTION_TEST_ID);
+        await userEvent.click(descriptionEditable);
+        await userEvent.keyboard('{Control>}a{/Control}');
+
+        expect(await screen.findAllByLabelText(/align/i)).not.toHaveLength(0);
+    });
+
     it('should wrap the title in a flow-root container', () => {
         renderTemplateBlockWithoutChooser({ editorState: true });
         const title = screen.getByTestId(TITLE_TEST_ID);
