@@ -3,7 +3,7 @@
 import { withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { BorderStyle, GutterSpacing, Radius, TextStyles, convertToRteValue } from '@frontify/guideline-blocks-settings';
 import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Profiler } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -138,6 +138,9 @@ const titleJson = (children: unknown[]) => {
     return JSON.stringify([{ type: 'heading3', children }]);
 };
 
+const getWindowPointerListenerCalls = (spy: { mock: { calls: unknown[][] } }) =>
+    spy.mock.calls.filter(([type]) => type === 'pointermove' || type === 'pointerup');
+
 const getCard = () => screen.getByTestId(CARD_TEST_ID);
 
 const canvasTitle = (card: HTMLElement) => within(card).getByRole('img');
@@ -195,6 +198,7 @@ describe('AnimationCurve Block', () => {
 
     afterEach(() => {
         vi.unstubAllGlobals();
+        vi.restoreAllMocks();
     });
 
     it('should render an animation curve block with the default values', () => {
@@ -480,7 +484,6 @@ describe('AnimationCurve Block', () => {
 
         const flyout = await openBlankSlateFlyout();
         await selectCurveFromDropdown(flyout, 'Custom');
-        // TODO(vitest-migration): dragging the start/end handles on the flyout canvas and asserting the resulting x1/y1/x2/y2 values dropped — the pointer-to-parameter mapping divides by the SVG's measured size, which is zero in happy-dom.
         await userEvent.click(getFlyoutButtons(flyout).saveButton);
 
         await waitFor(() => {
@@ -516,7 +519,6 @@ describe('AnimationCurve Block', () => {
         await userEvent.click(getCardToolbar(0).editButton);
         const flyout = await screen.findByRole('dialog');
         await selectCurveFromDropdown(flyout, 'Custom');
-        // TODO(vitest-migration): dragging the start handle on the flyout canvas and asserting the resulting x1/y1/x2/y2 values dropped — the pointer-to-parameter mapping divides by the SVG's measured size, which is zero in happy-dom.
         await userEvent.click(getFlyoutButtons(flyout).saveButton);
 
         await waitFor(() => {
@@ -524,6 +526,70 @@ describe('AnimationCurve Block', () => {
         });
         expect(screen.getAllByTestId(CARD_TEST_ID)).toHaveLength(1);
     });
+
+    it.each([false, true])(
+        'should not attach window pointer listeners while no handle is dragged (edit mode: %s)',
+        async (editorState) => {
+            const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
+            renderAnimationCurveBlock({
+                editorState,
+                blockSettings: { content: [AnimationCurveDummy.with(), AnimationCurveDummy.with('2')] },
+            });
+
+            if (editorState) {
+                await userEvent.click(getCardToolbar(0).editButton);
+                await screen.findByRole('dialog');
+            }
+
+            expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(0);
+        }
+    );
+
+    it.each([
+        { handle: 'startPoint', expected: { x1: 0.2, y1: 0.25, x2: 1, y2: 1 }, movedInput: 'x1Input' },
+        { handle: 'endpoint', expected: { x1: 0.42, y1: 0, x2: 0.2, y2: 0.25 }, movedInput: 'x2Input' },
+    ] as const)(
+        'should attach window pointer listeners only while the $handle handle is dragged',
+        async ({ handle, expected, movedInput }) => {
+            vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockReturnValue(
+                DOMRect.fromRect({ x: 0, y: 0, width: 450, height: 200 })
+            );
+            const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
+            const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
+            renderAnimationCurveBlock({
+                editorState: true,
+                blockSettings: { content: [AnimationCurveDummy.with()] },
+            });
+
+            await userEvent.click(getCardToolbar(0).editButton);
+            const flyout = await screen.findByRole('dialog');
+
+            fireEvent.pointerDown(within(flyout).getByTestId(handle));
+            expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
+
+            fireEvent.pointerMove(window, { clientX: 225, clientY: 50 });
+            fireEvent.pointerMove(window, { clientX: 90, clientY: 150 });
+            expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
+
+            const inputs = getParameterInputs(flyout);
+            await waitFor(() => {
+                expect(inputs[movedInput]).toHaveValue(0.2);
+            });
+            expect(inputs.x1Input).toHaveValue(expected.x1);
+            expect(inputs.y1Input).toHaveValue(expected.y1);
+            expect(inputs.x2Input).toHaveValue(expected.x2);
+            expect(inputs.y2Input).toHaveValue(expected.y2);
+
+            fireEvent.pointerUp(window);
+            await waitFor(() => {
+                expect(getWindowPointerListenerCalls(removeEventListenerSpy)).toHaveLength(2);
+            });
+            expect(getWindowPointerListenerCalls(addEventListenerSpy)).toHaveLength(2);
+
+            fireEvent.pointerMove(window, { clientX: 450, clientY: 0 });
+            expect(inputs[movedInput]).toHaveValue(0.2);
+        }
+    );
 
     it('should add two animation curves and delete one of them', async () => {
         renderAnimationCurveBlock({
