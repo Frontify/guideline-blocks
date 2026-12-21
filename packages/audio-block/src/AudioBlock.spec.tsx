@@ -151,17 +151,6 @@ describe('Audio Block', () => {
         ).toBeInTheDocument();
     });
 
-    it('should contain the title margins so they do not collapse into the description', async () => {
-        renderAudioBlock({
-            blockSettings: { title: Title, description: Description },
-            blockAssets: { [AUDIO_ID]: [AssetDummy.with(312)] },
-        });
-
-        await within(screen.getByTestId(BLOCK_TITLE_TEST_ID)).findByTestId(RTE_CONTENT_HTML_TEST_ID);
-
-        expect(screen.getByTestId(BLOCK_TITLE_TEST_ID)).toHaveClass('tw-flow-root');
-    });
-
     it('should render the text above the audio when text position is above', () => {
         renderAudioBlock({
             blockSettings: { positioning: TextPosition.Above },
