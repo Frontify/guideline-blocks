@@ -35,7 +35,7 @@ export const InformationSection = ({
 
     return (
         <div className="tw-flex-1 tw-space-y-2">
-            <div id={titleId} data-test-id="block-title">
+            <div id={titleId} className="tw-flow-root" data-test-id="block-title">
                 <RichTextEditor
                     isEditing={isEditing}
                     plugins={TITLE_PLUGINS}
@@ -46,7 +46,7 @@ export const InformationSection = ({
                     aria-label={TITLE_LABEL}
                 />
             </div>
-            <div data-test-id="block-description">
+            <div className="tw-flow-root" data-test-id="block-description">
                 <RichTextEditor
                     isEditing={isEditing}
                     onTextChange={saveDescription}

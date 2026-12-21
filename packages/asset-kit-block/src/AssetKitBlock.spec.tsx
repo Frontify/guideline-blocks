@@ -29,6 +29,7 @@ const DOWNLOAD_MESSAGE_ERROR_TEST_ID = 'asset-kit-error-message';
 const LOADING_CIRCLE_TEST_ID = 'fondue-loading-circle-content';
 const DOWNLOAD_ANNOUNCEMENT_TEST_ID = 'asset-kit-block-screen-reader';
 const ASSET_COUNT_TEST_ID = 'asset-kit-count';
+const FLOW_ROOT_CLASS = 'tw-flow-root';
 
 const BLACK: Color = { red: 0, green: 0, blue: 0, alpha: 1 };
 const PINK: Color = { red: 255, green: 0, blue: 255, alpha: 1 };
@@ -553,6 +554,16 @@ describe('AssetKit Block rich text editor', () => {
             within(screen.getByTestId(DOWNLOAD_BTN_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)
         ).toHaveTextContent('Get the kit');
         expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should contain the title and description margins inside their wrappers', () => {
+        renderAssetKitBlock({
+            blockSettings: { title: TITLE_DUMMY, description: DESCRIPTION_DUMMY },
+            blockAssets: TWO_ASSETS,
+        });
+
+        expect(screen.getByTestId(BLOCK_TITLE_TEST_ID)).toHaveClass(FLOW_ROOT_CLASS);
+        expect(screen.getByTestId(BLOCK_DESCRIPTION_TEST_ID)).toHaveClass(FLOW_ROOT_CLASS);
     });
 
     it('should hide empty title and description content in view mode', () => {
