@@ -77,6 +77,13 @@ export type AddColorButtonProps = {
     setCurrentlyEditingPosition: (value: number) => void;
 };
 
+export type AddColorDividerProps = {
+    blockWidth: number;
+    showColorModal: boolean;
+    setShowColorModal: (show: boolean) => void;
+    setCurrentlyEditingPosition: (value: number) => void;
+};
+
 export type EditAndDeleteColorBoxProps = {
     color: GradientColor;
     gradientColors: GradientColor[];

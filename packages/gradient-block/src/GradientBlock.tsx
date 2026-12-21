@@ -1,14 +1,13 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { useBlockSettings, useEditorState } from '@frontify/app-bridge';
-import { Divider } from '@frontify/fondue/components';
 import { type BlockProps } from '@frontify/guideline-blocks-settings';
 import { CssValueDisplay, StyleProvider, useElementWidth } from '@frontify/guideline-blocks-shared';
-import { type MouseEvent, type ReactElement, useState } from 'react';
+import { type ReactElement, useState } from 'react';
 
 import blockScope from '../block-scope.json';
 
-import { AddColorButton, ColorFlyout, ColorTooltip, SquareBadgesRow } from './components';
+import { AddColorDivider, ColorFlyout, ColorTooltip, SquareBadgesRow } from './components';
 import { parseGradientColorsToCss, toHex6or8String } from './helpers';
 import { DEFAULTS } from './settings';
 import { type GradientColor, type Settings, gradientHeightValues, gradientOrientationValues } from './types';
@@ -27,9 +26,7 @@ export const GradientBlock = ({ appBridge }: BlockProps): ReactElement => {
     } = blockSettings;
     const gradientColors = blockSettings.gradientColors ?? DEFAULTS.gradientColors;
     const { ref: gradientBlockRef, width: blockWidth } = useElementWidth<HTMLDivElement>();
-    const [addButtonPositionLeft, setAddButtonPositionLeft] = useState<number>(0);
     const [currentlyEditingPosition, setCurrentlyEditingPosition] = useState<number>(0);
-    const [showAddButton, setShowAddButton] = useState<boolean>(false);
     const [showColorModal, setShowColorModal] = useState<boolean>(false);
 
     const setGradientColors = (colors: GradientColor[]) => {
@@ -46,22 +43,6 @@ export const GradientBlock = ({ appBridge }: BlockProps): ReactElement => {
     const gradientBlockHeight = isHeightCustom
         ? heightCustom
         : gradientHeightValues[heightSimple ?? DEFAULTS.heightSimple];
-
-    const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
-        if (showColorModal) {
-            return;
-        }
-        const rect = event.currentTarget.getBoundingClientRect();
-        const { clientX } = event.nativeEvent;
-        const relativeMouseX = clientX - rect.x;
-
-        if (relativeMouseX >= 0 && relativeMouseX <= rect.width) {
-            setAddButtonPositionLeft(relativeMouseX - 16 / 2);
-            setShowAddButton(true);
-        } else {
-            setShowAddButton(false);
-        }
-    };
 
     const cssValue = parseGradientColorsToCss(gradientColors, gradientOrientation);
 
@@ -80,23 +61,12 @@ export const GradientBlock = ({ appBridge }: BlockProps): ReactElement => {
                 </div>
                 {isEditing ? (
                     <div>
-                        <div className="tw-relative">
-                            <div
-                                data-test-id="gradient-block-divider"
-                                onMouseMove={handleMouseMove}
-                                onMouseLeave={() => setShowAddButton(false)}
-                            >
-                                <Divider />
-                                {showAddButton && blockWidth > 0 && (
-                                    <AddColorButton
-                                        blockWidth={blockWidth}
-                                        positionLeft={addButtonPositionLeft}
-                                        setShowColorModal={setShowColorModal}
-                                        setCurrentlyEditingPosition={setCurrentlyEditingPosition}
-                                    />
-                                )}
-                            </div>
-                        </div>
+                        <AddColorDivider
+                            blockWidth={blockWidth}
+                            showColorModal={showColorModal}
+                            setShowColorModal={setShowColorModal}
+                            setCurrentlyEditingPosition={setCurrentlyEditingPosition}
+                        />
                         {showColorModal && (
                             <ColorFlyout
                                 appBridge={appBridge}
