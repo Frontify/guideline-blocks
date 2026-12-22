@@ -20,7 +20,7 @@ in use are the ones pinned in the `package.json` files and named in the version 
    (`pnpm exec blocks-release add --all --notes "…"`) when behaviour changes.
 4. Update the version baseline paragraph in `AGENTS.md`, and any doc that names a version or a behaviour that changed.
 
-## Notes from the Fondue 14.0.0-rc.11 and guideline-blocks-settings 4.0.1 bump (2026-12-22)
+## Notes from the Fondue 14.0.0-rc.11 bump (2026-12-22)
 
 - Fondue 14.0.0-rc.11 keeps Shift+Tab inside a `Flyout` when a segmented control or radio list comes first. It no
   longer ships `tokens/legacy/deprecatedBaseTokens.css`, so the shared `styles.css` no longer imports it.
