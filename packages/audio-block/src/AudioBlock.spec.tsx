@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AudioBlock } from './AudioBlock';
 import { ATTACHMENTS_ASSET_ID, AUDIO_ID } from './settings';
-import { TextPosition } from './types';
+import { type BlockSettings, TextPosition } from './types';
 
 const AUDIO_BLOCK_TEST_ID = 'audio-block';
 const AUDIO_TAG_TEST_ID = 'audio-block-audio-tag';
@@ -321,6 +321,31 @@ describe('Audio Block', () => {
         await waitFor(() => {
             expectLegacySlateSave(appBridge, 'description', TextStyles.imageCaption, 'A caption');
         });
+    });
+
+    it('should keep all the text of a stored list title when the author types', async () => {
+        const title = JSON.stringify([
+            {
+                type: 'ul',
+                children: [
+                    { type: 'li', children: [{ type: 'lic', children: [{ text: 'First' }] }] },
+                    { type: 'li', children: [{ type: 'lic', children: [{ text: 'Second' }] }] },
+                ],
+            },
+        ]);
+        const { appBridge } = renderAudioBlock({ editorState: true, blockSettings: { title } });
+        const editable = await getContentEditable(BLOCK_TITLE_TEST_ID);
+
+        await userEvent.type(editable, ' edited');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        });
+        const [{ title: savedTitle }] = appBridge.updateBlockSettings.lastCall.args as [BlockSettings];
+        expect(savedTitle).toContain('First');
+        expect(savedTitle).toContain('Second');
+        expect(savedTitle).toContain('edited');
     });
 
     it('should add the file name to the title when the title is empty', async () => {
