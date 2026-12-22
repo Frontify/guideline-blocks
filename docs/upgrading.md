@@ -22,11 +22,10 @@ in use are the ones pinned in the `package.json` files and named in the version 
 
 ## Notes from the rich text editor 1.0 tarball pin (2026-12-11)
 
-- Until the guideline-blocks-settings release with the 1.0 editor is published, every `package.json` pins
-  `@frontify/guideline-blocks-settings` to a packed build:
-  `"file:../../.tarballs/frontify-guideline-blocks-settings-<hash>.tgz"` (`file:.tarballs/…` in the root
-  `package.json`). Fondue is the published `14.0.0-rc.11`, pinned exactly in every `package.json`; no override is
-  needed.
+- Until the guideline-blocks-settings release with the 1.0 editor is published, every `package.json` that depends on
+  `@frontify/guideline-blocks-settings` pins it to a packed build:
+  `"file:../../.tarballs/frontify-guideline-blocks-settings-<hash>.tgz"`. Fondue is the published `14.0.0-rc.11`,
+  pinned exactly; no override is needed.
 - To repin, put the new `.tgz` in `.tarballs/`, delete the old one, replace every pin
   (`git grep -l frontify-guideline-blocks-settings- -- '*package.json'`), run `pnpm install` and commit the lockfile
   with the pins. The lockfile must list the package only as a `file:.tarballs/…` entry.
