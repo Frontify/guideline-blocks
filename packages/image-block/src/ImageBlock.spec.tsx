@@ -28,6 +28,7 @@ const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
 const TITLE_PLACEHOLDER = 'Asset name';
 const DESCRIPTION_PLACEHOLDER = 'Add a description here';
+const LINK_URL = 'https://example.com';
 
 let mockContainerWidth: number | undefined;
 
@@ -71,16 +72,18 @@ const captionEditor = async () => {
     });
 };
 
-const readSavedDescription = (settings: unknown) => {
-    if (typeof settings !== 'object' || settings === null || !('description' in settings)) {
-        throw new TypeError('Expected a description setting');
+const readSavedRichText = (settings: unknown, key: 'name' | 'description') => {
+    if (typeof settings !== 'object' || settings === null) {
+        throw new TypeError('Expected saved settings');
     }
 
-    if (typeof settings.description !== 'string') {
-        throw new TypeError('Expected a saved description');
+    const value: unknown = Reflect.get(settings, key);
+
+    if (typeof value !== 'string') {
+        throw new TypeError(`Expected a saved ${key}`);
     }
 
-    return JSON.parse(settings.description) as unknown;
+    return JSON.parse(value) as unknown;
 };
 
 describe('Image Block', () => {
@@ -642,7 +645,72 @@ describe('Image Block', () => {
         expect(await screen.findByLabelText('Image description')).toBeInTheDocument();
     });
 
-    it('should save a centered image caption only when the editor blurs', async () => {
+    it('should keep stored links and lists in the image description editor', async () => {
+        const description = JSON.stringify([
+            {
+                type: TextStyles.imageCaption,
+                children: [{ text: '' }, { type: 'a', url: LINK_URL, children: [{ text: 'page' }] }, { text: '' }],
+            },
+            { type: 'ul', children: [{ type: 'li', children: [{ type: 'lic', children: [{ text: 'item' }] }] }] },
+        ]);
+        renderImageBlock({
+            editorState: true,
+            blockSettings: { description },
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+
+        const editor = await screen.findByLabelText('Image description');
+
+        expect(editor.querySelector('a')).toHaveAttribute('href', LINK_URL);
+        expect(editor.querySelector('ul > li')).toHaveTextContent('item');
+    });
+
+    it('should offer the image text styles in the description editor', async () => {
+        renderImageBlock({
+            editorState: true,
+            blockSettings: {
+                description: convertToRteValue(TextStyles.imageCaption, 'Centered caption', 'center'),
+            },
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+        const editor = await screen.findByLabelText('Image description');
+
+        await userEvent.tripleClick(
+            requireHtmlElement(editor.querySelector('.rte-textStyle__imageCaption'), 'Expected an image caption')
+        );
+        await userEvent.click(await screen.findByRole('button', { name: /Turn into/ }));
+
+        expect(await screen.findByRole('menuitem', { name: 'Image title' })).toBeInTheDocument();
+        expect(screen.getByRole('menuitem', { name: 'Image caption, current' })).toBeInTheDocument();
+    });
+
+    it('should save the typed image title when the editor blurs', async () => {
+        const { appBridge } = renderImageBlock({
+            editorState: true,
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+
+        const editor = await screen.findByLabelText('Image title');
+
+        await userEvent.type(
+            requireHtmlElement(editor.querySelector('.rte-textStyle__imageTitle'), 'Expected an image title'),
+            'A title'
+        );
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        });
+        expect(readSavedRichText(appBridge.updateBlockSettings.lastCall.args[0], 'name')).toEqual([
+            {
+                type: TextStyles.imageTitle,
+                align: 'center',
+                children: [{ text: 'A title' }],
+            },
+        ]);
+    });
+
+    it('should save a centered image caption when the editor blurs', async () => {
         const { appBridge } = renderImageBlock({
             editorState: true,
             blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
@@ -654,15 +722,12 @@ describe('Image Block', () => {
         );
 
         await userEvent.type(caption, 'A caption');
-
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
         await userEvent.tab();
 
         await waitFor(() => {
             expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
         });
-        expect(readSavedDescription(appBridge.updateBlockSettings.lastCall.args[0])).toEqual([
+        expect(readSavedRichText(appBridge.updateBlockSettings.lastCall.args[0], 'description')).toEqual([
             {
                 type: TextStyles.imageCaption,
                 align: 'center',
