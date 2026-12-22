@@ -48,6 +48,7 @@ class AnimationCurveDummy {
 
 const RED = { red: 255, green: 0, blue: 0 };
 const RED_HEX = '#ff0000';
+const RICH_TEXT_SAVE_WAIT_MS = 600;
 
 const renderAnimationCurveBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [AnimationCurveBlockWithStubs, appBridge] = withAppBridgeBlockStubs(AnimationCurveBlock, appBridgeProps);
@@ -57,8 +58,8 @@ const renderAnimationCurveBlock = (appBridgeProps: Parameters<typeof withAppBrid
 
 const getCardToolbar = (cardIndex: number) => {
     const blockItemWrapper = screen.getAllByTestId(BLOCK_ITEM_WRAPPER_TEST_ID)[cardIndex];
-    const [, deleteButton, editButton] = within(blockItemWrapper).getAllByTestId(TOOLBAR_BUTTON_TEST_ID);
-    return { deleteButton, editButton };
+    const [dragHandle, deleteButton, editButton] = within(blockItemWrapper).getAllByTestId(TOOLBAR_BUTTON_TEST_ID);
+    return { dragHandle, deleteButton, editButton };
 };
 
 const openBlankSlateFlyout = async () => {
@@ -137,6 +138,9 @@ const curveWithRuntimeTitle = (title: unknown, description: string) => {
 const titleJson = (children: unknown[]) => {
     return JSON.stringify([{ type: 'heading3', children }]);
 };
+
+// The rich text editor saves after a debounce, so wait it out inside the act scope.
+const waitForRichTextSave = () => new Promise((resolve) => setTimeout(resolve, RICH_TEXT_SAVE_WAIT_MS));
 
 const getWindowPointerListenerCalls = (spy: { mock: { calls: unknown[][] } }) =>
     spy.mock.calls.filter(([type]) => type === 'pointermove' || type === 'pointerup');
@@ -439,6 +443,25 @@ describe('AnimationCurve Block', () => {
         await waitFor(() => {
             expect(screen.getAllByTestId(CARD_TEST_ID)).toHaveLength(2);
         });
+    });
+
+    it('should keep both deletions when two cards are deleted before a re-render', () => {
+        const { appBridge } = renderAnimationCurveBlock({
+            editorState: true,
+            blockSettings: {
+                content: [AnimationCurveDummy.with(), AnimationCurveDummy.with('2'), AnimationCurveDummy.with('3')],
+            },
+        });
+        const { deleteButton: deleteFirst } = getCardToolbar(0);
+        const { deleteButton: deleteSecond } = getCardToolbar(1);
+
+        act(() => {
+            fireEvent.click(deleteFirst);
+            fireEvent.click(deleteSecond);
+        });
+
+        expect(appBridge.updateBlockSettings.lastCall.args[0]).toEqual({ content: [AnimationCurveDummy.with('3')] });
+        expect(screen.getAllByTestId(CARD_TEST_ID)).toHaveLength(1);
     });
 
     // TODO(vitest-migration): 'should have an animation curve that is draggable' dropped — dnd-kit pointer drag needs real layout (getBoundingClientRect) for collision detection.
@@ -754,6 +777,34 @@ describe('AnimationCurve Block', () => {
         const lastSettings = appBridge.updateBlockSettings.lastCall.args[0];
         expect(readSavedText(lastSettings, 'title')).toContain('Ease Out');
         expect(readSavedText(lastSettings, 'description')).toContain('Slow end');
+        // Queried again because view mode replaces the card element.
+        expect(canvasTitle(getCard())).toHaveAccessibleName('Ease Out');
+    });
+
+    it('should show the saved title on the drag overlay when a drag starts in the same batch', async () => {
+        const [AnimationCurveBlockWithStubs] = withAppBridgeBlockStubs(AnimationCurveBlock, {
+            editorState: true,
+            blockSettings: { content: [curveWithTitle(''), AnimationCurveDummy.with('2')] },
+        });
+        render(<AnimationCurveBlockWithStubs />);
+        const [firstCard] = screen.getAllByTestId(CARD_TEST_ID);
+        const titleField = await findTitleField(firstCard);
+
+        await userEvent.click(titleField);
+        await userEvent.type(titleField, 'New');
+
+        // The save lands inside this act scope before the drag starts, so the drag must read the saved title.
+        await act(async () => {
+            titleField.blur();
+            await waitForRichTextSave();
+            fireEvent.keyDown(getCardToolbar(0).dragHandle, { code: 'Space' });
+        });
+
+        // The drag overlay renders after the two sortable cards.
+        const [, , overlayCard] = screen.getAllByTestId(CARD_TEST_ID);
+        expect(canvasTitle(overlayCard)).toHaveAccessibleName('New');
+
+        fireEvent.keyDown(getCardToolbar(0).dragHandle, { code: 'Escape' });
     });
 
     it('should name the title and description editors in edit mode', async () => {

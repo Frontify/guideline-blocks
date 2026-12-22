@@ -11,7 +11,7 @@ import {
     joinClassNames,
 } from '@frontify/guideline-blocks-settings';
 import { CssValueDisplay } from '@frontify/guideline-blocks-shared';
-import { type CSSProperties, forwardRef, useCallback, useState } from 'react';
+import { type CSSProperties, forwardRef, useState } from 'react';
 
 import {
     DEFAULT_ANIMATION_CANVAS_VIEWBOX,
@@ -117,20 +117,15 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
         const { title, description, animationFunction } = localAnimationCurve;
         const { parameters, duration } = animationFunction;
 
-        const onTitleChange = useCallback(
-            (title: string) => {
-                setLocalAnimationCurve((current) => ({ ...current, title }));
-                onUpdate(animationCurve.id, { title });
-            },
-            [animationCurve.id, onUpdate]
-        );
-        const onDescriptionChange = useCallback(
-            (description: string) => {
-                setLocalAnimationCurve((current) => ({ ...current, description }));
-                onUpdate(animationCurve.id, { description });
-            },
-            [animationCurve.id, onUpdate]
-        );
+        const onTitleChange = (title: string) => {
+            setLocalAnimationCurve((current) => ({ ...current, title }));
+            onUpdate(animationCurve.id, { title });
+        };
+
+        const onDescriptionChange = (description: string) => {
+            setLocalAnimationCurve((current) => ({ ...current, description }));
+            onUpdate(animationCurve.id, { description });
+        };
 
         const parametersString = `${parameters.x1}, ${parameters.y1}, ${parameters.x2}, ${parameters.y2}`;
 
