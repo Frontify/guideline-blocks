@@ -96,6 +96,9 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
         '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div>*:last-child]:tw-mb-0',
         '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:first-child]:tw-mt-0',
         '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:last-child]:tw-mb-0',
+        // List markers take the inherited colour, so the editor document must not set its own.
+        '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div]:tw-text-inherit',
+        '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]]:tw-text-inherit',
     ]);
 
     const customPaddingStyle = {

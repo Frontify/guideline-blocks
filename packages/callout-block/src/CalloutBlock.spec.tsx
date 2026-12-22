@@ -28,6 +28,9 @@ const VIEW_LAST_MARGIN_RESET =
 const EDIT_FIRST_MARGIN_RESET =
     '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:first-child]:tw-mt-0';
 const EDIT_LAST_MARGIN_RESET = '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:last-child]:tw-mb-0';
+const VIEW_DOCUMENT_COLOR_INHERIT =
+    '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div]:tw-text-inherit';
+const EDIT_DOCUMENT_COLOR_INHERIT = '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]]:tw-text-inherit';
 
 const LEGACY_HEADING = 'Callout heading';
 const LEGACY_BODY = 'Body before';
@@ -35,6 +38,7 @@ const LEGACY_LINK = 'a link';
 const LEGACY_QUOTE = 'Callout quote';
 const LEGACY_LINK_URL = 'https://example.com';
 const TYPED_CALLOUT = 'Saved callout.';
+const FOCUS_SELECTION_SYNC_MS = 50;
 
 const legacySlateValue = JSON.stringify([
     { type: 'heading1', children: [{ text: LEGACY_HEADING }] },
@@ -59,13 +63,16 @@ const COLOR_TOKENS = [
     'custom3-color',
     'body-color',
     'quote-color',
+    'link-color',
+] as const;
+
+const LIST_COLOR_TOKENS = [
     'list-bullet1-color',
     'list-bullet2-color',
     'list-bullet3-color',
     'list-numbered1-color',
     'list-numbered2-color',
     'list-numbered3-color',
-    'link-color',
 ] as const;
 
 const MARGIN_TOKENS = [
@@ -164,6 +171,16 @@ const blurEditor = async (contentEditable: HTMLElement) => {
     });
 };
 
+// ProseMirror writes its own selection back shortly after focus; wait so typing keeps the caret.
+const focusEditor = async (contentEditable: HTMLElement) => {
+    await act(async () => {
+        contentEditable.focus();
+        await new Promise((resolve) => {
+            setTimeout(resolve, FOCUS_SELECTION_SYNC_MS);
+        });
+    });
+};
+
 const getSavedTextValue = (appBridge: ReturnType<typeof renderCalloutBlock>['appBridge']) => {
     expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
     const [saved] = appBridge.updateBlockSettings.lastCall.args;
@@ -179,23 +196,23 @@ const expectLegacySlateSave = (appBridge: ReturnType<typeof renderCalloutBlock>[
     expect(JSON.parse(getSavedTextValue(appBridge))).toEqual([{ type: 'p', children: [{ text }] }]);
 };
 
-const MARGIN_RESET_SELECTOR_START = '[&>';
-const MARGIN_RESET_SELECTOR_END = ']:';
+const CLASS_SELECTOR_START = '[&>';
+const CLASS_SELECTOR_END = ']:';
 const SCOPE_CHILD_PREFIX = ':scope > ';
 
-const queryMarginResetMatches = (content: HTMLElement, marginResetClass: string) => {
-    const selector = marginResetClass
-        .slice(MARGIN_RESET_SELECTOR_START.length, marginResetClass.lastIndexOf(MARGIN_RESET_SELECTOR_END))
+const querySelectorMatches = (content: HTMLElement, selectorClass: string) => {
+    const selector = selectorClass
+        .slice(CLASS_SELECTOR_START.length, selectorClass.lastIndexOf(CLASS_SELECTOR_END))
         .replaceAll('_', ' ');
 
     return content.querySelectorAll(`${SCOPE_CHILD_PREFIX}${selector}`);
 };
 
-const expectMarginResetOnBlock = (content: HTMLElement, marginResetClass: string, block: Element) => {
-    const matches = queryMarginResetMatches(content, marginResetClass);
+const expectSelectorOnElement = (content: HTMLElement, selectorClass: string, element: Element) => {
+    const matches = querySelectorMatches(content, selectorClass);
 
     expect(matches).toHaveLength(1);
-    expect(matches[0]).toBe(block);
+    expect(matches[0]).toBe(element);
 };
 
 const expectEdgeBlocks = (blocks: Element[]) => {
@@ -571,6 +588,19 @@ describe('Callout Block', () => {
         });
     });
 
+    it('should leave the list marker colours to the guideline theme', async () => {
+        renderCalloutBlock({ blockSettings: { textValue: 'This is a warning', type: Type.Warning } });
+
+        const block = screen.getByTestId(CALLOUT_BLOCK_TEST_ID);
+        await waitFor(() => {
+            expect(block.style.color).not.toBe('');
+        });
+
+        for (const token of LIST_COLOR_TOKENS) {
+            expect(block.style.getPropertyValue(`${THEME_PREFIX}${token}`)).toBe('');
+        }
+    });
+
     it('should keep paragraph margin variables and reset the first and last blocks when the icon is none', () => {
         renderCalloutBlock({
             blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
@@ -605,8 +635,8 @@ describe('Callout Block', () => {
         ];
 
         expect(viewBlocks).toHaveLength(3);
-        expectMarginResetOnBlock(viewContent, VIEW_FIRST_MARGIN_RESET, viewBlocks[0]);
-        expectMarginResetOnBlock(viewContent, VIEW_LAST_MARGIN_RESET, viewBlocks[viewBlocks.length - 1]);
+        expectSelectorOnElement(viewContent, VIEW_FIRST_MARGIN_RESET, viewBlocks[0]);
+        expectSelectorOnElement(viewContent, VIEW_LAST_MARGIN_RESET, viewBlocks[viewBlocks.length - 1]);
         unmount();
 
         renderCalloutBlock({
@@ -622,8 +652,35 @@ describe('Callout Block', () => {
         });
         const editBlocks = [...editable.children];
 
-        expectMarginResetOnBlock(editContent, EDIT_FIRST_MARGIN_RESET, editBlocks[0]);
-        expectMarginResetOnBlock(editContent, EDIT_LAST_MARGIN_RESET, editBlocks[editBlocks.length - 1]);
+        expectSelectorOnElement(editContent, EDIT_FIRST_MARGIN_RESET, editBlocks[0]);
+        expectSelectorOnElement(editContent, EDIT_LAST_MARGIN_RESET, editBlocks[editBlocks.length - 1]);
+    });
+
+    it('should make the editor document inherit the callout text colour in view and edit mode', async () => {
+        const { unmount } = renderCalloutBlock({
+            blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
+        });
+
+        const viewContent = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        const viewDocument = queryOrThrow(
+            viewContent,
+            ':scope > [data-test-id="rich-text-editor-container"] > [data-test-id="rte-content-html"] > div'
+        );
+
+        expect(viewContent).toHaveClass(VIEW_DOCUMENT_COLOR_INHERIT);
+        expectSelectorOnElement(viewContent, VIEW_DOCUMENT_COLOR_INHERIT, viewDocument);
+        unmount();
+
+        renderCalloutBlock({
+            editorState: true,
+            blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
+        });
+
+        const editContent = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        const editable = await waitFor(() => queryOrThrow(editContent, '[data-rte-editable]'));
+
+        expect(editContent).toHaveClass(EDIT_DOCUMENT_COLOR_INHERIT);
+        expectSelectorOnElement(editContent, EDIT_DOCUMENT_COLOR_INHERIT, editable);
     });
 
     it('should save legacy Slate JSON when the editor blurs', async () => {
@@ -638,6 +695,7 @@ describe('Callout Block', () => {
             throw new Error('Expected paragraph element');
         }
 
+        await focusEditor(contentEditable);
         await userEvent.type(paragraph, TYPED_CALLOUT);
 
         await waitFor(() => {
@@ -666,6 +724,7 @@ describe('Callout Block', () => {
         await waitFor(() => {
             expect(body).toHaveTextContent(LEGACY_LINK);
         });
+        await focusEditor(contentEditable);
         await userEvent.type(body, TYPED_CALLOUT);
         await blurEditor(contentEditable);
 
