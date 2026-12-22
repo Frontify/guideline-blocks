@@ -1,6 +1,6 @@
 # Settings sidebar and `@frontify/guideline-blocks-settings`
 
-Reference for `@frontify/guideline-blocks-settings` 4.0.0 and the `@frontify/sidebar-settings` 0.12 it
+Reference for `@frontify/guideline-blocks-settings` 4.0.1 and the `@frontify/sidebar-settings` 0.12 it
 re-exports. `@frontify/fondue` is a peer dependency, so every block pins Fondue itself and only one copy is
 installed. Rules and conventions are in [`../AGENTS.md`](../AGENTS.md). Source:
 `../brand-sdk/packages/guideline-blocks-settings/src` and `../brand-sdk/packages/sidebar-settings/src`, or the
