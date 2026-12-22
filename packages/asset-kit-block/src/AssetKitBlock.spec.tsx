@@ -40,7 +40,8 @@ const BUTTON_TEXT_DUMMY = '[{"type":"p","children":[{"text":"Get the kit","textS
 const EMPTY_BUTTON_TEXT_DUMMY = '[{"type":"p","children":[{"text":""}]}]';
 const BUTTON_TEXT_TYPED = 'Grab the files';
 const BUTTON_TEXT_TYPED_DUMMY = '[{"type":"p","children":[{"text":"Grab the files","textStyle":"p"}]}]';
-const LIST_TITLE_DUMMY = '[{"type":"ul","children":[{"type":"li","children":[{"type":"lic","children":[{"text":"listed"}]}]}]}]';
+const LIST_TITLE_DUMMY =
+    '[{"type":"ul","children":[{"type":"li","children":[{"type":"lic","children":[{"text":"listed"}]}]}]}]';
 const LIST_TITLE_TEXT = 'listed';
 const TYPED_TITLE_TEXT = 'Q';
 const TEXT_CHANGE_PAUSE_MS = 600;
@@ -792,7 +793,7 @@ describe('AssetKit Block rich text editor', () => {
         expect(editable.textContent).toContain(LIST_TITLE_TEXT);
     });
 
-    it('should switch off the size container of the download button label', async () => {
+    it('should switch off the size container of the download button label', () => {
         renderEditing({ buttonText: BUTTON_TEXT_DUMMY });
         const button = screen.getByTestId(DOWNLOAD_BTN_TEST_ID);
 
