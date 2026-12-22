@@ -2,12 +2,13 @@
 
 import { BlockStyles, convertToRteValue, hasRichTextValue, joinClassNames } from '@frontify/guideline-blocks-settings';
 import { RichTextEditor, type RichTextEditorProps } from '@frontify/guideline-blocks-settings/rich-text-editor';
-import { type CSSProperties, useId } from 'react';
+import { type CSSProperties, useId, useState } from 'react';
 
 import { type DownloadPackageButtonProps } from '../types';
 
 const BUTTON_PLUGINS: NonNullable<RichTextEditorProps['plugins']> = [];
 const BUTTON_TEXT_LABEL = 'Download button label';
+const DEFAULT_BUTTON_TEXT = 'Download package';
 
 const { hover: buttonPrimaryHover, ...buttonPrimaryStyles } = BlockStyles.buttonPrimary ?? {};
 
@@ -41,6 +42,19 @@ export const DownloadPackageButton = ({
 }: DownloadPackageButtonProps) => {
     const labelId = useId();
 
+    let labelValue = convertToRteValue('p', DEFAULT_BUTTON_TEXT);
+
+    if (buttonText !== undefined && hasRichTextValue(buttonText)) {
+        labelValue = buttonText;
+    }
+
+    // The editor resets to any new `value`, so it stays fixed for the editing session.
+    const [sessionValue, setSessionValue] = useState(labelValue);
+
+    if (!isEditing && sessionValue !== labelValue) {
+        setSessionValue(labelValue);
+    }
+
     // In view mode the button is named by its content, so the editor label must not be set there.
     let buttonTextAriaLabel: string | undefined;
 
@@ -65,7 +79,7 @@ export const DownloadPackageButton = ({
         >
             <span id={labelId} className="tw-block">
                 <RichTextEditor
-                    value={hasRichTextValue(buttonText) ? buttonText : convertToRteValue('p', 'Download package')}
+                    value={sessionValue}
                     isEditing={isEditing}
                     plugins={BUTTON_PLUGINS}
                     showToolbar={false}

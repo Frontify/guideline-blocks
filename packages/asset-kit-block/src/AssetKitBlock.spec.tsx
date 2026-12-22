@@ -37,6 +37,9 @@ const WHITE: Color = { red: 255, green: 255, blue: 255, alpha: 1 };
 const TITLE_DUMMY = '[{"type":"heading3","children":[{"text":"test","textStyle":"heading3"}]}]';
 const DESCRIPTION_DUMMY = '[{"type":"p","children":[{"text":"Launch notes","textStyle":"p"}]}]';
 const BUTTON_TEXT_DUMMY = '[{"type":"p","children":[{"text":"Get the kit","textStyle":"p"}]}]';
+const EMPTY_BUTTON_TEXT_DUMMY = '[{"type":"p","children":[{"text":""}]}]';
+const BUTTON_TEXT_TYPED = 'Grab the files';
+const TEXT_CHANGE_PAUSE_MS = 600;
 const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
 const TITLE_PLACEHOLDER = 'Add a title here ...';
@@ -640,12 +643,48 @@ describe('AssetKit Block rich text editor', () => {
         expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
     });
 
+    it('should keep an emptied download button label empty while the author keeps typing', async () => {
+        renderEditing({ buttonText: BUTTON_TEXT_DUMMY });
+        const editable = await findEditable(DOWNLOAD_BTN_TEST_ID);
+
+        await selectTextBlock(editable);
+        await userEvent.keyboard('{Backspace}');
+        await act(async () => {
+            await new Promise((resolve) => {
+                setTimeout(resolve, TEXT_CHANGE_PAUSE_MS);
+            });
+        });
+
+        expect(editable.textContent).toBe('');
+
+        await userEvent.type(editable, BUTTON_TEXT_TYPED);
+
+        expect(editable.textContent).toBe(BUTTON_TEXT_TYPED);
+    });
+
+    it('should show the default download button label in edit mode when the stored label is empty', async () => {
+        renderEditing({ buttonText: EMPTY_BUTTON_TEXT_DUMMY });
+
+        expect(await findEditable(DOWNLOAD_BTN_TEST_ID)).toHaveTextContent(DEFAULT_BUTTON_LABEL);
+    });
+
+    it('should show the default download button label in view mode when the stored label is empty', () => {
+        renderAssetKitBlock({
+            blockSettings: { buttonText: EMPTY_BUTTON_TEXT_DUMMY },
+            blockAssets: TWO_ASSETS,
+        });
+
+        expect(
+            within(screen.getByTestId(DOWNLOAD_BTN_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).toHaveTextContent(DEFAULT_BUTTON_LABEL);
+    });
+
     it.each([
         ['title', BLOCK_TITLE_TEST_ID, { title: TITLE_DUMMY }, 'heading3'],
         ['description', BLOCK_DESCRIPTION_TEST_ID, { description: DESCRIPTION_DUMMY }, 'p'],
         ['buttonText', DOWNLOAD_BTN_TEST_ID, { buttonText: BUTTON_TEXT_DUMMY }, 'p'],
     ] as const)(
-        'should save legacy Slate JSON for %s only when the editor blurs',
+        'should save legacy Slate JSON for %s when the editor blurs',
         async (field, regionTestId, blockSettings, blockType) => {
             const { appBridge } = renderEditing(blockSettings);
             const editable = await findEditable(regionTestId);
