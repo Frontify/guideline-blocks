@@ -8,7 +8,7 @@ import { type ReactElement, useCallback, useMemo } from 'react';
 
 import blockScope from '../block-scope.json';
 
-import { PLACEHOLDER } from './settings';
+import { DEFAULTS, PLACEHOLDER } from './settings';
 import { type Settings, spacingValues } from './types';
 
 const EDITOR_LABEL = 'Text';
@@ -18,6 +18,7 @@ export const TextBlock = ({ appBridge }: BlockProps): ReactElement => {
     const [blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
     const { content, columnNumber, columnGutterSimple, columnGutterCustom, isColumnGutterCustom } = blockSettings;
     const gap = isColumnGutterCustom ? columnGutterCustom : spacingValues[columnGutterSimple];
+    const columns = Number.parseInt(columnNumber ?? DEFAULTS.columnNumber);
 
     const plugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);
 
@@ -29,7 +30,7 @@ export const TextBlock = ({ appBridge }: BlockProps): ReactElement => {
                 <RichTextEditor
                     isEditing={isEditing}
                     value={content}
-                    columns={Number.parseInt(columnNumber)}
+                    columns={columns}
                     gap={gap}
                     plugins={plugins}
                     placeholder={PLACEHOLDER}

@@ -36,6 +36,13 @@ const HEADING_TEXT = 'Section heading';
 const HEADING_LEVEL = 1;
 const LINK_TEXT = 'Guideline link';
 const LINK_URL = 'https://example.com/guideline';
+const LINK_DESTINATION_METHOD = 'getLinkDestinations';
+const LINK_SEARCH_QUERY = 'Guide';
+const LINK_DESTINATION_TITLE = 'Guideline page';
+const ADD_LINK_NAME = 'Add link';
+const LINK_TO_NAME = 'Link to';
+const LINK_STYLE_NAME = 'Style';
+const PRIMARY_BUTTON_NAME = 'Primary button';
 const BUTTON_TEXT = 'Guideline button';
 const BUTTON_URL = 'https://example.com/button';
 const BUTTON_STYLE = 'primary';
@@ -99,6 +106,11 @@ type LegacyList = {
 };
 
 type LegacyBlock = LegacyParagraph | LegacyHeading | LegacyList;
+
+type LinkSearchApi = {
+    withArgs: (request: unknown) => { resolves: (destinations: unknown) => void };
+    calledWith: (request: unknown) => boolean;
+};
 
 const paragraph = (text: string): LegacyParagraph => ({
     type: 'p',
@@ -196,6 +208,25 @@ const editParagraph = async (nextText: string): Promise<HTMLElement> => {
 const blurEditor = async (editable: HTMLElement): Promise<void> => {
     await act(async () => {
         editable.blur();
+        await settle();
+    });
+};
+
+const selectEditorText = async (): Promise<void> => {
+    const editor = await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
+    const editable = await waitFor(() =>
+        requireHtmlElement(editor.querySelector(CONTENTEDITABLE_SELECTOR), 'Expected an editable surface')
+    );
+
+    await act(async () => {
+        editable.focus();
+        const paragraphElement = requireHtmlElement(editable.querySelector(PARAGRAPH_SELECTOR), 'Expected a paragraph');
+        const range = document.createRange();
+        range.selectNodeContents(paragraphElement);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        document.dispatchEvent(new Event('selectionchange'));
         await settle();
     });
 };
@@ -322,6 +353,16 @@ describe('Text Block', () => {
         expect(editable).toHaveClass(COLUMN_BREAK_FROM_MEDIUM);
     });
 
+    it('should lay out one column in edit mode when no column number is stored', async () => {
+        renderTextBlock({
+            editorState: true,
+            blockSettings: { content: legacyContent(INITIAL_TEXT) },
+        });
+
+        const editor = await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
+        expect(editor.style.getPropertyValue(COLUMN_COUNT_PROPERTY)).toBe(ONE_COLUMN);
+    });
+
     it('should save legacy Slate JSON when the editor blurs', async () => {
         const { appBridge } = renderEditing(legacyContent(INITIAL_TEXT));
         const editable = await editParagraph(EDITED_TEXT);
@@ -430,5 +471,34 @@ describe('Text Block', () => {
             inlineParagraph(button(BUTTON_TEXT)),
             list(LIST_ITEM_TEXT),
         ]);
+    });
+
+    it('should search guideline link destinations through the app bridge when a link is added', async () => {
+        const { appBridge } = renderEditing(legacyContent(INITIAL_TEXT));
+        // app-bridge's API registry does not declare getLinkDestinations, which the link picker calls untyped.
+        const linkSearchApi = appBridge.api as unknown as LinkSearchApi;
+        const linkSearchRequest = { name: LINK_DESTINATION_METHOD, payload: { query: LINK_SEARCH_QUERY } };
+        linkSearchApi
+            .withArgs(linkSearchRequest)
+            .resolves([{ id: 'guideline-page', title: LINK_DESTINATION_TITLE, permanentLink: LINK_URL }]);
+
+        await selectEditorText();
+        fireEvent.click(await screen.findByRole('button', { name: ADD_LINK_NAME }));
+        fireEvent.change(await screen.findByRole('textbox', { name: LINK_TO_NAME }), {
+            target: { value: LINK_SEARCH_QUERY },
+        });
+
+        expect(await screen.findByRole('button', { name: LINK_DESTINATION_TITLE })).toBeInTheDocument();
+        expect(linkSearchApi.calledWith(linkSearchRequest)).toBe(true);
+    });
+
+    it('should offer a button style when a link is added', async () => {
+        renderEditing(legacyContent(INITIAL_TEXT));
+
+        await selectEditorText();
+        fireEvent.click(await screen.findByRole('button', { name: ADD_LINK_NAME }));
+        fireEvent.click(await screen.findByRole('combobox', { name: LINK_STYLE_NAME }));
+
+        expect(await screen.findByRole('option', { name: PRIMARY_BUTTON_NAME })).toBeInTheDocument();
     });
 });
