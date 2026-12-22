@@ -9,6 +9,9 @@ export type Settings = {
 
     style: DoDontStyle;
 
+    doLabel?: string;
+    dontLabel?: string;
+
     hasCustomDoIcon?: boolean;
     doIconChoice: ItemIconChoice;
 
@@ -76,6 +79,7 @@ export enum ImageFitChoice {
 export type SortableDoDontItemProps = {
     id: string;
     type: DoDontType;
+    typeLabel: string;
     style: DoDontStyle;
     doColor: Color;
     dontColor: Color;
@@ -156,6 +160,7 @@ export type ImageComponentProps = {
 export type DoDontTitleProps = {
     id: string;
     type: DoDontType;
+    typeLabel: string;
     title: string;
     editing: boolean;
     headingColor: string;
