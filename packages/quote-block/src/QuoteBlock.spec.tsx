@@ -28,6 +28,9 @@ const LEFT_ICON_PATH =
     'M0.457174 0.149994V0.351933L0.284083 0.500418L0.457174 0.648054V0.849994L0.166992 0.601388V0.399448L0.457174 0.149994ZM0.542871 0.399448L0.833053 0.149994V0.351933L0.659962 0.500418L0.833053 0.648054V0.849994L0.542871 0.601388V0.399448Z';
 const RIGHT_ICON_PATH = 'M0.681201 0.849994V0.149994H0.551937V0.731684H0.318604V0.849994H0.681201Z';
 const LEGACY_SLATE_WITH_BOLD = '[{"type":"quote","children":[{"text":"a"},{"text":"b","bold":true}]}]';
+const ITALIC_SHORTCUT = '{Control>}i{/Control}';
+const UNDERLINE_SHORTCUT = '{Control>}u{/Control}';
+const STRIKETHROUGH_SHORTCUT = '{Control>}{Shift>}x{/Shift}{/Control}';
 
 const renderQuoteBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [QuoteBlockWithStubs, appBridge] = withAppBridgeBlockStubs(QuoteBlock, appBridgeProps);
@@ -51,11 +54,20 @@ const getContentEditable = async () => {
     });
 };
 
-const expectLegacySlateSave = (appBridge: ReturnType<typeof renderQuoteBlock>['appBridge'], text: string) => {
+type LegacySlateLeaf = { text: string; italic?: boolean; underline?: boolean; strikethrough?: boolean };
+
+const expectLegacySlateChildrenSave = (
+    appBridge: ReturnType<typeof renderQuoteBlock>['appBridge'],
+    children: LegacySlateLeaf[]
+) => {
     expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
     expect(appBridge.updateBlockSettings.lastCall.args).toEqual([
-        { content: JSON.stringify([{ type: 'quote', children: [{ text }] }]) },
+        { content: JSON.stringify([{ type: 'quote', children }]) },
     ]);
+};
+
+const expectLegacySlateSave = (appBridge: ReturnType<typeof renderQuoteBlock>['appBridge'], text: string) => {
+    expectLegacySlateChildrenSave(appBridge, [{ text }]);
 };
 
 const typeQuote = async (text: string) => {
@@ -240,6 +252,23 @@ describe('Quote Block', () => {
 
         await waitFor(() => {
             expectLegacySlateSave(appBridge, 'a\nb');
+        });
+    });
+
+    it.each([
+        { mark: 'italic', shortcut: ITALIC_SHORTCUT, markedLeaf: { text: 'b', italic: true } },
+        { mark: 'underline', shortcut: UNDERLINE_SHORTCUT, markedLeaf: { text: 'b', underline: true } },
+        { mark: 'strikethrough', shortcut: STRIKETHROUGH_SHORTCUT, markedLeaf: { text: 'b', strikethrough: true } },
+    ])('should save text typed after the $mark shortcut with the mark applied', async ({ shortcut, markedLeaf }) => {
+        const { appBridge } = renderQuoteBlock({ editorState: true });
+
+        await typeQuote('a');
+        await userEvent.keyboard(shortcut);
+        await userEvent.keyboard('b');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expectLegacySlateChildrenSave(appBridge, [{ text: 'a' }, markedLeaf]);
         });
     });
 
