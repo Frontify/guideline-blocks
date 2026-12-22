@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-wIG6-W_c.js";e();
