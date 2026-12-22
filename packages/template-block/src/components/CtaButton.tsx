@@ -10,7 +10,8 @@ import { type CtaButtonProps } from './types';
 
 const BUTTON_PLUGINS: NonNullable<RichTextEditorProps['plugins']> = [];
 const BUTTON_TEXT_LABEL = 'Button text';
-export const RTE_DOCUMENT_INHERIT_CLASSES = [
+const DEFAULT_BUTTON_VALUE = convertToRteValue('p', 'Use this Template');
+const RTE_DOCUMENT_INHERIT_CLASSES = [
     '[&_[class*="rte-document"]]:[color:inherit]',
     '[&_[class*="rte-document"]]:[font-family:inherit]',
     '[&_[class*="rte-document"]]:[font-size:inherit]',
@@ -26,11 +27,29 @@ export const CtaButton = ({
 }: CtaButtonProps) => {
     const [buttonHover, setButtonHover] = useState<boolean>(false);
     const { buttonText, preview, buttonStyle } = blockSettings;
+    // Once the label had text while editing, an empty value is the author's own and must not be replaced mid-edit.
+    const [keepsEmptyLabel, setKeepsEmptyLabel] = useState(false);
+
+    if (!isEditing && keepsEmptyLabel) {
+        setKeepsEmptyLabel(false);
+    }
+
+    if (isEditing && !keepsEmptyLabel && hasRichTextValue(buttonText)) {
+        setKeepsEmptyLabel(true);
+    }
 
     const onButtonTextChange = useCallback(
         (newButtonText: string) => updateBlockSettings({ buttonText: newButtonText }),
         [updateBlockSettings]
     );
+
+    const getButtonLabel = () => {
+        if (keepsEmptyLabel || hasRichTextValue(buttonText)) {
+            return buttonText;
+        }
+
+        return DEFAULT_BUTTON_VALUE;
+    };
 
     const marginOverwrites = preview === PreviewType.None ? '!tw-m-0' : '!tw-mb-0';
 
@@ -67,7 +86,7 @@ export const CtaButton = ({
             }}
         >
             <RichTextEditor
-                value={hasRichTextValue(buttonText) ? buttonText : convertToRteValue('p', 'Use this Template')}
+                value={getButtonLabel()}
                 isEditing={isEditing}
                 plugins={BUTTON_PLUGINS}
                 showToolbar={false}

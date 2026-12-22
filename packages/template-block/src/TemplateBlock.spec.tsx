@@ -13,6 +13,7 @@ import {
     Radius,
     TextStyles,
     convertToRteValue,
+    hasRichTextValue,
     toRgbaString,
 } from '@frontify/guideline-blocks-settings';
 import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
@@ -20,7 +21,6 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { RTE_DOCUMENT_INHERIT_CLASSES } from './components/CtaButton';
 import { TemplateBlock } from './TemplateBlock';
 import {
     AnchoringType,
@@ -160,6 +160,26 @@ const expectSavedSlateBlock = (
 
     expect(slate[0]?.type).toBe(blockType);
     expect(slate.flatMap((node) => node.children)).toContainEqual({ text });
+};
+
+const getLastSavedButtonText = (appBridge: ReturnType<typeof renderTemplateBlock>['appBridge']) => {
+    const saved = appBridge.updateBlockSettings.lastCall.args[0] as { buttonText: string };
+
+    return saved.buttonText;
+};
+
+const emptyButtonLabel = async (appBridge: ReturnType<typeof renderTemplateBlock>['appBridge']) => {
+    const editable = await getContentEditable(CTA_BUTTON_TEST_ID);
+
+    appBridge.updateBlockSettings.resetHistory();
+    await userEvent.click(editable);
+    await userEvent.keyboard('{Control>}a{/Control}{Backspace}');
+    await waitFor(() => {
+        expect(appBridge.updateBlockSettings.called).toBe(true);
+        expect(hasRichTextValue(getLastSavedButtonText(appBridge))).toBe(false);
+    });
+
+    return editable;
 };
 
 const themeMargin = (element: HTMLElement, style: (typeof THEME_TEXT_STYLES)[number], edge: 'top' | 'bottom') =>
@@ -932,7 +952,12 @@ describe('Template Block', () => {
         });
         const button = screen.getByTestId(CTA_BUTTON_TEST_ID);
 
-        expect(button).toHaveClass(...RTE_DOCUMENT_INHERIT_CLASSES);
+        expect(button).toHaveClass(
+            '[&_[class*="rte-document"]]:[color:inherit]',
+            '[&_[class*="rte-document"]]:[font-family:inherit]',
+            '[&_[class*="rte-document"]]:[font-size:inherit]',
+            '[&_[class*="rte-document"]]:[line-height:inherit]'
+        );
 
         const editable = await getContentEditable(CTA_BUTTON_TEST_ID);
         const paragraph = requireElement(editable.querySelector('p'), 'Expected the button label to be a paragraph');
@@ -994,6 +1019,52 @@ describe('Template Block', () => {
         });
     });
 
+    it.each([
+        ['title', TITLE_TEST_ID, 'heading3'],
+        ['description', DESCRIPTION_TEST_ID, 'p'],
+    ] as const)(
+        'should save the %s again when the author returns to the stored text before the host echoes',
+        async (field, regionTestId, blockType) => {
+            const storedValue = JSON.stringify([{ type: blockType, children: [{ text: 'A' }] }]);
+            const { appBridge } = renderTemplateBlockWithoutChooser({
+                editorState: true,
+                blockSettings: { [field]: storedValue },
+            });
+            appBridge.updateBlockSettings.callsFake(() => Promise.resolve());
+            const editable = await getContentEditable(regionTestId);
+
+            appBridge.updateBlockSettings.resetHistory();
+            await userEvent.click(editable);
+            await userEvent.keyboard('B');
+            await userEvent.tab();
+            await waitFor(() => {
+                expect(appBridge.updateBlockSettings.callCount).toBe(1);
+            });
+
+            await userEvent.click(editable);
+            await userEvent.keyboard('{Backspace}');
+            await userEvent.tab();
+            await waitFor(() => {
+                expect(appBridge.updateBlockSettings.callCount).toBe(2);
+            });
+            expect(appBridge.updateBlockSettings.lastCall.args[0]).toEqual({ [field]: storedValue });
+        }
+    );
+
+    it.each([
+        ['title', 'edit', TITLE_TEST_ID, true],
+        ['title', 'view', TITLE_TEST_ID, false],
+        ['description', 'edit', DESCRIPTION_TEST_ID, true],
+        ['description', 'view', DESCRIPTION_TEST_ID, false],
+    ])('should size-contain the %s in %s mode so it cannot squeeze the button', (_, __, testId, editorState) => {
+        renderTemplateBlockWithoutChooser({
+            editorState,
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+        });
+
+        expect(screen.getByTestId(testId)).toHaveClass('tw-@container');
+    });
+
     it('should zero theme margin-top and keep margin-bottom when the block is not title only', () => {
         renderTemplateBlockWithoutChooser({ editorState: true });
         const title = screen.getByTestId(TITLE_TEST_ID);
@@ -1050,5 +1121,98 @@ describe('Template Block', () => {
         await userEvent.keyboard(' ');
 
         await waitFor(() => expect(screen.getByTestId(TITLE_TEST_ID).textContent).toContain('A—'));
+    });
+
+    it('should keep an emptied button label empty while the author types', async () => {
+        const { appBridge } = renderTemplateBlockWithoutChooser({
+            editorState: true,
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+            blockSettings: { buttonText: convertToRteValue(TextStyles.p, 'Go') },
+        });
+
+        const editable = await emptyButtonLabel(appBridge);
+
+        expect(editable.textContent).toBe('');
+
+        await userEvent.keyboard('New');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            const slate = JSON.parse(getLastSavedButtonText(appBridge)) as Array<{ children: Array<{ text: string }> }>;
+            const text = slate.flatMap((node) => node.children.map((child) => child.text)).join('');
+
+            expect(text).toBe('New');
+        });
+    });
+
+    it('should keep an emptied default button label empty while the author is editing', async () => {
+        const { appBridge } = renderTemplateBlockWithoutChooser({
+            editorState: true,
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+        });
+
+        const editable = await emptyButtonLabel(appBridge);
+
+        expect(editable.textContent).toBe('');
+    });
+
+    it.each([
+        ['edit', true],
+        ['view', false],
+    ])('should show the default button label when the stored label is empty in %s mode', async (_, editorState) => {
+        renderTemplateBlockWithoutChooser({
+            editorState,
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+            blockSettings: { buttonText: convertToRteValue(TextStyles.p, '') },
+        });
+
+        await waitFor(() => {
+            expect(screen.getByTestId(CTA_BUTTON_TEST_ID).textContent).toBe(DEFAULT_BUTTON_LABEL);
+        });
+    });
+
+    it('should show the default button label again after leaving edit mode', async () => {
+        const [TemplateBlockWithStubs, appBridge] = withAppBridgeBlockStubs(TemplateBlock, {
+            blockTemplates: { template: [getTemplateDummyWithPages()] },
+            blockSettings: { buttonText: convertToRteValue(TextStyles.p, 'Go') },
+        });
+        appBridge.subscribe.callsFake(() => () => {});
+
+        let isEditing = true;
+        const listeners = new Set<() => void>();
+        appBridge.context.withArgs('isEditing').returns({
+            get: () => isEditing,
+            subscribe: (listener: () => void) => {
+                listeners.add(listener);
+
+                return () => listeners.delete(listener);
+            },
+        });
+
+        const setEditing = (nextIsEditing: boolean) =>
+            act(() => {
+                isEditing = nextIsEditing;
+
+                for (const listener of listeners) {
+                    listener();
+                }
+            });
+
+        render(<TemplateBlockWithStubs />);
+        await emptyButtonLabel(appBridge);
+
+        setEditing(false);
+
+        await waitFor(() => {
+            expect(screen.getByTestId(CTA_BUTTON_TEST_ID).textContent).toBe(DEFAULT_BUTTON_LABEL);
+        });
+
+        setEditing(true);
+
+        const editable = await getContentEditable(CTA_BUTTON_TEST_ID);
+
+        await waitFor(() => {
+            expect(editable.textContent).toBe(DEFAULT_BUTTON_LABEL);
+        });
     });
 });
