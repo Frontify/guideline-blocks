@@ -333,7 +333,8 @@ describe('Quote Block', () => {
             editorState: true,
         });
 
-        const firstBlock = (await getContentEditable()).firstElementChild;
+        const editor = await getContentEditable();
+        const firstBlock = editor.firstElementChild;
 
         if (!(firstBlock instanceof HTMLElement)) {
             throw new Error('Expected first block element');
