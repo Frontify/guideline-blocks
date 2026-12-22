@@ -1,18 +1,14 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import { PluginComposer } from '@frontify/fondue/rte';
-import {
-    BlockStyles,
-    RichTextEditor,
-    convertToRteValue,
-    hasRichTextValue,
-    joinClassNames,
-} from '@frontify/guideline-blocks-settings';
-import { type CSSProperties, useId } from 'react';
+import { BlockStyles, convertToRteValue, hasRichTextValue, joinClassNames } from '@frontify/guideline-blocks-settings';
+import { RichTextEditor, type RichTextEditorProps } from '@frontify/guideline-blocks-settings/rich-text-editor';
+import { type CSSProperties, useId, useState } from 'react';
 
 import { type DownloadPackageButtonProps } from '../types';
 
-const buttonPlugins = new PluginComposer({ noToolbar: true }).setPlugin();
+const BUTTON_PLUGINS: NonNullable<RichTextEditorProps['plugins']> = [];
+const BUTTON_TEXT_LABEL = 'Download button label';
+const DEFAULT_BUTTON_TEXT = 'Download package';
 
 const { hover: buttonPrimaryHover, ...buttonPrimaryStyles } = BlockStyles.buttonPrimary ?? {};
 
@@ -30,6 +26,10 @@ const buttonClassNames = joinClassNames([
     'enabled:focus-visible:!tw-bg-[color:var(--asset-kit-button-hover-background)]',
     'enabled:focus-visible:!tw-border-[color:var(--asset-kit-button-hover-border)]',
     'enabled:focus-visible:!tw-text-[color:var(--asset-kit-button-hover-color)]',
+    '[&>span_div]:tw-text-inherit',
+    '[&>span_div]:tw-font-[family-name:inherit]',
+    '[&>span_div]:tw-text-[length:inherit]',
+    '[&>span_div]:tw-leading-[inherit]',
 ]);
 
 export const DownloadPackageButton = ({
@@ -42,6 +42,26 @@ export const DownloadPackageButton = ({
     titleId,
 }: DownloadPackageButtonProps) => {
     const labelId = useId();
+
+    let labelValue = convertToRteValue('p', DEFAULT_BUTTON_TEXT);
+
+    if (buttonText !== undefined && hasRichTextValue(buttonText)) {
+        labelValue = buttonText;
+    }
+
+    // The editor resets to any new `value`, so it stays fixed for the editing session.
+    const [sessionValue, setSessionValue] = useState(labelValue);
+
+    if (!isEditing && sessionValue !== labelValue) {
+        setSessionValue(labelValue);
+    }
+
+    // In view mode the button is named by its content, so the editor label must not be set there.
+    let buttonTextAriaLabel: string | undefined;
+
+    if (isEditing) {
+        buttonTextAriaLabel = BUTTON_TEXT_LABEL;
+    }
 
     return (
         <button
@@ -60,10 +80,12 @@ export const DownloadPackageButton = ({
         >
             <span id={labelId} className="tw-block">
                 <RichTextEditor
-                    value={hasRichTextValue(buttonText) ? buttonText : convertToRteValue('p', 'Download package')}
+                    value={sessionValue}
                     isEditing={isEditing}
-                    plugins={buttonPlugins}
+                    plugins={BUTTON_PLUGINS}
+                    showToolbar={false}
                     onTextChange={onButtonTextChange}
+                    aria-label={buttonTextAriaLabel}
                 />
             </span>
             <span
