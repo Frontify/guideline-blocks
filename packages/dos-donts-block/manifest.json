@@ -86,6 +86,21 @@
                 "frontify-api-write": true
             },
 
+            "doLabel": {
+                "type": "string",
+                "default": "Do:",
+                "frontify-api-read": true,
+                "frontify-api-write": true,
+                "frontify-translatable": true
+            },
+            "dontLabel": {
+                "type": "string",
+                "default": "Don't:",
+                "frontify-api-read": true,
+                "frontify-api-write": true,
+                "frontify-translatable": true
+            },
+
             "hasCustomDoIcon": { "type": "boolean", "frontify-api-read": true, "frontify-api-write": true },
             "doIconChoice": {
                 "type": "string",
@@ -288,7 +303,8 @@
                             "frontify-api-read": true,
                             "frontify-api-write": true,
                             "frontify-translatable": true,
-                            "frontify-machine-translatable": false
+                            "frontify-machine-translatable": false,
+                            "frontify-serialization-labels": { "Do": "/doLabel", "Dont": "/dontLabel" }
                         },
                         "title": {
                             "type": "string",
