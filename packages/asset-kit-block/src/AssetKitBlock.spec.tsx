@@ -39,6 +39,7 @@ const DESCRIPTION_DUMMY = '[{"type":"p","children":[{"text":"Launch notes","text
 const BUTTON_TEXT_DUMMY = '[{"type":"p","children":[{"text":"Get the kit","textStyle":"p"}]}]';
 const EMPTY_BUTTON_TEXT_DUMMY = '[{"type":"p","children":[{"text":""}]}]';
 const BUTTON_TEXT_TYPED = 'Grab the files';
+const BUTTON_TEXT_TYPED_DUMMY = '[{"type":"p","children":[{"text":"Grab the files","textStyle":"p"}]}]';
 const TEXT_CHANGE_PAUSE_MS = 600;
 const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
@@ -677,6 +678,36 @@ describe('AssetKit Block rich text editor', () => {
         expect(
             within(screen.getByTestId(DOWNLOAD_BTN_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)
         ).toHaveTextContent(DEFAULT_BUTTON_LABEL);
+    });
+
+    it('should show the stored label in the editor when switching from view mode back to edit mode', async () => {
+        const editBridge = getAppBridgeBlockStub({
+            editorState: true,
+            blockSettings: { buttonText: BUTTON_TEXT_DUMMY },
+            blockAssets: TWO_ASSETS,
+        });
+        const { rerender } = render(<AssetKitBlock appBridge={editBridge} />);
+
+        await findEditable(DOWNLOAD_BTN_TEST_ID);
+
+        const viewBridge = getAppBridgeBlockStub({
+            blockSettings: { buttonText: BUTTON_TEXT_TYPED_DUMMY },
+            blockAssets: TWO_ASSETS,
+        });
+        rerender(<AssetKitBlock appBridge={viewBridge} />);
+
+        expect(
+            within(screen.getByTestId(DOWNLOAD_BTN_TEST_ID)).getByTestId(RTE_CONTENT_HTML_TEST_ID)
+        ).toHaveTextContent(BUTTON_TEXT_TYPED);
+
+        const reEditBridge = getAppBridgeBlockStub({
+            editorState: true,
+            blockSettings: { buttonText: BUTTON_TEXT_TYPED_DUMMY },
+            blockAssets: TWO_ASSETS,
+        });
+        rerender(<AssetKitBlock appBridge={reEditBridge} />);
+
+        expect(await findEditable(DOWNLOAD_BTN_TEST_ID)).toHaveTextContent(BUTTON_TEXT_TYPED);
     });
 
     it.each([
