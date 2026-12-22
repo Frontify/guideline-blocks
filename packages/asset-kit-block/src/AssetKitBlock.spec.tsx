@@ -40,9 +40,15 @@ const BUTTON_TEXT_DUMMY = '[{"type":"p","children":[{"text":"Get the kit","textS
 const EMPTY_BUTTON_TEXT_DUMMY = '[{"type":"p","children":[{"text":""}]}]';
 const BUTTON_TEXT_TYPED = 'Grab the files';
 const BUTTON_TEXT_TYPED_DUMMY = '[{"type":"p","children":[{"text":"Grab the files","textStyle":"p"}]}]';
+const LIST_TITLE_DUMMY = '[{"type":"ul","children":[{"type":"li","children":[{"type":"lic","children":[{"text":"listed"}]}]}]}]';
+const LIST_TITLE_TEXT = 'listed';
+const TYPED_TITLE_TEXT = 'Q';
 const TEXT_CHANGE_PAUSE_MS = 600;
 const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
+const RICH_TEXT_EDITOR_CONTAINER_TEST_ID = 'rich-text-editor-container';
+const BUTTON_LABEL_CONTAINER_CLASS = '[&>span>div]:!tw-@container-normal';
+const BUTTON_LABEL_CONTAINER_SELECTOR = `:scope > span > [data-test-id="${RICH_TEXT_EDITOR_CONTAINER_TEST_ID}"]`;
 const TITLE_PLACEHOLDER = 'Add a title here ...';
 const DESCRIPTION_PLACEHOLDER = 'Add a description here ...';
 const TITLE_LABEL = 'Title';
@@ -760,5 +766,37 @@ describe('AssetKit Block rich text editor', () => {
         const toolbar = await screen.findByRole('toolbar');
 
         expect(within(toolbar).getByRole('radiogroup', { name: ALIGNMENT_GROUP_NAME })).toBeInTheDocument();
+    });
+
+    it('should keep all text of a stored list title when the author types', async () => {
+        const { appBridge } = renderEditing({ title: LIST_TITLE_DUMMY });
+        const editable = await findEditable(BLOCK_TITLE_TEST_ID);
+
+        await userEvent.type(editable, TYPED_TITLE_TEXT);
+        await blurEditor(editable);
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.called).toBe(true);
+
+            const [saved] = appBridge.updateBlockSettings.lastCall.args;
+
+            if (!isRecord(saved) || typeof saved.title !== 'string') {
+                throw new Error('Expected a saved title');
+            }
+
+            const savedText = textOf(JSON.parse(saved.title));
+
+            expect(savedText).toContain(LIST_TITLE_TEXT);
+            expect(savedText).toContain(TYPED_TITLE_TEXT);
+        });
+        expect(editable.textContent).toContain(LIST_TITLE_TEXT);
+    });
+
+    it('should switch off the size container of the download button label', async () => {
+        renderEditing({ buttonText: BUTTON_TEXT_DUMMY });
+        const button = screen.getByTestId(DOWNLOAD_BTN_TEST_ID);
+
+        expect(button).toHaveClass(BUTTON_LABEL_CONTAINER_CLASS);
+        expect(button.querySelector(BUTTON_LABEL_CONTAINER_SELECTOR)).toBeInTheDocument();
     });
 });
