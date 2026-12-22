@@ -27,6 +27,7 @@ import {
     topBottomPaddingMap,
 } from './types';
 
+const TYPE_ID = 'type';
 const PADDING_CHOICE_ID = 'paddingChoice';
 const PADDING_TOP_ID = 'paddingTop';
 const PADDING_LEFT_ID = 'paddingLeft';
@@ -41,7 +42,7 @@ export const DEFAULTS = getSettingsDefaults<BlockSettings, typeof manifest>(mani
 const settingsStructure = defineSettings({
     main: [
         {
-            id: 'type',
+            id: TYPE_ID,
             type: 'dropdown',
             size: 'large',
             choices: [
@@ -130,11 +131,36 @@ const settingsStructure = defineSettings({
             id: 'labelsSection',
             type: 'sectionHeading',
             label: 'Labels',
+            showForTranslations: true,
             blocks: [
-                { id: 'infoLabel', type: 'input', label: 'Information label', info: LABEL_INFO },
-                { id: 'noteLabel', type: 'input', label: 'Note label', info: LABEL_INFO },
-                { id: 'tipLabel', type: 'input', label: 'Tip label', info: LABEL_INFO },
-                { id: 'warningLabel', type: 'input', label: 'Warning label', info: LABEL_INFO },
+                {
+                    id: 'infoLabel',
+                    type: 'input',
+                    label: 'Information label',
+                    info: LABEL_INFO,
+                    show: (bundle) => bundle.getBlock(TYPE_ID)?.value === Type.Info,
+                },
+                {
+                    id: 'noteLabel',
+                    type: 'input',
+                    label: 'Note label',
+                    info: LABEL_INFO,
+                    show: (bundle) => bundle.getBlock(TYPE_ID)?.value === Type.Note,
+                },
+                {
+                    id: 'tipLabel',
+                    type: 'input',
+                    label: 'Tip label',
+                    info: LABEL_INFO,
+                    show: (bundle) => bundle.getBlock(TYPE_ID)?.value === Type.Tip,
+                },
+                {
+                    id: 'warningLabel',
+                    type: 'input',
+                    label: 'Warning label',
+                    info: LABEL_INFO,
+                    show: (bundle) => bundle.getBlock(TYPE_ID)?.value === Type.Warning,
+                },
             ],
         },
     ],
