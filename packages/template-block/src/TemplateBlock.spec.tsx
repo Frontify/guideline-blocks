@@ -1052,17 +1052,15 @@ describe('Template Block', () => {
     );
 
     it.each([
-        ['title', 'edit', TITLE_TEST_ID, true],
-        ['title', 'view', TITLE_TEST_ID, false],
-        ['description', 'edit', DESCRIPTION_TEST_ID, true],
-        ['description', 'view', DESCRIPTION_TEST_ID, false],
-    ])('should size-contain the %s in %s mode so it cannot squeeze the button', (_, __, testId, editorState) => {
+        ['edit', true],
+        ['view', false],
+    ])('should switch size containment off for the button label editor in %s mode', (_, editorState) => {
         renderTemplateBlockWithoutChooser({
             editorState,
             blockTemplates: { template: [getTemplateDummyWithPages()] },
         });
 
-        expect(screen.getByTestId(testId)).toHaveClass('tw-@container');
+        expect(screen.getByTestId(CTA_BUTTON_TEST_ID)).toHaveClass('[&>div]:!tw-@container-normal');
     });
 
     it('should zero theme margin-top and keep margin-bottom when the block is not title only', () => {
@@ -1122,6 +1120,41 @@ describe('Template Block', () => {
 
         await waitFor(() => expect(screen.getByTestId(TITLE_TEST_ID).textContent).toContain('A—'));
     });
+
+    it.each(['ul', 'ol'])(
+        'should keep all the text of a title stored as a %s list when the author types',
+        async (type) => {
+            const storedTitle = JSON.stringify([
+                {
+                    type,
+                    children: [
+                        { type: 'li', children: [{ type: 'lic', children: [{ text: 'Alpha' }] }] },
+                        { type: 'li', children: [{ type: 'lic', children: [{ text: 'Beta' }] }] },
+                    ],
+                },
+            ]);
+            const { appBridge } = renderTemplateBlockWithoutChooser({
+                editorState: true,
+                blockSettings: { title: storedTitle },
+            });
+            const editable = await getContentEditable(TITLE_TEST_ID);
+
+            appBridge.updateBlockSettings.resetHistory();
+            await userEvent.click(editable);
+            await userEvent.keyboard('Q');
+            await userEvent.tab();
+
+            await waitFor(() => {
+                expect(appBridge.updateBlockSettings.called).toBe(true);
+            });
+
+            const saved = appBridge.updateBlockSettings.lastCall.args[0] as { title: string };
+
+            expect(saved.title).toContain('Alpha');
+            expect(saved.title).toContain('Beta');
+            expect(saved.title).toContain('Q');
+        }
+    );
 
     it('should keep an emptied button label empty while the author types', async () => {
         const { appBridge } = renderTemplateBlockWithoutChooser({

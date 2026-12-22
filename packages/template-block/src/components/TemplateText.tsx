@@ -6,7 +6,6 @@ import {
     TextStyles,
     convertToRteValue,
     hasRichTextValue,
-    joinClassNames,
 } from '@frontify/guideline-blocks-settings';
 import {
     RichTextEditor,
@@ -116,7 +115,7 @@ export const TemplateText = ({
 
     return (
         <div>
-            <div className="tw-@container" data-test-id="title" style={getOverwrittenThemeSettings()}>
+            <div data-test-id="title" style={getOverwrittenThemeSettings()}>
                 {memoTitleRte}
             </div>
 
@@ -126,13 +125,7 @@ export const TemplateText = ({
                 </div>
             )}
 
-            <div
-                className={joinClassNames([
-                    'tw-@container',
-                    isEditing || hasRichTextValue(description) ? 'tw-mt-2' : '',
-                ])}
-                data-test-id="description"
-            >
+            <div className={isEditing || hasRichTextValue(description) ? 'tw-mt-2' : ''} data-test-id="description">
                 {memoDescriptionRte}
             </div>
         </div>

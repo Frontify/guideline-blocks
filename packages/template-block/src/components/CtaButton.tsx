@@ -78,6 +78,7 @@ export const CtaButton = ({
                 'disabled:tw-opacity-50',
                 marginOverwrites,
                 'tw-max-w-full',
+                '[&>div]:!tw-@container-normal',
                 ...RTE_DOCUMENT_INHERIT_CLASSES,
             ])}
             style={{
