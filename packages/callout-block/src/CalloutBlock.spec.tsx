@@ -21,13 +21,6 @@ const CALLOUT_ICON_WRAPPER_TEST_ID = 'callout-icon-wrapper';
 const CALLOUT_ICON_CUSTOM_TEST_ID = 'callout-icon-custom';
 const CALLOUT_ICON_INFO_TEST_ID = 'callout-icon-info';
 
-const VIEW_FIRST_MARGIN_RESET =
-    '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div>*:first-child]:tw-mt-0';
-const VIEW_LAST_MARGIN_RESET =
-    '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div>*:last-child]:tw-mb-0';
-const EDIT_FIRST_MARGIN_RESET =
-    '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:first-child]:tw-mt-0';
-const EDIT_LAST_MARGIN_RESET = '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:last-child]:tw-mb-0';
 const HUG_CONTENTS_EDITOR_SIZE_RESET = '[&>div]:!tw-@container-normal';
 
 const LEGACY_HEADING = 'Callout heading';
@@ -127,15 +120,6 @@ const renderCalloutBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlock
     return { ...utils, appBridge };
 };
 
-const expectFirstLastResetClasses = () => {
-    expect(screen.getByTestId(CALLOUT_CONTENT_TEST_ID)).toHaveClass(
-        VIEW_FIRST_MARGIN_RESET,
-        VIEW_LAST_MARGIN_RESET,
-        EDIT_FIRST_MARGIN_RESET,
-        EDIT_LAST_MARGIN_RESET
-    );
-};
-
 const expectMarginVariables = (value: string) => {
     const block = screen.getByTestId(CALLOUT_BLOCK_TEST_ID);
 
@@ -194,32 +178,12 @@ const expectLegacySlateSave = (appBridge: ReturnType<typeof renderCalloutBlock>[
     expect(JSON.parse(getSavedTextValue(appBridge))).toEqual([{ type: 'p', children: [{ text }] }]);
 };
 
-const MARGIN_RESET_SELECTOR_START = '[&>';
-const MARGIN_RESET_SELECTOR_END = ']:';
-const SCOPE_CHILD_PREFIX = ':scope > ';
-
-const queryMarginResetMatches = (content: HTMLElement, marginResetClass: string) => {
-    const selector = marginResetClass
-        .slice(MARGIN_RESET_SELECTOR_START.length, marginResetClass.lastIndexOf(MARGIN_RESET_SELECTOR_END))
-        .replaceAll('_', ' ');
-
-    return content.querySelectorAll(`${SCOPE_CHILD_PREFIX}${selector}`);
-};
-
-const expectMarginResetOnBlock = (content: HTMLElement, marginResetClass: string, block: Element) => {
-    const matches = queryMarginResetMatches(content, marginResetClass);
-
-    expect(matches).toHaveLength(1);
-    expect(matches[0]).toBe(block);
-};
-
-const expectEdgeBlocks = (blocks: Element[]) => {
+const expectLegacyBlocks = (blocks: Element[]) => {
     expect(blocks).toHaveLength(3);
     expect(blocks[0]).toHaveTextContent(LEGACY_HEADING);
     expect(blocks[1]).toHaveTextContent(LEGACY_BODY);
     expect(blocks[1]).toHaveTextContent(LEGACY_LINK);
     expect(blocks[blocks.length - 1]).toHaveTextContent(LEGACY_QUOTE);
-    expect(blocks[1].matches(':first-child, :last-child')).toBe(false);
 };
 
 const expectLegacyContent = (container: HTMLElement) => {
@@ -541,8 +505,7 @@ describe('Callout Block', () => {
 
         expectLegacyContent(content);
         expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
-        expectEdgeBlocks([...root.children]);
-        expectFirstLastResetClasses();
+        expectLegacyBlocks([...root.children]);
     });
 
     it('should render a heading, body, quote and link from legacy Slate JSON in edit mode', async () => {
@@ -566,8 +529,7 @@ describe('Callout Block', () => {
 
         expectLegacyContent(content);
         expect(screen.queryByTestId(HTML_CONTENT_TEST_ID)).not.toBeInTheDocument();
-        expectEdgeBlocks([...editable.children]);
-        expectFirstLastResetClasses();
+        expectLegacyBlocks([...editable.children]);
     });
 
     it('should overwrite every theme colour variable', async () => {
@@ -599,59 +561,22 @@ describe('Callout Block', () => {
         }
     });
 
-    it('should keep paragraph margin variables and reset the first and last blocks when the icon is none', () => {
+    it('should keep the theme margin variables when the icon is none', () => {
         renderCalloutBlock({
             blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
         });
 
         expectMarginVariables('');
-        expectFirstLastResetClasses();
         expect(screen.queryByTestId(CALLOUT_ICON_WRAPPER_TEST_ID)).not.toBeInTheDocument();
     });
 
-    it('should reset paragraph margin variables when an icon is set', () => {
+    it('should reset the theme margin variables when an icon is set', () => {
         renderCalloutBlock({
             blockSettings: { iconSwitch: false, iconType: Icon.Info, textValue: legacySlateValue },
         });
 
         expectMarginVariables('0px');
-        expectFirstLastResetClasses();
         expect(screen.getByTestId(CALLOUT_ICON_INFO_TEST_ID)).toBeInTheDocument();
-    });
-
-    it('should match the margin reset selectors to the first and last block in view and edit mode', async () => {
-        const { unmount } = renderCalloutBlock({
-            blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
-        });
-
-        const viewContent = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
-        const viewBlocks = [
-            ...queryOrThrow(
-                viewContent,
-                ':scope > [data-test-id="rich-text-editor-container"] > [data-test-id="rte-content-html"] > div'
-            ).children,
-        ];
-
-        expect(viewBlocks).toHaveLength(3);
-        expectMarginResetOnBlock(viewContent, VIEW_FIRST_MARGIN_RESET, viewBlocks[0]);
-        expectMarginResetOnBlock(viewContent, VIEW_LAST_MARGIN_RESET, viewBlocks[viewBlocks.length - 1]);
-        unmount();
-
-        renderCalloutBlock({
-            editorState: true,
-            blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
-        });
-
-        const editContent = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
-        const editable = await waitFor(() => {
-            const element = queryOrThrow(editContent, '[data-rte-editable]');
-            expect(element.children).toHaveLength(3);
-            return element;
-        });
-        const editBlocks = [...editable.children];
-
-        expectMarginResetOnBlock(editContent, EDIT_FIRST_MARGIN_RESET, editBlocks[0]);
-        expectMarginResetOnBlock(editContent, EDIT_LAST_MARGIN_RESET, editBlocks[editBlocks.length - 1]);
     });
 
     it('should switch the editor size container off only when the width hugs the contents', () => {
@@ -669,7 +594,6 @@ describe('Callout Block', () => {
 
         expect(hugContent).toHaveClass(HUG_CONTENTS_EDITOR_SIZE_RESET);
         expect(hugEditorContainer.tagName).toBe('DIV');
-        expectMarginResetOnBlock(hugContent, HUG_CONTENTS_EDITOR_SIZE_RESET, hugEditorContainer);
         unmount();
 
         renderCalloutBlock({

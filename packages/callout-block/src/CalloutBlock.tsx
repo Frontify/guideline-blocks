@@ -91,11 +91,6 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
 
     const textDivClassNames = joinClassNames([
         'tw-flex tw-items-center tw-min-h-5',
-        // The editor exposes no stable class on its view container yet, so these selectors rely on its test ids.
-        '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div>*:first-child]:tw-mt-0',
-        '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div>*:last-child]:tw-mb-0',
-        '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:first-child]:tw-mt-0',
-        '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:last-child]:tw-mb-0',
         blockSettings.width === Width.HugContents && '[&>div]:!tw-@container-normal',
     ]);
 
