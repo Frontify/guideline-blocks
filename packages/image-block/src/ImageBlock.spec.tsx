@@ -710,6 +710,35 @@ describe('Image Block', () => {
         ]);
     });
 
+    it('should keep all text of a stored list in the image title when the author types', async () => {
+        const name = JSON.stringify([
+            {
+                type: 'ul',
+                children: [
+                    { type: 'li', children: [{ type: 'lic', children: [{ text: 'first' }] }] },
+                    { type: 'li', children: [{ type: 'lic', children: [{ text: 'second' }] }] },
+                ],
+            },
+        ]);
+        const { appBridge } = renderImageBlock({
+            editorState: true,
+            blockSettings: { name },
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+        const editor = await screen.findByLabelText('Image title');
+
+        await userEvent.type(requireHtmlElement(editor.lastElementChild, 'Expected title content'), ' typed');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        });
+        expect(readSavedRichText(appBridge.updateBlockSettings.lastCall.args[0], 'name')).toMatchObject([
+            { children: [{ text: 'first' }] },
+            { children: [{ text: 'second typed' }] },
+        ]);
+    });
+
     it('should save a centered image caption when the editor blurs', async () => {
         const { appBridge } = renderImageBlock({
             editorState: true,
