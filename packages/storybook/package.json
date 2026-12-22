@@ -18,7 +18,7 @@
     },
     "dependencies": {
         "@frontify/app-bridge": "^4.0.1",
-        "@frontify/guideline-blocks-settings": "4.0.0",
+        "@frontify/guideline-blocks-settings": "4.0.1",
         "react": "^18.3.1",
         "react-dom": "^18.3.1"
     },
@@ -40,6 +40,6 @@
         "storybook": "^10.6.4",
         "tailwindcss": "^3.4.17",
         "typescript": "^6.0.3",
-        "vite": "^8.3.7"
+        "vite": "^8.4.5"
     }
 }
