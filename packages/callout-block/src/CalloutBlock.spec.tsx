@@ -28,9 +28,7 @@ const VIEW_LAST_MARGIN_RESET =
 const EDIT_FIRST_MARGIN_RESET =
     '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:first-child]:tw-mt-0';
 const EDIT_LAST_MARGIN_RESET = '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]>*:last-child]:tw-mb-0';
-const VIEW_DOCUMENT_COLOR_INHERIT =
-    '[&>[data-test-id=rich-text-editor-container]>[data-test-id=rte-content-html]>div]:tw-text-inherit';
-const EDIT_DOCUMENT_COLOR_INHERIT = '[&>[data-test-id=rich-text-editor-container]_[data-rte-editable]]:tw-text-inherit';
+const HUG_CONTENTS_EDITOR_SIZE_RESET = '[&>div]:!tw-@container-normal';
 
 const LEGACY_HEADING = 'Callout heading';
 const LEGACY_BODY = 'Body before';
@@ -196,23 +194,23 @@ const expectLegacySlateSave = (appBridge: ReturnType<typeof renderCalloutBlock>[
     expect(JSON.parse(getSavedTextValue(appBridge))).toEqual([{ type: 'p', children: [{ text }] }]);
 };
 
-const CLASS_SELECTOR_START = '[&>';
-const CLASS_SELECTOR_END = ']:';
+const MARGIN_RESET_SELECTOR_START = '[&>';
+const MARGIN_RESET_SELECTOR_END = ']:';
 const SCOPE_CHILD_PREFIX = ':scope > ';
 
-const querySelectorMatches = (content: HTMLElement, selectorClass: string) => {
-    const selector = selectorClass
-        .slice(CLASS_SELECTOR_START.length, selectorClass.lastIndexOf(CLASS_SELECTOR_END))
+const queryMarginResetMatches = (content: HTMLElement, marginResetClass: string) => {
+    const selector = marginResetClass
+        .slice(MARGIN_RESET_SELECTOR_START.length, marginResetClass.lastIndexOf(MARGIN_RESET_SELECTOR_END))
         .replaceAll('_', ' ');
 
     return content.querySelectorAll(`${SCOPE_CHILD_PREFIX}${selector}`);
 };
 
-const expectSelectorOnElement = (content: HTMLElement, selectorClass: string, element: Element) => {
-    const matches = querySelectorMatches(content, selectorClass);
+const expectMarginResetOnBlock = (content: HTMLElement, marginResetClass: string, block: Element) => {
+    const matches = queryMarginResetMatches(content, marginResetClass);
 
     expect(matches).toHaveLength(1);
-    expect(matches[0]).toBe(element);
+    expect(matches[0]).toBe(block);
 };
 
 const expectEdgeBlocks = (blocks: Element[]) => {
@@ -635,8 +633,8 @@ describe('Callout Block', () => {
         ];
 
         expect(viewBlocks).toHaveLength(3);
-        expectSelectorOnElement(viewContent, VIEW_FIRST_MARGIN_RESET, viewBlocks[0]);
-        expectSelectorOnElement(viewContent, VIEW_LAST_MARGIN_RESET, viewBlocks[viewBlocks.length - 1]);
+        expectMarginResetOnBlock(viewContent, VIEW_FIRST_MARGIN_RESET, viewBlocks[0]);
+        expectMarginResetOnBlock(viewContent, VIEW_LAST_MARGIN_RESET, viewBlocks[viewBlocks.length - 1]);
         unmount();
 
         renderCalloutBlock({
@@ -652,35 +650,38 @@ describe('Callout Block', () => {
         });
         const editBlocks = [...editable.children];
 
-        expectSelectorOnElement(editContent, EDIT_FIRST_MARGIN_RESET, editBlocks[0]);
-        expectSelectorOnElement(editContent, EDIT_LAST_MARGIN_RESET, editBlocks[editBlocks.length - 1]);
+        expectMarginResetOnBlock(editContent, EDIT_FIRST_MARGIN_RESET, editBlocks[0]);
+        expectMarginResetOnBlock(editContent, EDIT_LAST_MARGIN_RESET, editBlocks[editBlocks.length - 1]);
     });
 
-    it('should make the editor document inherit the callout text colour in view and edit mode', async () => {
+    it('should switch the editor size container off only when the width hugs the contents', () => {
         const { unmount } = renderCalloutBlock({
-            blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
+            blockSettings: {
+                iconSwitch: false,
+                iconType: Icon.None,
+                width: Width.HugContents,
+                textValue: legacySlateValue,
+            },
         });
 
-        const viewContent = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
-        const viewDocument = queryOrThrow(
-            viewContent,
-            ':scope > [data-test-id="rich-text-editor-container"] > [data-test-id="rte-content-html"] > div'
-        );
+        const hugContent = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        const hugEditorContainer = queryOrThrow(hugContent, ':scope > [data-test-id="rich-text-editor-container"]');
 
-        expect(viewContent).toHaveClass(VIEW_DOCUMENT_COLOR_INHERIT);
-        expectSelectorOnElement(viewContent, VIEW_DOCUMENT_COLOR_INHERIT, viewDocument);
+        expect(hugContent).toHaveClass(HUG_CONTENTS_EDITOR_SIZE_RESET);
+        expect(hugEditorContainer.tagName).toBe('DIV');
+        expectMarginResetOnBlock(hugContent, HUG_CONTENTS_EDITOR_SIZE_RESET, hugEditorContainer);
         unmount();
 
         renderCalloutBlock({
-            editorState: true,
-            blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
+            blockSettings: {
+                iconSwitch: false,
+                iconType: Icon.None,
+                width: Width.FullWidth,
+                textValue: legacySlateValue,
+            },
         });
 
-        const editContent = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
-        const editable = await waitFor(() => queryOrThrow(editContent, '[data-rte-editable]'));
-
-        expect(editContent).toHaveClass(EDIT_DOCUMENT_COLOR_INHERIT);
-        expectSelectorOnElement(editContent, EDIT_DOCUMENT_COLOR_INHERIT, editable);
+        expect(screen.getByTestId(CALLOUT_CONTENT_TEST_ID)).not.toHaveClass(HUG_CONTENTS_EDITOR_SIZE_RESET);
     });
 
     it('should save legacy Slate JSON when the editor blurs', async () => {
