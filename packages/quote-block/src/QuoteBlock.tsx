@@ -143,6 +143,7 @@ export const QuoteBlock: FC<BlockProps> = ({ appBridge }) => {
                                 // QuoteBlock owns the quote chrome rather than Fondue's default blockquote border.
                                 '[&_blockquote]:tw-border-s-0',
                                 '[&_blockquote]:tw-ps-0',
+                                '[&>div]:!tw-@container-normal',
                             ])}
                         >
                             <RichTextEditor

@@ -70,6 +70,39 @@ const expectLegacySlateSave = (appBridge: ReturnType<typeof renderQuoteBlock>['a
     expectLegacySlateChildrenSave(appBridge, [{ text }]);
 };
 
+type LegacySlateNode = { type?: string; text?: string; children?: LegacySlateNode[] };
+
+const legacyListItem = (text: string): LegacySlateNode => ({
+    type: 'li',
+    children: [{ type: 'lic', children: [{ text }] }],
+});
+
+const LEGACY_LIST_CONTENT = JSON.stringify([
+    { type: 'ul', children: [legacyListItem('one'), legacyListItem('two')] },
+    { type: 'quote', children: [{ text: 'tail' }] },
+]);
+
+const collectLeafTexts = (node: LegacySlateNode): string[] => {
+    if (node.text !== undefined) {
+        return [node.text];
+    }
+
+    return (node.children ?? []).flatMap(collectLeafTexts);
+};
+
+const getSavedLeafTexts = (appBridge: ReturnType<typeof renderQuoteBlock>['appBridge']) => {
+    const { content } = appBridge.updateBlockSettings.lastCall.args[0] as { content: string };
+
+    return (JSON.parse(content) as LegacySlateNode[]).flatMap(collectLeafTexts);
+};
+
+const expectListTextKept = (appBridge: ReturnType<typeof renderQuoteBlock>['appBridge'], typedText: string) => {
+    const savedText = getSavedLeafTexts(appBridge).join('');
+
+    expect(savedText).toContain(typedText);
+    expect(savedText.replace(typedText, '')).toBe('onetwotail');
+};
+
 const typeQuote = async (text: string) => {
     const contentEditable = await getContentEditable();
     const quote = contentEditable.querySelector('blockquote');
@@ -90,13 +123,14 @@ describe('Quote Block', () => {
         vi.unstubAllGlobals();
     });
 
-    it('should render a quotation mark and clear the blockquote border and padding', () => {
+    it('should render a quotation mark, clear the blockquote border and padding, and reset the editor container', () => {
         renderQuoteBlock();
 
         expect(getQuoteBlock().querySelectorAll('svg')).toHaveLength(1);
         expect(screen.getByTestId(QUOTE_BLOCK_AUTHOR_TEST_ID).querySelector('blockquote')).toHaveClass(
             '[&_blockquote]:tw-border-s-0',
-            '[&_blockquote]:tw-ps-0'
+            '[&_blockquote]:tw-ps-0',
+            '[&>div]:!tw-@container-normal'
         );
     });
 
@@ -269,6 +303,47 @@ describe('Quote Block', () => {
 
         await waitFor(() => {
             expectLegacySlateChildrenSave(appBridge, [{ text: 'a' }, markedLeaf]);
+        });
+    });
+
+    it('should keep every stored list item when the author tabs into the editor and types', async () => {
+        const { appBridge } = renderQuoteBlock({
+            blockSettings: { content: LEGACY_LIST_CONTENT },
+            editorState: true,
+        });
+
+        await screen.findByRole('textbox', { name: 'Quote' });
+        await userEvent.tab();
+        await userEvent.keyboard('Z');
+        // happy-dom places no caret on Tab focus, so only the click-typed '!' is sure to force a save
+        await typeQuote('!');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            const savedText = getSavedLeafTexts(appBridge).join('');
+
+            expect(savedText).toContain('!');
+            expect(savedText.replace('Z', '').replace('!', '')).toBe('onetwotail');
+        });
+    });
+
+    it('should keep every stored list item when the author types into the first block', async () => {
+        const { appBridge } = renderQuoteBlock({
+            blockSettings: { content: LEGACY_LIST_CONTENT },
+            editorState: true,
+        });
+
+        const firstBlock = (await getContentEditable()).firstElementChild;
+
+        if (!(firstBlock instanceof HTMLElement)) {
+            throw new Error('Expected first block element');
+        }
+
+        await userEvent.type(firstBlock, 'Z');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expectListTextKept(appBridge, 'Z');
         });
     });
 
