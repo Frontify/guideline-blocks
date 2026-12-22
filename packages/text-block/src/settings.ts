@@ -1,9 +1,11 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { defineSettings, getGutterSettings } from '@frontify/guideline-blocks-settings';
-import { withSchemaDefaults } from '@frontify/guideline-blocks-shared';
+import { getSettingsDefaults, withSchemaDefaults } from '@frontify/guideline-blocks-shared';
 
 import manifest from '../manifest.json';
+
+import { type Settings } from './types';
 
 export const PLACEHOLDER = 'Your text here';
 const CUSTOM_GUTTER_ID = 'columnGutterCustom';
@@ -45,3 +47,5 @@ const settingsStructure = defineSettings({
 });
 
 export const settings = withSchemaDefaults(manifest, settingsStructure);
+
+export const DEFAULTS = getSettingsDefaults<Settings, typeof manifest>(manifest);
