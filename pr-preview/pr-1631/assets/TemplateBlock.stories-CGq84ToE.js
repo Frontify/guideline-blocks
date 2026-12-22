@@ -1,0 +1,582 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{n as t}from"./iframe-D1Mwbv7p.js";import{t as n}from"./react-DA86PoLR.js";import{$i as r,An as i,At as a,C as o,Cn as s,E as c,Ea as l,En as u,Er as d,Et as f,Fa as p,Ft as m,Gt as h,Hi as g,I as _,It as v,J as y,Jt as b,Kt as x,La as S,Lt as C,Ma as w,Mt as T,Nt as E,Pa as ee,Pt as te,Qi as ne,Ra as re,Rt as ie,Sn as ae,St as oe,T as se,Tn as D,Ui as ce,Xt as le,Yt as O,_a as ue,_r as k,a as A,br as de,c as j,ct as M,d as et,dn as tt,fi as nt,fn as rt,g as it,ga as at,i as ot,j as st,jr as ct,jt as lt,ka as ut,kt as dt,l as en,n as tn,o as nn,ot as rn,pi as an,pn as on,pr as sn,pt as cn,q as ln,qt as un,r as dn,s as er,t as tr,u as N,un as nr,va as rr,wa as ir}from"./StyleProvider-C5dH_acW.js";import{n as ar,t as or}from"./fondue-icons321-ZIYH0ed-.js";import{a as sr,c as cr,l as lr,n as ur,s as dr,t as ei}from"./ResponsiveImage-D7SmV6xa.js";import{n as ti,t as ni}from"./fondue-components37-DL-aE3o3.js";import{n as ri,t as ii}from"./useImageContainer-yIFZsq70.js";import{n as ai,r as oi,t as si}from"./settingsDefaults-BbMVxU44.js";var ci;function li(){return(li=e((()=>{at(),ci=ue(`ArrowSync`,[[`path`,{fill:`currentColor`,"fill-rule":`evenodd`,d:`M13.54 6.221c-3.243-.869-6.234.952-7.116 4.243l-.01.036h2.8a.75.75 0 010 1.5H4V6.75a.75.75 0 011.5 0v1.9c1.503-3.15 4.846-4.837 8.429-3.877a7.6 7.6 0 013.395 1.932.75.75 0 11-1.056 1.065 6.1 6.1 0 00-2.727-1.549m-3.074 11.562c3.243.87 6.234-.951 7.116-4.243l.01-.036h-2.8a.75.75 0 010-1.5h5.214v5.25a.75.75 0 01-1.5 0v-1.9c-1.503 3.15-4.846 4.838-8.429 3.878a7.6 7.6 0 01-3.395-1.933.75.75 0 111.056-1.065 6.1 6.1 0 002.728 1.549`,"clip-rule":`evenodd`}]])})))()}var P;function ui(){return(ui=e((()=>{P=`template`})))()}var F,I,L,R,z,di,ea,ta,na,ra,ia,aa,oa,sa,ca,la,B;function V(){return(V=e((()=>{N(),F=function(e){return e.None=`none`,e.Template=`template`,e.Custom=`custom`,e}({}),I=function(e){return e.Bottom=`bottom`,e.Top=`top`,e.Right=`right`,e.Left=`left`,e}({}),L=function(e){return e.Start=`start`,e.Center=`center`,e.End=`end`,e}({}),R=function(e){return e.OneQuarter=`25`,e.OneThird=`33.3333`,e.OneHalf=`50`,e.TwoThirds=`66.6666`,e.ThreeQuarters=`75`,e}({}),z=function(e){return e.Auto=`auto`,e.Small=`small`,e.Medium=`medium`,e.Large=`large`,e}({}),di={bottom:`tw-flex-col`,top:`tw-flex-col-reverse`,right:`tw-flex-col @sm:tw-flex-row`,left:`tw-flex-col-reverse @sm:tw-flex-row-reverse`},ea={start:`lg:tw-items-start`,center:`lg:tw-items-center`,end:`lg:tw-items-end`},ta={start:`lg:tw-text-left`,center:`lg:tw-text-center`,end:`lg:tw-text-right`},na={start:`lg:tw-self-start`,center:`lg:tw-self-center`,end:`lg:tw-self-end`},ra={25:`lg:tw-basis-1/4`,"33.3333":`lg:tw-basis-1/3`,50:`lg:tw-basis-1/2`,"66.6666":`lg:tw-basis-2/3`,75:`lg:tw-basis-3/4`},ia={25:`lg:tw-basis-3/4`,"33.3333":`lg:tw-basis-2/3`,50:`lg:tw-basis-1/2`,"66.6666":`lg:tw-basis-1/3`,75:`lg:tw-basis-1/4`},aa={auto:`auto`,small:`240px`,medium:`480px`,large:`640px`},oa=function(e){return e.Fit=`fit`,e.Fill=`fill`,e}({}),sa={fit:`tw-object-contain`,fill:`tw-object-cover`},ca={start:`left`,center:`center`,end:`right`},la={[sn.None]:`0px`,[sn.Small]:`10px`,[sn.Medium]:`20px`,[sn.Large]:`30px`},B=function(e){return e.Simple=`simple`,e.Advanced=`advanced`,e}({})})))()}var ua,da,eo;function to(){return(to=e((()=>{ua=`clmg9pqj300010our91kww0h2`,da={type:`object`,$schema:`https://json-schema.org/draft/2020-12/schema`,$defs:{color:{type:[`null`,`object`],required:[`red`,`green`,`blue`],additionalProperties:!1,properties:{red:{type:`integer`,minimum:0,maximum:255,"frontify-api-read":!0,"frontify-api-write":!0},green:{type:`integer`,minimum:0,maximum:255,"frontify-api-read":!0,"frontify-api-write":!0},blue:{type:`integer`,minimum:0,maximum:255,"frontify-api-read":!0,"frontify-api-write":!0},alpha:{type:`number`,minimum:0,maximum:1,"frontify-api-read":!0,"frontify-api-write":!0},name:{type:`string`,"frontify-api-read":!0,"frontify-api-write":!0}}},borderStyle:{type:`string`,enum:[`Solid`,`Dotted`,`Dashed`],"frontify-api-read":!0,"frontify-api-write":!0},sizeChoice:{type:`string`,enum:[`None`,`Small`,`Medium`,`Large`],"frontify-api-read":!0,"frontify-api-write":!0},pixelValue:{type:`string`,pattern:`^[0-9]+px$`,"frontify-api-read":!0,"frontify-api-write":!0},anchoring:{type:`string`,enum:[`start`,`center`,`end`],"frontify-api-read":!0,"frontify-api-write":!0}},required:[`preview`,`templateEditing`,`hasPageCount`,`hasCustomPaddingValue_blockCard`,`paddingChoice_blockCard`,`textPositioning`,`textRatio`,`textAnchoringVertical`,`textAnchoringHorizontal`,`isPreviewHeightCustom`,`previewHeightSimple`,`previewDisplay`,`buttonStyle`,`hasBackground`,`hasBorder_blockCard`,`borderStyle_blockCard`,`borderWidth_blockCard`,`hasRadius_blockCard`,`radiusChoice_blockCard`,`hasBackgroundTemplatePreview`,`hasBorder_templatePreview`,`borderStyle_templatePreview`,`borderWidth_templatePreview`,`hasRadius_templatePreview`,`radiusChoice_templatePreview`],additionalProperties:!1,properties:{title:{type:`string`,"frontify-type":`fondueRte`,"frontify-serializable":!0,"frontify-serialization-index":1,"frontify-translatable":!0,"frontify-api-read":!0,"frontify-api-write":!0},description:{type:`string`,"frontify-type":`fondueRte`,"frontify-serializable":!0,"frontify-serialization-index":2,"frontify-translatable":!0,"frontify-api-read":!0,"frontify-api-write":!0},buttonText:{type:`string`,"frontify-type":`fondueRte`,"frontify-translatable":!0,"frontify-api-read":!0,"frontify-api-write":!0},altText:{type:`string`,"frontify-api-read":!0,"frontify-api-write":!0},preview:{type:`string`,enum:[`none`,`template`,`custom`],default:`template`,"frontify-translatable":!0,"frontify-machine-translatable":!1,"frontify-api-read":!0,"frontify-api-write":!0},templateEditing:{type:`string`,enum:[`simple`,`advanced`],default:`advanced`,"frontify-translatable":!0,"frontify-machine-translatable":!1,"frontify-api-read":!0,"frontify-api-write":!0},hasPageCount:{type:`boolean`,default:!1,"frontify-api-read":!0,"frontify-api-write":!0},hasCustomPaddingValue_blockCard:{type:`boolean`,default:!1,"frontify-api-read":!0,"frontify-api-write":!0},paddingChoice_blockCard:{$ref:`#/$defs/sizeChoice`,default:`Small`},paddingValue_blockCard:{$ref:`#/$defs/pixelValue`},textPositioning:{type:`string`,enum:[`bottom`,`top`,`right`,`left`],default:`right`,"frontify-api-read":!0,"frontify-api-write":!0},textRatio:{type:`string`,enum:[`25`,`33.3333`,`50`,`66.6666`,`75`],default:`50`,"frontify-api-read":!0,"frontify-api-write":!0},textAnchoringVertical:{$ref:`#/$defs/anchoring`,default:`start`},textAnchoringHorizontal:{$ref:`#/$defs/anchoring`,default:`start`},isPreviewHeightCustom:{type:`boolean`,default:!1,"frontify-api-read":!0,"frontify-api-write":!0},previewHeightCustom:{type:`string`,pattern:`^([0-9]+px|auto)$`,"frontify-api-read":!0,"frontify-api-write":!0},previewHeightSimple:{type:`string`,enum:[`auto`,`small`,`medium`,`large`],default:`auto`,"frontify-api-read":!0,"frontify-api-write":!0},previewDisplay:{type:`string`,enum:[`fit`,`fill`],default:`fit`,"frontify-api-read":!0,"frontify-api-write":!0},previewImageAnchoring:{$ref:`#/$defs/anchoring`,default:`center`},buttonStyle:{type:`string`,enum:[`primary`,`secondary`,`tertiary`],default:`primary`,"frontify-api-read":!0,"frontify-api-write":!0},hasBackground:{type:`boolean`,default:!0,"frontify-api-read":!0,"frontify-api-write":!0},backgroundColor:{$ref:`#/$defs/color`,default:{red:255,green:255,blue:255,alpha:0}},hasBorder_blockCard:{type:`boolean`,default:!0,"frontify-api-read":!0,"frontify-api-write":!0},borderStyle_blockCard:{$ref:`#/$defs/borderStyle`,default:`Solid`},borderWidth_blockCard:{$ref:`#/$defs/pixelValue`,default:`1px`},borderColor_blockCard:{$ref:`#/$defs/color`,default:{red:234,green:235,blue:235,alpha:1}},hasRadius_blockCard:{type:`boolean`,default:!1,"frontify-api-read":!0,"frontify-api-write":!0},radiusChoice_blockCard:{$ref:`#/$defs/sizeChoice`,default:`None`},radiusValue_blockCard:{$ref:`#/$defs/pixelValue`},hasBackgroundTemplatePreview:{type:`boolean`,default:!0,"frontify-api-read":!0,"frontify-api-write":!0},backgroundColorTemplatePreview:{$ref:`#/$defs/color`,default:{red:255,green:255,blue:255,alpha:0}},hasBorder_templatePreview:{type:`boolean`,default:!0,"frontify-api-read":!0,"frontify-api-write":!0},borderStyle_templatePreview:{$ref:`#/$defs/borderStyle`,default:`Solid`},borderWidth_templatePreview:{$ref:`#/$defs/pixelValue`,default:`1px`},borderColor_templatePreview:{$ref:`#/$defs/color`,default:{red:234,green:235,blue:235,alpha:1}},hasRadius_templatePreview:{type:`boolean`,default:!1,"frontify-api-read":!0,"frontify-api-write":!0},radiusChoice_templatePreview:{$ref:`#/$defs/sizeChoice`,default:`None`},radiusValue_templatePreview:{$ref:`#/$defs/pixelValue`}}},eo={appId:ua,settingsSchema:da}})))()}var H,no,ro;function U(){return(U=e((()=>{w(),N(),ai(),to(),ui(),V(),H=si(eo),no=et({main:[],basics:[{id:P,type:`templateInput`,label:`Template`,showForTranslations:!0},{id:`hasPageCount`,type:`switch`,label:`Show page count`,info:`Show or hide the page count indicator`},{id:`preview`,type:`slider`,label:`Preview`,choices:[{label:`Template`,value:F.Template},{label:`Custom`,value:F.Custom},{label:`None`,value:F.None}],showForTranslations:!0},{id:`previewCustom`,type:`assetInput`,size:`small`,extensions:ee.Images,label:`Custom Preview`,show:e=>e.getBlock(`preview`)?.value===F.Custom,showForTranslations:!0},{id:`templateEditingHeading`,type:`sectionHeading`,blocks:[{id:`templateEditing`,label:`Template editing`,info:`Choose how users can make changes to the template.`,type:`slider`,choices:[{label:`Simple`,value:B.Simple},{label:`Advanced`,value:B.Advanced}],showForTranslations:!0},{id:`templateEditingNotificationSimple`,type:`notification`,text:`Users can only make changes by selecting and editing fields in the settings panel without approvals.`,show:e=>e.getBlock(`templateEditing`)?.value===B.Simple,styles:{type:y.Info},showForTranslations:!0},{id:`templateEditingNotificationAdvanced`,type:`notification`,text:`Users can select layers and edit text directly.`,show:e=>e.getBlock(`templateEditing`)?.value===B.Advanced,styles:{type:y.Info},showForTranslations:!0}]}],layout:[{id:`cardLayoutHeading`,type:`sectionHeading`,label:`Card`,blocks:[it({id:`blockCard`,paddingStyleMap:la})]},{id:`textLayoutHeading`,type:`sectionHeading`,label:`Text`,show:e=>e.getBlock(`preview`)?.value!==F.None,blocks:[{id:`textPositioning`,label:`Positioning`,type:`slider`,info:`Where the UI elements are in relation to one another. Some settings won't apply if the container is too narrow.`,choices:[{value:I.Bottom,icon:`MediaObjectTextBottom`},{value:I.Top,icon:`MediaObjectTextTop`},{value:I.Right,icon:`MediaObjectTextRight`},{value:I.Left,icon:`MediaObjectTextLeft`}]},{id:`textRatio`,label:`Ratio`,type:`slider`,info:`The text to image width ratio. Some settings won't apply if the container is too narrow.`,show:e=>{let t=e.getBlock(`textPositioning`)?.value;return t===I.Right||t===I.Left},choices:[{value:R.OneQuarter,icon:`MediaObjectRatio3To1`},{value:R.OneThird,icon:`MediaObjectRatio2To1`},{value:R.OneHalf,icon:`MediaObjectRatio1To1`},{value:R.TwoThirds,icon:`MediaObjectRatio1To2`},{value:R.ThreeQuarters,icon:`MediaObjectRatio1To3`}]},{id:`textAnchoringVertical`,type:`slider`,label:`Vertical alignment`,show:e=>{let t=e.getBlock(`textPositioning`)?.value;return t===I.Right||t===I.Left},choices:[{value:L.Start,icon:`ArrowAlignUp`},{value:L.Center,icon:`ArrowAlignHorizontalCentre`},{value:L.End,icon:`ArrowAlignDown`}]},{id:`textAnchoringHorizontal`,type:`slider`,label:`Horizontal alignment`,show:e=>{let t=e.getBlock(`textPositioning`)?.value;return t===I.Top||t===I.Bottom},choices:[{value:L.Start,icon:`ArrowAlignLeft`},{value:L.Center,icon:`ArrowAlignVerticalCentre`},{value:L.End,icon:`ArrowAlignRight`}]}]},{id:`previewLayoutHeading`,type:`sectionHeading`,label:`Preview`,show:e=>e.getBlock(`preview`)?.value!==F.None,blocks:[{id:`isPreviewHeightCustom`,type:`switch`,label:`Height`,switchLabel:`Custom`,info:`Determines the preview height.`,onChange:e=>{c(e,`previewHeightSimple`,`previewHeightCustom`,aa)},on:[{id:`previewHeightCustom`,type:`input`,placeholder:`e.g. 50px`,clearable:!0,rules:[_,st(10)],onChange:e=>{ln(e,`previewHeightCustom`)}}],off:[{id:`previewHeightSimple`,type:`slider`,choices:[{value:z.Auto,label:`Auto`},{value:z.Small,label:`S`},{value:z.Medium,label:`M`},{value:z.Large,label:`L`}]}]},{id:`previewDisplay`,type:`slider`,label:`Display`,show:e=>e.getBlock(`previewHeightSimple`)?.value!==z.Auto,choices:[{value:oa.Fit,label:`Fit`},{value:oa.Fill,label:`Fill`}]},{id:`previewImageAnchoring`,type:`slider`,label:`Image anchoring`,show:e=>e.getBlock(`previewHeightSimple`)?.value!==z.Auto&&e.getBlock(`previewDisplay`)?.value===oa.Fit,choices:[{value:L.Start,icon:`ArrowAlignLeft`},{value:L.Center,icon:`ArrowAlignVerticalCentre`},{value:L.End,icon:`ArrowAlignRight`}]}]}],style:[{id:`buttonStyleHeading`,type:`sectionHeading`,label:`Button`,blocks:[{id:`buttonStyle`,type:`dropdown`,size:`small`,label:`Style`,choices:[{label:`Primary`,value:`primary`},{label:`Secondary`,value:`secondary`},{label:`Tertiary`,value:`tertiary`}]}]},{id:`cardStyleHeading`,type:`sectionHeading`,label:`Card`,blocks:[{...rn()},{...se({id:`blockCard`})},{...o({id:`blockCard`}),show:e=>e.getBlock(`hasBackground`)?.value===!0||e.getBlock(`hasBorder_blockCard`)?.value===!0,onChange:e=>e.setBlockValue(`radiusValue_blockCard`,k[e.getBlock(`radiusChoice_blockCard`)?.value])}]},{id:`previewStyleHeading`,type:`sectionHeading`,label:`Preview`,show:e=>e.getBlock(`preview`)?.value!==F.None,blocks:[{...rn({id:`TemplatePreview`})},{...se({id:`templatePreview`})},{...o({id:`templatePreview`}),onChange:e=>e.setBlockValue(`radiusValue_templatePreview`,k[e.getBlock(`radiusChoice_templatePreview`)?.value])}]}]}),ro=oi(eo,no)})))()}var io,ao;function oo(){return(oo=e((()=>{io=`template-block`,ao={scope:io}})))()}var W,so;function co(){return(co=e((()=>{ne(),W=t(),so=({errorMessage:e})=>W.jsxs(`span`,{"aria-live":`polite`,className:`tw-p-5 tw-flex tw-gap-4 tw-mb-4 tw-items-center tw-rounded-sm tw-transition-opacity tw-ease-in-out tw-bg-container-error tw-text-container-error-on-error-container`,children:[W.jsx(`span`,{children:W.jsx(r,{size:16})}),e]}),so.__docgenInfo={description:``,methods:[],displayName:`AlertError`,props:{errorMessage:{required:!0,tsType:{name:`string`},description:``}}}})))()}var lo,uo,es,ts;function ns(){return(ns=e((()=>{le(),N(),lo=n(),V(),uo=t(),es=new O({noToolbar:!0}).setPlugin(),ts=({blockSettings:e,isEditing:t,isDisabled:n,updateBlockSettings:r,handleNewPublication:i})=>{let[o,s]=lo.useState(!1),{buttonText:c,preview:l,buttonStyle:d}=e,f=lo.useCallback(e=>r({buttonText:e}),[r]),p=l===F.None?`!tw-m-0`:`!tw-mb-0`,m=(()=>{switch(d){case`primary`:return a.buttonPrimary;case`secondary`:return a.buttonSecondary;case`tertiary`:return a.buttonTertiary;default:return a.buttonPrimary}})();return uo.jsx(`button`,{type:`button`,"data-test-id":`cta-button`,disabled:n,onClick:t?void 0:i,onMouseEnter:()=>s(!0),onMouseLeave:()=>s(!1),className:`disabled:tw-opacity-50 ${p} [&>div]:!tw-@container-normal tw-max-w-full`,style:{...m,...o?m?.hover:null},children:uo.jsx(oe,{value:u(c)?c:D(`p`,`Use this Template`),isEditing:t,plugins:es,onTextChange:f})})},ts.__docgenInfo={description:``,methods:[],displayName:`CtaButton`,props:{blockSettings:{required:!0,tsType:{name:`signature`,type:`object`,raw:`{
+    title: string;
+    description: string;
+
+    // Basics
+    templateEditing: TemplateEditing;
+    preview: PreviewType;
+    previewCustom?: Asset;
+    buttonText?: string;
+    altText?: string;
+
+    // Layout
+    hasCustomPaddingValue_blockCard: boolean;
+    paddingValue_blockCard: string;
+    paddingChoice_blockCard: Padding;
+
+    textPositioning: TextPositioningType;
+
+    textRatio: TextRatioType;
+
+    textAnchoringHorizontal: AnchoringType;
+    textAnchoringVertical: AnchoringType;
+
+    hasPageCount: boolean;
+
+    isPreviewHeightCustom: boolean;
+    previewHeightCustom?: string;
+    previewHeightSimple: PreviewHeightType;
+
+    previewDisplay: PreviewDisplayType;
+
+    previewImageAnchoring?: AnchoringType;
+
+    // Style
+    buttonStyle: RichTextButtonStyle;
+
+    hasBackground: boolean;
+    backgroundColor: Color | null;
+
+    hasBorder_blockCard: boolean;
+    borderWidth_blockCard: string;
+    borderStyle_blockCard: BorderStyle;
+    borderColor_blockCard: Color | null;
+
+    hasRadius_blockCard: boolean;
+    radiusValue_blockCard: string;
+    radiusChoice_blockCard: Radius;
+
+    hasBackgroundTemplatePreview: boolean;
+    backgroundColorTemplatePreview: Color | null;
+
+    hasBorder_templatePreview: boolean;
+    borderWidth_templatePreview: string;
+    borderStyle_templatePreview: BorderStyle;
+    borderColor_templatePreview: Color | null;
+
+    hasRadius_templatePreview: boolean;
+    radiusValue_templatePreview: string;
+    radiusChoice_templatePreview: Radius;
+}`,signature:{properties:[{key:`title`,value:{name:`string`,required:!0}},{key:`description`,value:{name:`string`,required:!0}},{key:`templateEditing`,value:{name:`TemplateEditing`,required:!0}},{key:`preview`,value:{name:`PreviewType`,required:!0}},{key:`previewCustom`,value:{name:`Asset`,required:!1}},{key:`buttonText`,value:{name:`string`,required:!1}},{key:`altText`,value:{name:`string`,required:!1}},{key:`hasCustomPaddingValue_blockCard`,value:{name:`boolean`,required:!0}},{key:`paddingValue_blockCard`,value:{name:`string`,required:!0}},{key:`paddingChoice_blockCard`,value:{name:`Padding`,required:!0}},{key:`textPositioning`,value:{name:`TextPositioningType`,required:!0}},{key:`textRatio`,value:{name:`TextRatioType`,required:!0}},{key:`textAnchoringHorizontal`,value:{name:`AnchoringType`,required:!0}},{key:`textAnchoringVertical`,value:{name:`AnchoringType`,required:!0}},{key:`hasPageCount`,value:{name:`boolean`,required:!0}},{key:`isPreviewHeightCustom`,value:{name:`boolean`,required:!0}},{key:`previewHeightCustom`,value:{name:`string`,required:!1}},{key:`previewHeightSimple`,value:{name:`PreviewHeightType`,required:!0}},{key:`previewDisplay`,value:{name:`PreviewDisplayType`,required:!0}},{key:`previewImageAnchoring`,value:{name:`AnchoringType`,required:!1}},{key:`buttonStyle`,value:{name:`RichTextButtonStyle`,required:!0}},{key:`hasBackground`,value:{name:`boolean`,required:!0}},{key:`backgroundColor`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_blockCard`,value:{name:`boolean`,required:!0}},{key:`borderWidth_blockCard`,value:{name:`string`,required:!0}},{key:`borderStyle_blockCard`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_blockCard`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_blockCard`,value:{name:`boolean`,required:!0}},{key:`radiusValue_blockCard`,value:{name:`string`,required:!0}},{key:`radiusChoice_blockCard`,value:{name:`Radius`,required:!0}},{key:`hasBackgroundTemplatePreview`,value:{name:`boolean`,required:!0}},{key:`backgroundColorTemplatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_templatePreview`,value:{name:`boolean`,required:!0}},{key:`borderWidth_templatePreview`,value:{name:`string`,required:!0}},{key:`borderStyle_templatePreview`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_templatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_templatePreview`,value:{name:`boolean`,required:!0}},{key:`radiusValue_templatePreview`,value:{name:`string`,required:!0}},{key:`radiusChoice_templatePreview`,value:{name:`Radius`,required:!0}}]}},description:``},isEditing:{required:!0,tsType:{name:`boolean`},description:``},isDisabled:{required:!0,tsType:{name:`boolean`},description:``},updateBlockSettings:{required:!0,tsType:{name:`signature`,type:`function`,raw:`(newSettings: Partial<Settings>) => Promise<void>`,signature:{arguments:[{type:{name:`Partial`,elements:[{name:`signature`,type:`object`,raw:`{
+    title: string;
+    description: string;
+
+    // Basics
+    templateEditing: TemplateEditing;
+    preview: PreviewType;
+    previewCustom?: Asset;
+    buttonText?: string;
+    altText?: string;
+
+    // Layout
+    hasCustomPaddingValue_blockCard: boolean;
+    paddingValue_blockCard: string;
+    paddingChoice_blockCard: Padding;
+
+    textPositioning: TextPositioningType;
+
+    textRatio: TextRatioType;
+
+    textAnchoringHorizontal: AnchoringType;
+    textAnchoringVertical: AnchoringType;
+
+    hasPageCount: boolean;
+
+    isPreviewHeightCustom: boolean;
+    previewHeightCustom?: string;
+    previewHeightSimple: PreviewHeightType;
+
+    previewDisplay: PreviewDisplayType;
+
+    previewImageAnchoring?: AnchoringType;
+
+    // Style
+    buttonStyle: RichTextButtonStyle;
+
+    hasBackground: boolean;
+    backgroundColor: Color | null;
+
+    hasBorder_blockCard: boolean;
+    borderWidth_blockCard: string;
+    borderStyle_blockCard: BorderStyle;
+    borderColor_blockCard: Color | null;
+
+    hasRadius_blockCard: boolean;
+    radiusValue_blockCard: string;
+    radiusChoice_blockCard: Radius;
+
+    hasBackgroundTemplatePreview: boolean;
+    backgroundColorTemplatePreview: Color | null;
+
+    hasBorder_templatePreview: boolean;
+    borderWidth_templatePreview: string;
+    borderStyle_templatePreview: BorderStyle;
+    borderColor_templatePreview: Color | null;
+
+    hasRadius_templatePreview: boolean;
+    radiusValue_templatePreview: string;
+    radiusChoice_templatePreview: Radius;
+}`,signature:{properties:[{key:`title`,value:{name:`string`,required:!0}},{key:`description`,value:{name:`string`,required:!0}},{key:`templateEditing`,value:{name:`TemplateEditing`,required:!0}},{key:`preview`,value:{name:`PreviewType`,required:!0}},{key:`previewCustom`,value:{name:`Asset`,required:!1}},{key:`buttonText`,value:{name:`string`,required:!1}},{key:`altText`,value:{name:`string`,required:!1}},{key:`hasCustomPaddingValue_blockCard`,value:{name:`boolean`,required:!0}},{key:`paddingValue_blockCard`,value:{name:`string`,required:!0}},{key:`paddingChoice_blockCard`,value:{name:`Padding`,required:!0}},{key:`textPositioning`,value:{name:`TextPositioningType`,required:!0}},{key:`textRatio`,value:{name:`TextRatioType`,required:!0}},{key:`textAnchoringHorizontal`,value:{name:`AnchoringType`,required:!0}},{key:`textAnchoringVertical`,value:{name:`AnchoringType`,required:!0}},{key:`hasPageCount`,value:{name:`boolean`,required:!0}},{key:`isPreviewHeightCustom`,value:{name:`boolean`,required:!0}},{key:`previewHeightCustom`,value:{name:`string`,required:!1}},{key:`previewHeightSimple`,value:{name:`PreviewHeightType`,required:!0}},{key:`previewDisplay`,value:{name:`PreviewDisplayType`,required:!0}},{key:`previewImageAnchoring`,value:{name:`AnchoringType`,required:!1}},{key:`buttonStyle`,value:{name:`RichTextButtonStyle`,required:!0}},{key:`hasBackground`,value:{name:`boolean`,required:!0}},{key:`backgroundColor`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_blockCard`,value:{name:`boolean`,required:!0}},{key:`borderWidth_blockCard`,value:{name:`string`,required:!0}},{key:`borderStyle_blockCard`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_blockCard`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_blockCard`,value:{name:`boolean`,required:!0}},{key:`radiusValue_blockCard`,value:{name:`string`,required:!0}},{key:`radiusChoice_blockCard`,value:{name:`Radius`,required:!0}},{key:`hasBackgroundTemplatePreview`,value:{name:`boolean`,required:!0}},{key:`backgroundColorTemplatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_templatePreview`,value:{name:`boolean`,required:!0}},{key:`borderWidth_templatePreview`,value:{name:`string`,required:!0}},{key:`borderStyle_templatePreview`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_templatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_templatePreview`,value:{name:`boolean`,required:!0}},{key:`radiusValue_templatePreview`,value:{name:`string`,required:!0}},{key:`radiusChoice_templatePreview`,value:{name:`Radius`,required:!0}}]}}],raw:`Partial<Settings>`},name:`newSettings`}],return:{name:`Promise`,elements:[{name:`void`}],raw:`Promise<void>`}}},description:``},handleNewPublication:{required:!0,tsType:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}}},description:``}}}})))()}var rs,G,is;function as(){return(as=e((()=>{w(),li(),lr(),g(),ae(),N(),dr(),ur(),ii(),rs=n(),V(),G=t(),is=({appBridge:e,blockSettings:t,template:n,previewCustom:r,updateBlockSettings:a,onOpenTemplateChooser:o,handleDeleteCustomPreview:c})=>{let l=S(e),{preview:u,previewImageAnchoring:d,previewDisplay:f}=t,p=u===F.Custom&&r,m=p?r:n&&{previewUrl:n.previewUrl,genericUrl:n.previewUrl,originUrl:n.previewUrl,extension:``,width:null,height:null},{containerWidth:h,setContainerRef:g}=ri(),_=t.altText??`Template preview`,v=s([`tw-relative tw-w-full tw-h-full`,sa[f]]),y={objectPosition:d?ca[d]:`center`},[b,x]=rs.useState(!1),[C,w]=rs.useState(t.altText),[T,E]=rs.useState(!1);return G.jsxs(G.Fragment,{children:[G.jsx(`span`,{ref:g,className:`tw-block tw-w-full tw-h-full`,onMouseEnter:()=>E(!0),onMouseLeave:()=>E(!1),children:m&&G.jsx(ei,{image:m,containerWidth:h,alt:_,className:v,style:y,testId:`preview-img`})}),l&&G.jsx(`div`,{className:`tw-absolute tw-top-5 tw-right-0 tw-flex tw-justify-end tw-pt-3 tw-mx-3`,children:G.jsx(i,{shouldBeShown:T||b,toolbarItems:[{type:`menu`,items:(()=>{let e=[{title:`Set alt text`,onClick:()=>x(!0),icon:G.jsx(cr,{size:20})},{title:`Replace template`,onClick:o,icon:G.jsx(ci,{size:16})}];return p&&e.push({title:`Delete custom preview`,onClick:()=>c(r.id),style:`danger`,icon:G.jsx(ce,{size:16})}),[e]})()}],children:G.jsx(sr,{setShowAltTextMenu:x,showAltTextMenu:b,setLocalAltText:w,defaultAltText:t.altText,onSave:()=>a({altText:C||void 0}),localAltText:C})})})]})},is.__docgenInfo={description:``,methods:[],displayName:`PreviewImage`,props:{appBridge:{required:!0,tsType:{name:`AppBridgeBlock`},description:``},blockSettings:{required:!0,tsType:{name:`signature`,type:`object`,raw:`{
+    title: string;
+    description: string;
+
+    // Basics
+    templateEditing: TemplateEditing;
+    preview: PreviewType;
+    previewCustom?: Asset;
+    buttonText?: string;
+    altText?: string;
+
+    // Layout
+    hasCustomPaddingValue_blockCard: boolean;
+    paddingValue_blockCard: string;
+    paddingChoice_blockCard: Padding;
+
+    textPositioning: TextPositioningType;
+
+    textRatio: TextRatioType;
+
+    textAnchoringHorizontal: AnchoringType;
+    textAnchoringVertical: AnchoringType;
+
+    hasPageCount: boolean;
+
+    isPreviewHeightCustom: boolean;
+    previewHeightCustom?: string;
+    previewHeightSimple: PreviewHeightType;
+
+    previewDisplay: PreviewDisplayType;
+
+    previewImageAnchoring?: AnchoringType;
+
+    // Style
+    buttonStyle: RichTextButtonStyle;
+
+    hasBackground: boolean;
+    backgroundColor: Color | null;
+
+    hasBorder_blockCard: boolean;
+    borderWidth_blockCard: string;
+    borderStyle_blockCard: BorderStyle;
+    borderColor_blockCard: Color | null;
+
+    hasRadius_blockCard: boolean;
+    radiusValue_blockCard: string;
+    radiusChoice_blockCard: Radius;
+
+    hasBackgroundTemplatePreview: boolean;
+    backgroundColorTemplatePreview: Color | null;
+
+    hasBorder_templatePreview: boolean;
+    borderWidth_templatePreview: string;
+    borderStyle_templatePreview: BorderStyle;
+    borderColor_templatePreview: Color | null;
+
+    hasRadius_templatePreview: boolean;
+    radiusValue_templatePreview: string;
+    radiusChoice_templatePreview: Radius;
+}`,signature:{properties:[{key:`title`,value:{name:`string`,required:!0}},{key:`description`,value:{name:`string`,required:!0}},{key:`templateEditing`,value:{name:`TemplateEditing`,required:!0}},{key:`preview`,value:{name:`PreviewType`,required:!0}},{key:`previewCustom`,value:{name:`Asset`,required:!1}},{key:`buttonText`,value:{name:`string`,required:!1}},{key:`altText`,value:{name:`string`,required:!1}},{key:`hasCustomPaddingValue_blockCard`,value:{name:`boolean`,required:!0}},{key:`paddingValue_blockCard`,value:{name:`string`,required:!0}},{key:`paddingChoice_blockCard`,value:{name:`Padding`,required:!0}},{key:`textPositioning`,value:{name:`TextPositioningType`,required:!0}},{key:`textRatio`,value:{name:`TextRatioType`,required:!0}},{key:`textAnchoringHorizontal`,value:{name:`AnchoringType`,required:!0}},{key:`textAnchoringVertical`,value:{name:`AnchoringType`,required:!0}},{key:`hasPageCount`,value:{name:`boolean`,required:!0}},{key:`isPreviewHeightCustom`,value:{name:`boolean`,required:!0}},{key:`previewHeightCustom`,value:{name:`string`,required:!1}},{key:`previewHeightSimple`,value:{name:`PreviewHeightType`,required:!0}},{key:`previewDisplay`,value:{name:`PreviewDisplayType`,required:!0}},{key:`previewImageAnchoring`,value:{name:`AnchoringType`,required:!1}},{key:`buttonStyle`,value:{name:`RichTextButtonStyle`,required:!0}},{key:`hasBackground`,value:{name:`boolean`,required:!0}},{key:`backgroundColor`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_blockCard`,value:{name:`boolean`,required:!0}},{key:`borderWidth_blockCard`,value:{name:`string`,required:!0}},{key:`borderStyle_blockCard`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_blockCard`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_blockCard`,value:{name:`boolean`,required:!0}},{key:`radiusValue_blockCard`,value:{name:`string`,required:!0}},{key:`radiusChoice_blockCard`,value:{name:`Radius`,required:!0}},{key:`hasBackgroundTemplatePreview`,value:{name:`boolean`,required:!0}},{key:`backgroundColorTemplatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_templatePreview`,value:{name:`boolean`,required:!0}},{key:`borderWidth_templatePreview`,value:{name:`string`,required:!0}},{key:`borderStyle_templatePreview`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_templatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_templatePreview`,value:{name:`boolean`,required:!0}},{key:`radiusValue_templatePreview`,value:{name:`string`,required:!0}},{key:`radiusChoice_templatePreview`,value:{name:`Radius`,required:!0}}]}},description:``},template:{required:!0,tsType:{name:`union`,raw:`Template | null`,elements:[{name:`Template`},{name:`null`}]},description:``},previewCustom:{required:!0,tsType:{name:`union`,raw:`Asset | null`,elements:[{name:`Asset`},{name:`null`}]},description:``},updateBlockSettings:{required:!0,tsType:{name:`signature`,type:`function`,raw:`(newSettings: Partial<Settings>) => Promise<void>`,signature:{arguments:[{type:{name:`Partial`,elements:[{name:`signature`,type:`object`,raw:`{
+    title: string;
+    description: string;
+
+    // Basics
+    templateEditing: TemplateEditing;
+    preview: PreviewType;
+    previewCustom?: Asset;
+    buttonText?: string;
+    altText?: string;
+
+    // Layout
+    hasCustomPaddingValue_blockCard: boolean;
+    paddingValue_blockCard: string;
+    paddingChoice_blockCard: Padding;
+
+    textPositioning: TextPositioningType;
+
+    textRatio: TextRatioType;
+
+    textAnchoringHorizontal: AnchoringType;
+    textAnchoringVertical: AnchoringType;
+
+    hasPageCount: boolean;
+
+    isPreviewHeightCustom: boolean;
+    previewHeightCustom?: string;
+    previewHeightSimple: PreviewHeightType;
+
+    previewDisplay: PreviewDisplayType;
+
+    previewImageAnchoring?: AnchoringType;
+
+    // Style
+    buttonStyle: RichTextButtonStyle;
+
+    hasBackground: boolean;
+    backgroundColor: Color | null;
+
+    hasBorder_blockCard: boolean;
+    borderWidth_blockCard: string;
+    borderStyle_blockCard: BorderStyle;
+    borderColor_blockCard: Color | null;
+
+    hasRadius_blockCard: boolean;
+    radiusValue_blockCard: string;
+    radiusChoice_blockCard: Radius;
+
+    hasBackgroundTemplatePreview: boolean;
+    backgroundColorTemplatePreview: Color | null;
+
+    hasBorder_templatePreview: boolean;
+    borderWidth_templatePreview: string;
+    borderStyle_templatePreview: BorderStyle;
+    borderColor_templatePreview: Color | null;
+
+    hasRadius_templatePreview: boolean;
+    radiusValue_templatePreview: string;
+    radiusChoice_templatePreview: Radius;
+}`,signature:{properties:[{key:`title`,value:{name:`string`,required:!0}},{key:`description`,value:{name:`string`,required:!0}},{key:`templateEditing`,value:{name:`TemplateEditing`,required:!0}},{key:`preview`,value:{name:`PreviewType`,required:!0}},{key:`previewCustom`,value:{name:`Asset`,required:!1}},{key:`buttonText`,value:{name:`string`,required:!1}},{key:`altText`,value:{name:`string`,required:!1}},{key:`hasCustomPaddingValue_blockCard`,value:{name:`boolean`,required:!0}},{key:`paddingValue_blockCard`,value:{name:`string`,required:!0}},{key:`paddingChoice_blockCard`,value:{name:`Padding`,required:!0}},{key:`textPositioning`,value:{name:`TextPositioningType`,required:!0}},{key:`textRatio`,value:{name:`TextRatioType`,required:!0}},{key:`textAnchoringHorizontal`,value:{name:`AnchoringType`,required:!0}},{key:`textAnchoringVertical`,value:{name:`AnchoringType`,required:!0}},{key:`hasPageCount`,value:{name:`boolean`,required:!0}},{key:`isPreviewHeightCustom`,value:{name:`boolean`,required:!0}},{key:`previewHeightCustom`,value:{name:`string`,required:!1}},{key:`previewHeightSimple`,value:{name:`PreviewHeightType`,required:!0}},{key:`previewDisplay`,value:{name:`PreviewDisplayType`,required:!0}},{key:`previewImageAnchoring`,value:{name:`AnchoringType`,required:!1}},{key:`buttonStyle`,value:{name:`RichTextButtonStyle`,required:!0}},{key:`hasBackground`,value:{name:`boolean`,required:!0}},{key:`backgroundColor`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_blockCard`,value:{name:`boolean`,required:!0}},{key:`borderWidth_blockCard`,value:{name:`string`,required:!0}},{key:`borderStyle_blockCard`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_blockCard`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_blockCard`,value:{name:`boolean`,required:!0}},{key:`radiusValue_blockCard`,value:{name:`string`,required:!0}},{key:`radiusChoice_blockCard`,value:{name:`Radius`,required:!0}},{key:`hasBackgroundTemplatePreview`,value:{name:`boolean`,required:!0}},{key:`backgroundColorTemplatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_templatePreview`,value:{name:`boolean`,required:!0}},{key:`borderWidth_templatePreview`,value:{name:`string`,required:!0}},{key:`borderStyle_templatePreview`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_templatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_templatePreview`,value:{name:`boolean`,required:!0}},{key:`radiusValue_templatePreview`,value:{name:`string`,required:!0}},{key:`radiusChoice_templatePreview`,value:{name:`Radius`,required:!0}}]}}],raw:`Partial<Settings>`},name:`newSettings`}],return:{name:`Promise`,elements:[{name:`void`}],raw:`Promise<void>`}}},description:``},onOpenTemplateChooser:{required:!0,tsType:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}}},description:``},handleDeleteCustomPreview:{required:!0,tsType:{name:`signature`,type:`function`,raw:`(assetId: number) => void`,signature:{arguments:[{type:{name:`number`},name:`assetId`}],return:{name:`void`}}},description:``}}}})))()}var K,os;function ss(){return(ss=e((()=>{w(),or(),N(),U(),V(),as(),K=t(),os=({appBridge:e,blockSettings:t,template:n,previewCustom:r,previewClasses:i,updateBlockSettings:a,onOpenTemplateChooser:o,handleNewPublication:s,handleDeleteCustomPreview:c})=>{let l=S(e),{backgroundColorTemplatePreview:u,borderColor_templatePreview:f,borderStyle_templatePreview:p,borderWidth_templatePreview:m,hasBackgroundTemplatePreview:h,hasBorder_templatePreview:g,hasRadius_templatePreview:_,isPreviewHeightCustom:v,previewHeightCustom:y,previewHeightSimple:b,radiusChoice_templatePreview:x,radiusValue_templatePreview:C}=t,w=_?C:k[x],T=g?`${m} ${p} ${d(f||H.borderColor_templatePreview)}`:`none`,E=v?y:aa[b],ee=!l&&n!==null;return K.jsx(`div`,{className:i,"data-test-id":`preview`,children:n!==null||r?K.jsx(`button`,{type:`button`,className:`tw-relative tw-overflow-hidden tw-w-full tw-h-full`,"data-test-id":`preview-wrapper`,style:{...h&&{...de(u||H.backgroundColorTemplatePreview)},borderRadius:w,border:T,height:E},onClick:s,disabled:!ee,"aria-label":`Use this template`,children:K.jsx(is,{appBridge:e,blockSettings:t,template:n,previewCustom:r,updateBlockSettings:a,onOpenTemplateChooser:o,handleDeleteCustomPreview:c})}):K.jsx(`div`,{style:{height:aa[z.Small]},children:K.jsx(ct,{label:`Choose existing template`,icon:K.jsx(ar,{}),withMenu:!1,fillParentContainer:!0,onClick:o})})})},os.__docgenInfo={description:``,methods:[],displayName:`TemplatePreview`,props:{appBridge:{required:!0,tsType:{name:`AppBridgeBlock`},description:``},blockSettings:{required:!0,tsType:{name:`signature`,type:`object`,raw:`{
+    title: string;
+    description: string;
+
+    // Basics
+    templateEditing: TemplateEditing;
+    preview: PreviewType;
+    previewCustom?: Asset;
+    buttonText?: string;
+    altText?: string;
+
+    // Layout
+    hasCustomPaddingValue_blockCard: boolean;
+    paddingValue_blockCard: string;
+    paddingChoice_blockCard: Padding;
+
+    textPositioning: TextPositioningType;
+
+    textRatio: TextRatioType;
+
+    textAnchoringHorizontal: AnchoringType;
+    textAnchoringVertical: AnchoringType;
+
+    hasPageCount: boolean;
+
+    isPreviewHeightCustom: boolean;
+    previewHeightCustom?: string;
+    previewHeightSimple: PreviewHeightType;
+
+    previewDisplay: PreviewDisplayType;
+
+    previewImageAnchoring?: AnchoringType;
+
+    // Style
+    buttonStyle: RichTextButtonStyle;
+
+    hasBackground: boolean;
+    backgroundColor: Color | null;
+
+    hasBorder_blockCard: boolean;
+    borderWidth_blockCard: string;
+    borderStyle_blockCard: BorderStyle;
+    borderColor_blockCard: Color | null;
+
+    hasRadius_blockCard: boolean;
+    radiusValue_blockCard: string;
+    radiusChoice_blockCard: Radius;
+
+    hasBackgroundTemplatePreview: boolean;
+    backgroundColorTemplatePreview: Color | null;
+
+    hasBorder_templatePreview: boolean;
+    borderWidth_templatePreview: string;
+    borderStyle_templatePreview: BorderStyle;
+    borderColor_templatePreview: Color | null;
+
+    hasRadius_templatePreview: boolean;
+    radiusValue_templatePreview: string;
+    radiusChoice_templatePreview: Radius;
+}`,signature:{properties:[{key:`title`,value:{name:`string`,required:!0}},{key:`description`,value:{name:`string`,required:!0}},{key:`templateEditing`,value:{name:`TemplateEditing`,required:!0}},{key:`preview`,value:{name:`PreviewType`,required:!0}},{key:`previewCustom`,value:{name:`Asset`,required:!1}},{key:`buttonText`,value:{name:`string`,required:!1}},{key:`altText`,value:{name:`string`,required:!1}},{key:`hasCustomPaddingValue_blockCard`,value:{name:`boolean`,required:!0}},{key:`paddingValue_blockCard`,value:{name:`string`,required:!0}},{key:`paddingChoice_blockCard`,value:{name:`Padding`,required:!0}},{key:`textPositioning`,value:{name:`TextPositioningType`,required:!0}},{key:`textRatio`,value:{name:`TextRatioType`,required:!0}},{key:`textAnchoringHorizontal`,value:{name:`AnchoringType`,required:!0}},{key:`textAnchoringVertical`,value:{name:`AnchoringType`,required:!0}},{key:`hasPageCount`,value:{name:`boolean`,required:!0}},{key:`isPreviewHeightCustom`,value:{name:`boolean`,required:!0}},{key:`previewHeightCustom`,value:{name:`string`,required:!1}},{key:`previewHeightSimple`,value:{name:`PreviewHeightType`,required:!0}},{key:`previewDisplay`,value:{name:`PreviewDisplayType`,required:!0}},{key:`previewImageAnchoring`,value:{name:`AnchoringType`,required:!1}},{key:`buttonStyle`,value:{name:`RichTextButtonStyle`,required:!0}},{key:`hasBackground`,value:{name:`boolean`,required:!0}},{key:`backgroundColor`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_blockCard`,value:{name:`boolean`,required:!0}},{key:`borderWidth_blockCard`,value:{name:`string`,required:!0}},{key:`borderStyle_blockCard`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_blockCard`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_blockCard`,value:{name:`boolean`,required:!0}},{key:`radiusValue_blockCard`,value:{name:`string`,required:!0}},{key:`radiusChoice_blockCard`,value:{name:`Radius`,required:!0}},{key:`hasBackgroundTemplatePreview`,value:{name:`boolean`,required:!0}},{key:`backgroundColorTemplatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_templatePreview`,value:{name:`boolean`,required:!0}},{key:`borderWidth_templatePreview`,value:{name:`string`,required:!0}},{key:`borderStyle_templatePreview`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_templatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_templatePreview`,value:{name:`boolean`,required:!0}},{key:`radiusValue_templatePreview`,value:{name:`string`,required:!0}},{key:`radiusChoice_templatePreview`,value:{name:`Radius`,required:!0}}]}},description:``},template:{required:!0,tsType:{name:`union`,raw:`Template | null`,elements:[{name:`Template`},{name:`null`}]},description:``},previewCustom:{required:!0,tsType:{name:`union`,raw:`Asset | null`,elements:[{name:`Asset`},{name:`null`}]},description:``},previewClasses:{required:!0,tsType:{name:`string`},description:``},updateBlockSettings:{required:!0,tsType:{name:`signature`,type:`function`,raw:`(newSettings: Partial<Settings>) => Promise<void>`,signature:{arguments:[{type:{name:`Partial`,elements:[{name:`signature`,type:`object`,raw:`{
+    title: string;
+    description: string;
+
+    // Basics
+    templateEditing: TemplateEditing;
+    preview: PreviewType;
+    previewCustom?: Asset;
+    buttonText?: string;
+    altText?: string;
+
+    // Layout
+    hasCustomPaddingValue_blockCard: boolean;
+    paddingValue_blockCard: string;
+    paddingChoice_blockCard: Padding;
+
+    textPositioning: TextPositioningType;
+
+    textRatio: TextRatioType;
+
+    textAnchoringHorizontal: AnchoringType;
+    textAnchoringVertical: AnchoringType;
+
+    hasPageCount: boolean;
+
+    isPreviewHeightCustom: boolean;
+    previewHeightCustom?: string;
+    previewHeightSimple: PreviewHeightType;
+
+    previewDisplay: PreviewDisplayType;
+
+    previewImageAnchoring?: AnchoringType;
+
+    // Style
+    buttonStyle: RichTextButtonStyle;
+
+    hasBackground: boolean;
+    backgroundColor: Color | null;
+
+    hasBorder_blockCard: boolean;
+    borderWidth_blockCard: string;
+    borderStyle_blockCard: BorderStyle;
+    borderColor_blockCard: Color | null;
+
+    hasRadius_blockCard: boolean;
+    radiusValue_blockCard: string;
+    radiusChoice_blockCard: Radius;
+
+    hasBackgroundTemplatePreview: boolean;
+    backgroundColorTemplatePreview: Color | null;
+
+    hasBorder_templatePreview: boolean;
+    borderWidth_templatePreview: string;
+    borderStyle_templatePreview: BorderStyle;
+    borderColor_templatePreview: Color | null;
+
+    hasRadius_templatePreview: boolean;
+    radiusValue_templatePreview: string;
+    radiusChoice_templatePreview: Radius;
+}`,signature:{properties:[{key:`title`,value:{name:`string`,required:!0}},{key:`description`,value:{name:`string`,required:!0}},{key:`templateEditing`,value:{name:`TemplateEditing`,required:!0}},{key:`preview`,value:{name:`PreviewType`,required:!0}},{key:`previewCustom`,value:{name:`Asset`,required:!1}},{key:`buttonText`,value:{name:`string`,required:!1}},{key:`altText`,value:{name:`string`,required:!1}},{key:`hasCustomPaddingValue_blockCard`,value:{name:`boolean`,required:!0}},{key:`paddingValue_blockCard`,value:{name:`string`,required:!0}},{key:`paddingChoice_blockCard`,value:{name:`Padding`,required:!0}},{key:`textPositioning`,value:{name:`TextPositioningType`,required:!0}},{key:`textRatio`,value:{name:`TextRatioType`,required:!0}},{key:`textAnchoringHorizontal`,value:{name:`AnchoringType`,required:!0}},{key:`textAnchoringVertical`,value:{name:`AnchoringType`,required:!0}},{key:`hasPageCount`,value:{name:`boolean`,required:!0}},{key:`isPreviewHeightCustom`,value:{name:`boolean`,required:!0}},{key:`previewHeightCustom`,value:{name:`string`,required:!1}},{key:`previewHeightSimple`,value:{name:`PreviewHeightType`,required:!0}},{key:`previewDisplay`,value:{name:`PreviewDisplayType`,required:!0}},{key:`previewImageAnchoring`,value:{name:`AnchoringType`,required:!1}},{key:`buttonStyle`,value:{name:`RichTextButtonStyle`,required:!0}},{key:`hasBackground`,value:{name:`boolean`,required:!0}},{key:`backgroundColor`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_blockCard`,value:{name:`boolean`,required:!0}},{key:`borderWidth_blockCard`,value:{name:`string`,required:!0}},{key:`borderStyle_blockCard`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_blockCard`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_blockCard`,value:{name:`boolean`,required:!0}},{key:`radiusValue_blockCard`,value:{name:`string`,required:!0}},{key:`radiusChoice_blockCard`,value:{name:`Radius`,required:!0}},{key:`hasBackgroundTemplatePreview`,value:{name:`boolean`,required:!0}},{key:`backgroundColorTemplatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_templatePreview`,value:{name:`boolean`,required:!0}},{key:`borderWidth_templatePreview`,value:{name:`string`,required:!0}},{key:`borderStyle_templatePreview`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_templatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_templatePreview`,value:{name:`boolean`,required:!0}},{key:`radiusValue_templatePreview`,value:{name:`string`,required:!0}},{key:`radiusChoice_templatePreview`,value:{name:`Radius`,required:!0}}]}}],raw:`Partial<Settings>`},name:`newSettings`}],return:{name:`Promise`,elements:[{name:`void`}],raw:`Promise<void>`}}},description:``},onOpenTemplateChooser:{required:!0,tsType:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}}},description:``},handleNewPublication:{required:!0,tsType:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}}},description:``},handleDeleteCustomPreview:{required:!0,tsType:{name:`signature`,type:`function`,raw:`(assetId: number) => void`,signature:{arguments:[{type:{name:`number`},name:`assetId`}],return:{name:`void`}}},description:``}}}})))()}var q,J,cs;function ls(){return(ls=e((()=>{on(),tt(),v(),le(),b(),h(),T(),C(),te(),N(),q=n(),J=t(),cs=({appBridge:e,updateBlockSettings:t,title:n,description:r,pageCount:i,isEditing:o,hasTitleOnly:s,templateTextKey:c})=>{let l=a[dt.imageCaption],d=i===1?`page`:`pages`,p=q.useCallback(async e=>{n!==e&&await t({title:e})},[n,t]),h=q.useCallback(async e=>{r!==e&&await t({description:e})},[r,t]),g=q.useMemo(()=>new O().setPlugin([new x,new ie({textStyles:cn})]).setPlugin([new nr,new m,new E,new lt]).setPlugin([new un,new rt]),[]),_=q.useMemo(()=>M(e),[e]),v=q.useMemo(()=>J.jsx(oe,{value:n??D(dt.heading3),placeholder:`Add a title`,onTextChange:p,isEditing:o,showSerializedText:u(n),plugins:g},c),[g,o,p,n,c]),y=q.useMemo(()=>J.jsx(oe,{value:r,placeholder:`Add a description for your template`,onTextChange:h,showSerializedText:u(r),isEditing:o,plugins:_},c),[_,r,o,h,c]);return J.jsxs(`div`,{children:[J.jsx(`div`,{"data-test-id":`title`,style:(()=>{let e={[`${f}heading1-margin-top`]:`0`,[`${f}heading2-margin-top`]:`0`,[`${f}heading3-margin-top`]:`0`,[`${f}heading4-margin-top`]:`0`,[`${f}custom1-margin-top`]:`0`,[`${f}custom2-margin-top`]:`0`,[`${f}custom3-margin-top`]:`0`,[`${f}body-margin-top`]:`0`,[`${f}quote-margin-top`]:`0`},t={[`${f}heading1-margin-bottom`]:`0`,[`${f}heading2-margin-bottom`]:`0`,[`${f}heading3-margin-bottom`]:`0`,[`${f}heading4-margin-bottom`]:`0`,[`${f}custom1-margin-bottom`]:`0`,[`${f}custom2-margin-bottom`]:`0`,[`${f}custom3-margin-bottom`]:`0`,[`${f}body-margin-bottom`]:`0`,[`${f}quote-margin-bottom`]:`0`};return s?{...e,...t}:e})(),children:v}),i!==void 0&&J.jsx(`div`,{className:`tw-mb-2`,"data-test-id":`page-count`,children:J.jsx(`span`,{style:{...l},children:`${i} ${d}`})}),J.jsx(`div`,{className:o||u(r)?`tw-mt-2`:``,"data-test-id":`description`,children:y})]})},cs.__docgenInfo={description:``,methods:[],displayName:`TemplateText`,props:{appBridge:{required:!0,tsType:{name:`AppBridgeBlock`},description:``},title:{required:!0,tsType:{name:`string`},description:``},description:{required:!0,tsType:{name:`string`},description:``},pageCount:{required:!0,tsType:{name:`union`,raw:`number | undefined`,elements:[{name:`number`},{name:`undefined`}]},description:``},isEditing:{required:!0,tsType:{name:`boolean`},description:``},hasTitleOnly:{required:!0,tsType:{name:`boolean`},description:``},templateTextKey:{required:!0,tsType:{name:`number`},description:``},updateBlockSettings:{required:!0,tsType:{name:`signature`,type:`function`,raw:`(newSettings: Partial<Settings>) => Promise<void>`,signature:{arguments:[{type:{name:`Partial`,elements:[{name:`signature`,type:`object`,raw:`{
+    title: string;
+    description: string;
+
+    // Basics
+    templateEditing: TemplateEditing;
+    preview: PreviewType;
+    previewCustom?: Asset;
+    buttonText?: string;
+    altText?: string;
+
+    // Layout
+    hasCustomPaddingValue_blockCard: boolean;
+    paddingValue_blockCard: string;
+    paddingChoice_blockCard: Padding;
+
+    textPositioning: TextPositioningType;
+
+    textRatio: TextRatioType;
+
+    textAnchoringHorizontal: AnchoringType;
+    textAnchoringVertical: AnchoringType;
+
+    hasPageCount: boolean;
+
+    isPreviewHeightCustom: boolean;
+    previewHeightCustom?: string;
+    previewHeightSimple: PreviewHeightType;
+
+    previewDisplay: PreviewDisplayType;
+
+    previewImageAnchoring?: AnchoringType;
+
+    // Style
+    buttonStyle: RichTextButtonStyle;
+
+    hasBackground: boolean;
+    backgroundColor: Color | null;
+
+    hasBorder_blockCard: boolean;
+    borderWidth_blockCard: string;
+    borderStyle_blockCard: BorderStyle;
+    borderColor_blockCard: Color | null;
+
+    hasRadius_blockCard: boolean;
+    radiusValue_blockCard: string;
+    radiusChoice_blockCard: Radius;
+
+    hasBackgroundTemplatePreview: boolean;
+    backgroundColorTemplatePreview: Color | null;
+
+    hasBorder_templatePreview: boolean;
+    borderWidth_templatePreview: string;
+    borderStyle_templatePreview: BorderStyle;
+    borderColor_templatePreview: Color | null;
+
+    hasRadius_templatePreview: boolean;
+    radiusValue_templatePreview: string;
+    radiusChoice_templatePreview: Radius;
+}`,signature:{properties:[{key:`title`,value:{name:`string`,required:!0}},{key:`description`,value:{name:`string`,required:!0}},{key:`templateEditing`,value:{name:`TemplateEditing`,required:!0}},{key:`preview`,value:{name:`PreviewType`,required:!0}},{key:`previewCustom`,value:{name:`Asset`,required:!1}},{key:`buttonText`,value:{name:`string`,required:!1}},{key:`altText`,value:{name:`string`,required:!1}},{key:`hasCustomPaddingValue_blockCard`,value:{name:`boolean`,required:!0}},{key:`paddingValue_blockCard`,value:{name:`string`,required:!0}},{key:`paddingChoice_blockCard`,value:{name:`Padding`,required:!0}},{key:`textPositioning`,value:{name:`TextPositioningType`,required:!0}},{key:`textRatio`,value:{name:`TextRatioType`,required:!0}},{key:`textAnchoringHorizontal`,value:{name:`AnchoringType`,required:!0}},{key:`textAnchoringVertical`,value:{name:`AnchoringType`,required:!0}},{key:`hasPageCount`,value:{name:`boolean`,required:!0}},{key:`isPreviewHeightCustom`,value:{name:`boolean`,required:!0}},{key:`previewHeightCustom`,value:{name:`string`,required:!1}},{key:`previewHeightSimple`,value:{name:`PreviewHeightType`,required:!0}},{key:`previewDisplay`,value:{name:`PreviewDisplayType`,required:!0}},{key:`previewImageAnchoring`,value:{name:`AnchoringType`,required:!1}},{key:`buttonStyle`,value:{name:`RichTextButtonStyle`,required:!0}},{key:`hasBackground`,value:{name:`boolean`,required:!0}},{key:`backgroundColor`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_blockCard`,value:{name:`boolean`,required:!0}},{key:`borderWidth_blockCard`,value:{name:`string`,required:!0}},{key:`borderStyle_blockCard`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_blockCard`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_blockCard`,value:{name:`boolean`,required:!0}},{key:`radiusValue_blockCard`,value:{name:`string`,required:!0}},{key:`radiusChoice_blockCard`,value:{name:`Radius`,required:!0}},{key:`hasBackgroundTemplatePreview`,value:{name:`boolean`,required:!0}},{key:`backgroundColorTemplatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasBorder_templatePreview`,value:{name:`boolean`,required:!0}},{key:`borderWidth_templatePreview`,value:{name:`string`,required:!0}},{key:`borderStyle_templatePreview`,value:{name:`BorderStyle`,required:!0}},{key:`borderColor_templatePreview`,value:{name:`union`,raw:`Color | null`,elements:[{name:`signature`,type:`object`,raw:`{
+    red: number;
+    green: number;
+    blue: number;
+    alpha?: number;
+    name?: string;
+}`,signature:{properties:[{key:`red`,value:{name:`number`,required:!0}},{key:`green`,value:{name:`number`,required:!0}},{key:`blue`,value:{name:`number`,required:!0}},{key:`alpha`,value:{name:`number`,required:!1}},{key:`name`,value:{name:`string`,required:!1}}]}},{name:`null`}],required:!0}},{key:`hasRadius_templatePreview`,value:{name:`boolean`,required:!0}},{key:`radiusValue_templatePreview`,value:{name:`string`,required:!0}},{key:`radiusChoice_templatePreview`,value:{name:`Radius`,required:!0}}]}}],raw:`Partial<Settings>`},name:`newSettings`}],return:{name:`Promise`,elements:[{name:`void`}],raw:`Promise<void>`}}},description:``}}}})))()}var Y,us,ds,ec,tc,nc,rc,ic;function ac(){return(ac=e((()=>{w(),N(),Y=n(),ui(),U(),V(),us=e=>{let[t,n]=ut(e),[r,i]=Y.useState(null),[a,o]=Y.useState(``),[s,c]=Y.useState(0),[l,d]=Y.useState(!1),f=Y.useRef(!1),m=S(e),{blockAssets:h,deleteAssetIdsFromKey:g}=re(e),{blockTemplates:_,updateTemplateIdsFromKey:v,error:y}=p(e),{backgroundColor:b,borderColor_blockCard:x,borderStyle_blockCard:C,borderWidth_blockCard:w,description:T,hasBackground:E,hasBorder_blockCard:ee,hasCustomPaddingValue_blockCard:te,hasPageCount:ne,hasRadius_blockCard:ie,paddingChoice_blockCard:ae,paddingValue_blockCard:oe,preview:se,radiusChoice_blockCard:ce,radiusValue_blockCard:le,textAnchoringHorizontal:O,textAnchoringVertical:ue,textPositioning:k,textRatio:A,title:de}=t,j=se!==F.None,M=!j&&!ne&&!u(T),et=Y.useCallback(async t=>{if(!f.current){f.current=!0;try{await v(P,[t.template.id]),await n({title:D(dt.heading3,t.template.title),description:D(dt.p,t.template.description??void 0)}),c(e=>e+1)}catch(e){o(e)}finally{f.current=!1,await e.dispatch(ir())}}},[e,n,v]),tt=Y.useCallback(async e=>{await g(`previewCustom`,[e]),await n({preview:F.Template,altText:void 0})},[g,n]);return Y.useEffect(()=>{let t=e.subscribe(`templateChosen`,et);return()=>{typeof t==`function`&&t()}},[e,et]),Y.useEffect(()=>{y!==null&&o(y)},[y]),Y.useEffect(()=>{let e=_[P];if(!e||e.length===0)return;let t=e[e.length-1];t&&i(t)},[_]),Y.useEffect(()=>{let t=e.context(`isAuthenticated`).get();d(t)},[e]),{blockSettings:t,cardStyles:ic(E,b||H.backgroundColor,te,oe,ae,ie,le,ce,ee,w,C,x||H.borderColor_blockCard),contentClasses:ds(j,k,ue),ctaClasses:ec(j,M,k,O),description:T,handleDeleteCustomPreview:tt,hasAuthenticatedUser:l,hasPreview:j,hasTitleOnly:M,isEditing:m,lastErrorMessage:a,preview:se,previewClasses:tc(j,k,A),previewCustom:h.previewCustom?.length>0?h.previewCustom[0]:null,selectedTemplate:r,templateTextKey:s,textClasses:nc(j,M,k,O),textCtaWrapperClasses:rc(j,k,A),title:de,updateBlockSettings:n}},ds=(e,t,n)=>{let r=e&&[I.Right,I.Left].includes(t)?ea[n]:``;return`tw-flex tw-gap-x-6 tw-gap-y-4 ${di[t]} ${r}`},ec=(e,t,n,r)=>t?`tw-self-center`:e&&[I.Top,I.Bottom].includes(n)?na[r]:``,tc=(e,t,n)=>`${e&&[I.Right,I.Left].includes(t)?ia[n]:``} tw-w-full`,nc=(e,t,n,r)=>`tw-grow ${e&&[I.Top,I.Bottom].includes(n)?ta[r]:`tw-text-left`} ${t?`tw-self-center tw-w-full @sm:tw-w-auto`:``}`,rc=(e,t,n)=>`tw-flex tw-grow tw-gap-y-2 tw-gap-x-8 ${e?`tw-flex-col`:`tw-flex-col @sm:tw-flex-row`} ${e&&[I.Right,I.Left].includes(t)?ra[n]:``}`,ic=(e,t,n,r,i,a,o,s,c,l,u,f)=>({...e&&de(t),padding:n?r:la[i],borderRadius:a?o:k[s],border:c?`${l} ${u} ${d(f)}`:`none`})})))()}var X,oc;function sc(){return(sc=e((()=>{w(),ni(),nt(),tn(),oo(),co(),ns(),ss(),ls(),ac(),V(),X=t(),oc=({appBridge:e})=>{let{blockSettings:t,cardStyles:n,contentClasses:r,ctaClasses:i,description:a,handleDeleteCustomPreview:o,hasAuthenticatedUser:s,hasPreview:c,hasTitleOnly:u,isEditing:d,lastErrorMessage:f,preview:p,previewClasses:m,previewCustom:h,selectedTemplate:g,templateTextKey:_,textClasses:v,textCtaWrapperClasses:y,title:b,updateBlockSettings:x}=us(e),S=async()=>{if(!g)return;let{templateEditing:n}=t;if(n===B.Simple)open(g.creationFormUri,`_self`);else{let t=p===F.Custom&&h?h.previewUrl:g.previewUrl,n={template:{...g,previewUrl:t}};await e.dispatch(rr(n))}},C=()=>e.dispatch(l());return!d&&(!g||!s)?X.jsx(`div`,{"data-test-id":`container`,className:ao.scope}):X.jsx(tr,{scope:ao.scope,children:X.jsx(`div`,{"data-test-id":`container`,className:`tw-@container`,children:X.jsxs(`div`,{"data-test-id":`card`,style:n,children:[d&&f!==``&&X.jsx(so,{errorMessage:f}),X.jsxs(`div`,{"data-test-id":`content`,className:r,children:[c&&X.jsx(os,{appBridge:e,blockSettings:t,template:g,previewCustom:h,previewClasses:m,updateBlockSettings:x,onOpenTemplateChooser:C,handleNewPublication:S,handleDeleteCustomPreview:o}),X.jsxs(`div`,{"data-test-id":`text-cta-wrapper`,className:y,children:[X.jsx(`div`,{"data-test-id":`text`,className:v,children:X.jsx(cs,{appBridge:e,updateBlockSettings:x,title:b,description:a,pageCount:t.hasPageCount===!1?void 0:g?.pages.length??0,isEditing:d,hasTitleOnly:u,templateTextKey:_})}),X.jsx(`div`,{"data-test-id":`cta`,className:i,children:X.jsx(ts,{blockSettings:t,isEditing:d,isDisabled:!g,updateBlockSettings:x,handleNewPublication:S})})]})]}),d&&!c&&X.jsxs(`div`,{"data-test-id":`cta-editing-no-preview`,className:`tw-flex tw-justify-between tw-items-center tw-mt-4 tw-p-3 tw-pl-4 tw-bg-black-0 tw-border tw-border-container-secondary tw-rounded-medium tw-flex-col @sm:tw-flex-row`,children:[X.jsxs(`div`,{children:[X.jsx(ti,{size:`large`,color:`weak`,children:`Connected template: `}),X.jsx(ti,{size:`large`,children:g?.name??`None`})]}),X.jsx(an,{className:`tw-line-clamp-2`,emphasis:g?`default`:`strong`,onPress:C,children:g?`Replace template`:`Choose existing template`})]})]})})})},oc.__docgenInfo={description:``,methods:[],displayName:`TemplateBlock`}})))()}var cc;function lc(){return(lc=e((()=>{N(),U(),sc(),cc=en({block:oc,settings:ro})})))()}var uc,Z,dc,el,Q,$,tl,nl,rl,il,al,ol,sl;function cl(){return(cl=e((()=>{j(),nn(),ot(),ui(),V(),lc(),uc={title:`Blocks/Template`,...dn(cc)},Z=A.image(0),dc=A.image(5),el={...er.with(7001),name:`Social media announcement`,description:`A 1080 × 1080 post with headline, image and logo lockup.`,previewUrl:Z.previewUrl,pages:[{previewUrl:Z.previewUrl,width:Z.width??0,height:Z.height??0},{previewUrl:dc.previewUrl,width:dc.width??0,height:dc.height??0}]},Q=JSON.stringify([{type:`heading3`,children:[{text:`Social media announcement`}]}]),$=JSON.stringify([{type:`p`,children:[{text:`Start from the approved layout and swap in your own headline and photo.`}]}]),tl={appBridge:{blockTemplates:{[P]:[el]}}},nl={},rl={args:{title:Q,description:$},parameters:tl},il={args:{title:Q,description:$,textPositioning:I.Bottom,hasPageCount:!0},parameters:tl},al={args:{title:Q,description:$,preview:F.Custom},parameters:{appBridge:{blockTemplates:{[P]:[el]},blockAssets:{previewCustom:[A.image(3)]}}}},ol={args:{title:Q,description:$,preview:F.None},parameters:tl},sl=[`Empty`,`WithTemplate`,`TextBelowWithPageCount`,`CustomPreview`,`WithoutPreview`]})))()}cl();export{al as CustomPreview,nl as Empty,il as TextBelowWithPageCount,rl as WithTemplate,ol as WithoutPreview,sl as __namedExportsOrder,uc as default};
