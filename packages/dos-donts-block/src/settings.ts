@@ -89,17 +89,20 @@ const settingsStructure = defineSettings({
             id: 'labelsSection',
             type: 'sectionHeading',
             label: 'Labels',
+            showForTranslations: true,
             blocks: [
                 {
                     id: 'doLabel',
                     type: 'input',
                     label: 'Do label',
+                    showForTranslations: true,
                     info: LABEL_INFO,
                 },
                 {
                     id: 'dontLabel',
                     type: 'input',
                     label: "Don't label",
+                    showForTranslations: true,
                     info: LABEL_INFO,
                 },
             ],
