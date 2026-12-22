@@ -19,6 +19,14 @@ const needsPlaceholder = (items: Thumbnail[], blockAssets: Record<string, Asset[
     return !lastItem || !!lastItem.title || !!lastItem.description || !!blockAssets[lastItem.id]?.[0];
 };
 
+const withPlaceholder = (items: Thumbnail[], blockAssets: Record<string, Asset[]>) => {
+    if (!needsPlaceholder(items, blockAssets)) {
+        return items;
+    }
+
+    return [...items, { id: generateRandomId() }];
+};
+
 export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
     const isEditing = useEditorState(appBridge);
     const [blockSettings, setBlockSettings] = useBlockSettings<Settings>(appBridge);
@@ -135,11 +143,10 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
                     return;
                 }
 
-                const nextItems = latestStateRef.current.items.map(mergePatch);
-
-                if (needsPlaceholder(nextItems, latestStateRef.current.blockAssets)) {
-                    nextItems.push({ id: generateRandomId() });
-                }
+                const nextItems = withPlaceholder(
+                    latestStateRef.current.items.map(mergePatch),
+                    latestStateRef.current.blockAssets
+                );
 
                 latestStateRef.current.items = nextItems;
                 // oxlint-disable-next-line typescript/no-floating-promises
@@ -186,8 +193,10 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
     };
 
     useEffect(() => {
-        if (needsPlaceholder(itemsState, blockAssets)) {
-            addItems([{ id: generateRandomId() }]);
+        const placeholders = withPlaceholder(itemsState, blockAssets).slice(itemsState.length);
+
+        if (placeholders.length > 0) {
+            addItems(placeholders);
         }
     }, [blockAssets, itemsState, addItems]);
 

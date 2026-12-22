@@ -5,6 +5,7 @@ import { BorderStyle, GutterSpacing, Radius, Security } from '@frontify/guidelin
 import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ThumbnailGridBlock } from './ThumbnailGridBlock';
@@ -17,6 +18,7 @@ import {
 } from './types';
 
 import type * as Components from './components/';
+import type * as RichTextEditorsModule from './components/Thumbnail/RichTextEditors';
 import type * as GuidelineBlocksShared from '@frontify/guideline-blocks-shared';
 
 const THUMBNAIL_GRID_BLOCK_TEST_ID = 'thumbnail-grid-block';
@@ -34,6 +36,7 @@ const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
 
 const IMAGE_SOURCE = 'https://preview.url/?format=webp&quality=80';
+const NEW_TITLE = 'New title';
 
 vi.mock('@frontify/guideline-blocks-shared', async () => {
     const actual = await vi.importActual<typeof GuidelineBlocksShared>('@frontify/guideline-blocks-shared');
@@ -721,6 +724,71 @@ describe('Thumbnail Grid Block', () => {
 
         expect(screen.getAllByTestId(THUMBNAIL_IMAGE_TEST_ID).length).toBeGreaterThan(0);
         expect(screen.queryByTestId(ASSET_VIEWER_BUTTON_TEST_ID)).not.toBeInTheDocument();
+    });
+});
+
+type FakeRichTextEditorsProps = Pick<
+    ComponentProps<typeof RichTextEditorsModule.RichTextEditors>,
+    'itemNumber' | 'updateItem'
+>;
+
+const FakeRichTextEditors = ({ itemNumber, updateItem }: FakeRichTextEditorsProps) => (
+    <button type="button" onClick={() => updateItem('title', NEW_TITLE)}>
+        Set title of thumbnail {itemNumber}
+    </button>
+);
+
+describe('Thumbnail Grid Block alt text', () => {
+    beforeEach(() => {
+        stubIntersectingObserver();
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+        vi.doUnmock('./components/Thumbnail/RichTextEditors');
+        vi.resetModules();
+    });
+
+    it('should keep the new title and the new alt text when both are saved in one tick', async () => {
+        vi.resetModules();
+        vi.doMock('./components/Thumbnail/RichTextEditors', async (importOriginal) => {
+            const actual = await importOriginal<typeof RichTextEditorsModule>();
+            return {
+                ...actual,
+                RichTextEditors: FakeRichTextEditors,
+            };
+        });
+        const { ThumbnailGridBlock: ThumbnailGridBlockWithFakeEditors } = await import('./ThumbnailGridBlock');
+        const [BlockWithStubs, appBridge] = withAppBridgeBlockStubs(ThumbnailGridBlockWithFakeEditors, {
+            editorState: true,
+            blockSettings: {
+                ...defaultSettings,
+                items: [createThumbnail('1')],
+            },
+            blockAssets: {
+                '1': [AssetDummy.with(1)],
+            },
+        });
+        render(<BlockWithStubs />);
+
+        await userEvent.click(screen.getAllByTestId(BLOCK_ITEM_WRAPPER_FLYOUT_TEST_ID)[0]);
+        await userEvent.click(await screen.findByRole('menuitem', { name: 'Set alt text' }));
+        const altTextInput = await screen.findByRole('textbox', { name: 'Alt text' });
+        await userEvent.clear(altTextInput);
+        await userEvent.type(altTextInput, 'A new alt text');
+        const titleButton = screen.getByRole('button', { name: 'Set title of thumbnail 1' });
+        const saveButton = screen.getByTestId(ALT_TEXT_SAVE_BUTTON_TEST_ID);
+
+        act(() => {
+            fireEvent.click(titleButton);
+            fireEvent.click(saveButton);
+        });
+
+        const savedSettings = appBridge.updateBlockSettings.lastCall.args[0] as { items: Thumbnail[] };
+        expect(savedSettings.items[0]).toEqual(
+            expect.objectContaining({ id: '1', title: NEW_TITLE, altText: 'A new alt text' })
+        );
     });
 });
 
