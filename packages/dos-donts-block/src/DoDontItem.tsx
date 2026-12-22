@@ -21,6 +21,7 @@ export const DoDontItem = memo((props: DoDontItemProps) => {
     const {
         id,
         type,
+        typeLabel,
         style,
         doColor,
         dontColor,
@@ -183,6 +184,7 @@ export const DoDontItem = memo((props: DoDontItemProps) => {
                         <DoDontTitle
                             id={id}
                             type={type}
+                            typeLabel={typeLabel}
                             title={title}
                             editing={editing}
                             headingColor={headingColor}

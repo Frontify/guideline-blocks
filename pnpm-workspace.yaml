@@ -17,3 +17,6 @@ allowBuilds:
   es5-ext: false
   esbuild: true
   msw: true
+minimumReleaseAgeExclude:
+  - '@frontify/app-bridge@4.0.1'
+  - '@frontify/frontify-cli@6.5.2'
