@@ -40,8 +40,7 @@ in `<StyleProvider scope={…}>`.
 - Theme typography and colours come from the guideline theme as `--f-theme-settings-*` variables; use
   `BlockStyles[TextStyles.p]` and friends instead of hard-coding fonts, and Fondue tokens
   (`--color-line-mid`, `tw-text-text-weak`, …) for chrome. guideline-blocks-settings no longer ships Fondue's
-  deprecated `--text-color`/`--line-color`/`--box-neutral-color` variables; no block uses them. The shared
-  `styles.css` still imports Fondue's `deprecatedBaseTokens.css` (present in 14) and can drop it.
+  deprecated `--text-color`/`--line-color`/`--box-neutral-color` variables; no block uses them.
 - Images: `Asset.previewUrl`/`genericUrl` contain a `{width}` placeholder and accept `format`/`quality`
   params. `ResponsiveImage` + `useImageContainer()` (ResizeObserver, rounds widths up to the next 100px, requests
   up to 2× DPR) handle that; GIFs use `originUrl` to keep looping. Test id `responsive-image`.
