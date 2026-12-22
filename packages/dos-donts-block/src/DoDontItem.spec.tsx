@@ -38,6 +38,7 @@ vi.mock('@frontify/guideline-blocks-settings', async (importOriginal) => ({
 const defaultProps = {
     id: 'item-1',
     type: DoDontType.Do,
+    typeLabel: 'Do:',
     style: DoDontStyle.Text,
     doColor: { red: 0, green: 200, blue: 165, alpha: 1 },
     dontColor: { red: 255, green: 55, blue: 90, alpha: 1 },
@@ -79,7 +80,7 @@ describe('DoDontItem', () => {
     });
 
     it("should announce a don't item as such in the heading", () => {
-        renderDoDontItem({ type: DoDontType.Dont });
+        renderDoDontItem({ type: DoDontType.Dont, typeLabel: "Don't:" });
 
         expect(screen.getByRole('heading', { name: "Don't: Title" })).toBeInTheDocument();
     });

@@ -1,6 +1,6 @@
 # App Bridge v4, block side
 
-Reference for `@frontify/app-bridge` 4.0.0 as a block sees it. Rules and conventions are in
+Reference for `@frontify/app-bridge` 4.0.1 as a block sees it. Rules and conventions are in
 [`../AGENTS.md`](../AGENTS.md). Source: `../brand-sdk/packages/app-bridge/src` (`AppBridgeBlock.ts`, `react/`,
 `tests/AppBridgeBlockStub.ts`, `CHANGELOG.md`) or the installed
 `packages/<block>/node_modules/@frontify/app-bridge/dist/index.d.ts`.
@@ -116,7 +116,7 @@ All hooks take `appBridge` as first argument and re-render from `context(...)` s
 | `useAssetChooser(appBridge)`          | `{ openAssetChooser(callback, options), closeAssetChooser() }`. Subscribes to `assetsChosen` per open; call `closeAssetChooser()` in the callback for single selection. |
 | `useAssetUpload(appBridge, callbacks?)` | `[uploadFiles(FileList \| File), { results, doneAll }]`. Uploads via `createAssets`; aborts on unmount. `results` is only populated when `doneAll` flips to `true`, so consume it in an effect keyed on `doneAll` (every block here does). Callbacks receive the `createAssets` payloads: `onUploadProgress({ file, index, loaded, total })`, `onUploadProgressAll({ loaded, total })`, `onUploadDone({ file, index, asset })`, `onUploadDoneAll(assets)`, `onUploadAssetFail({ file, index, message })`, `onUploadFail()`. |
 | `useFileInput({ accept?, multiple? })` | `[openFileDialog, { selectedFiles }]`. Creates a hidden `<input type=file>`; watch `selectedFiles` in an effect and hand it to `uploadFiles`.            |
-| `useAssetViewer(appBridge)`           | `{ open(asset, isDownloadable?) }`.                                                                                                                       |
+| `useAssetViewer(appBridge)`           | `{ open(asset, isDownloadable?) }`; `open` is stable across renders.                                                                                                                       |
 | `useAssetBulkDownload(appBridge)`     | `{ generateBulkDownload(blockAssets?), status: Init \| Started \| Pending \| Ready \| Error, downloadUrl }`.                                               |
 | `useBlockTemplates(appBridge)`        | `{ blockTemplates, addTemplateIdsToKey, deleteTemplateIdsFromKey, updateTemplateIdsFromKey, error }`.                                                     |
 | `useTemplateChooser(appBridge)`       | `{ openTemplateChooser(callback), closeTemplateChooser() }` (`TemplateLegacy`).                                                                           |
