@@ -32,6 +32,20 @@ const HTML_MARKUP = '<p>Html Text</p>';
 const PLAIN_TEXT = 'string';
 const FIRST_COLUMN_TEXT = 'First column text';
 const SECOND_COLUMN_TEXT = 'Second column text';
+const HEADING_TEXT = 'Section heading';
+const HEADING_LEVEL = 1;
+const LINK_TEXT = 'Guideline link';
+const LINK_URL = 'https://example.com/guideline';
+const BUTTON_TEXT = 'Guideline button';
+const BUTTON_URL = 'https://example.com/button';
+const BUTTON_STYLE = 'primary';
+const BUTTON_TARGET = '_blank';
+const BUTTON_APPEARANCE_ATTRIBUTE = 'data-appearance';
+const LIST_ITEM_TEXT = 'List item';
+const HEADING_FONT_FAMILY_PROPERTY = '--rte-heading1-font-family';
+const HEADING_FONT_FAMILY_VALUE = 'var(--f-theme-settings-heading1-font-family)';
+const LINK_COLOR_PROPERTY = '--rte-link-color';
+const LINK_COLOR_VALUE = 'var(--f-theme-settings-link-color)';
 
 const CONTENTEDITABLE_SELECTOR = '[contenteditable="true"]';
 const PLACEHOLDER_SELECTOR = '[contenteditable="true"] [data-placeholder]';
@@ -44,16 +58,89 @@ type LegacyText = {
     text: string;
 };
 
+type LegacyLink = {
+    type: 'a';
+    url: string;
+    children: LegacyText[];
+};
+
+type LegacyButton = Omit<LegacyLink, 'type'> & {
+    type: 'button';
+    buttonStyle: typeof BUTTON_STYLE;
+    target: typeof BUTTON_TARGET;
+};
+
+type LegacyInline = LegacyText | LegacyLink | LegacyButton;
+
 type LegacyParagraph = {
     type: 'p';
     breakAfterColumn?: 'active';
+    children: LegacyInline[];
+};
+
+type LegacyHeading = {
+    type: 'heading1';
     children: LegacyText[];
 };
+
+type LegacyListContent = {
+    type: 'lic';
+    children: LegacyText[];
+};
+
+type LegacyListItem = {
+    type: 'li';
+    children: LegacyListContent[];
+};
+
+type LegacyList = {
+    type: 'ul';
+    children: LegacyListItem[];
+};
+
+type LegacyBlock = LegacyParagraph | LegacyHeading | LegacyList;
 
 const paragraph = (text: string): LegacyParagraph => ({
     type: 'p',
     children: [{ text }],
 });
+
+const inlineParagraph = (inline: LegacyInline): LegacyParagraph => ({
+    type: 'p',
+    children: [{ text: '' }, inline, { text: '' }],
+});
+
+const heading = (text: string): LegacyHeading => ({
+    type: 'heading1',
+    children: [{ text }],
+});
+
+const link = (text: string): LegacyLink => ({
+    type: 'a',
+    url: LINK_URL,
+    children: [{ text }],
+});
+
+const button = (text: string): LegacyButton => ({
+    type: 'button',
+    url: BUTTON_URL,
+    buttonStyle: BUTTON_STYLE,
+    target: BUTTON_TARGET,
+    children: [{ text }],
+});
+
+const list = (text: string): LegacyList => ({
+    type: 'ul',
+    children: [{ type: 'li', children: [{ type: 'lic', children: [{ text }] }] }],
+});
+
+const richContent = (): LegacyBlock[] => [
+    paragraph(INITIAL_TEXT),
+    heading(HEADING_TEXT),
+    inlineParagraph(link(LINK_TEXT)),
+    inlineParagraph(button(BUTTON_TEXT)),
+    list(LIST_ITEM_TEXT),
+];
 
 const legacyContent = (text: string): string => JSON.stringify([paragraph(text)]);
 
@@ -302,5 +389,46 @@ describe('Text Block', () => {
             expect(content.querySelectorAll(COLUMN_BREAK_SELECTOR)).toHaveLength(1);
         });
         expect(within(content).getByRole('separator', { name: COLUMN_BREAK_NAME })).toBeInTheDocument();
+    });
+
+    it('should render a heading, a link, a button and a list from stored content', async () => {
+        renderTextBlock({ blockSettings: { content: JSON.stringify(richContent()) } });
+
+        expect(await screen.findByRole('heading', { level: HEADING_LEVEL, name: HEADING_TEXT })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: LINK_TEXT })).toHaveAttribute('href', LINK_URL);
+        expect(screen.getByRole('link', { name: BUTTON_TEXT })).toHaveAttribute('href', BUTTON_URL);
+        expect(screen.getByRole('link', { name: BUTTON_TEXT })).toHaveAttribute(
+            BUTTON_APPEARANCE_ATTRIBUTE,
+            BUTTON_STYLE
+        );
+        expect(screen.getByRole('listitem')).toHaveTextContent(LIST_ITEM_TEXT);
+    });
+
+    it('should style headings and links with the guideline theme', async () => {
+        renderTextBlock({ blockSettings: { content: JSON.stringify(richContent()) } });
+
+        const content = await screen.findByTestId(RTE_CONTENT_HTML_TEST_ID);
+        const root = requireHtmlElement(content.firstElementChild, 'Expected a rendered root');
+
+        expect(root.style.getPropertyValue(HEADING_FONT_FAMILY_PROPERTY)).toBe(HEADING_FONT_FAMILY_VALUE);
+        expect(root.style.getPropertyValue(LINK_COLOR_PROPERTY)).toBe(LINK_COLOR_VALUE);
+    });
+
+    it('should keep a heading, a link, a button and a list when saving an edit', async () => {
+        const { appBridge } = renderEditing(JSON.stringify(richContent()));
+        const editable = await editParagraph(EDITED_TEXT);
+
+        await blurEditor(editable);
+
+        expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        const savedContent = requireSavedContent(appBridge.updateBlockSettings.firstCall.args[0]);
+
+        expect(JSON.parse(savedContent)).toEqual([
+            paragraph(EDITED_TEXT),
+            heading(HEADING_TEXT),
+            inlineParagraph(link(LINK_TEXT)),
+            inlineParagraph(button(BUTTON_TEXT)),
+            list(LIST_ITEM_TEXT),
+        ]);
     });
 });
