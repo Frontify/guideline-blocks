@@ -22,11 +22,10 @@ in use are the ones pinned in the `package.json` files and named in the version 
 
 ## Notes from the rich text editor 1.0 tarball pin (2026-12-11)
 
-- Until the guideline-blocks-settings release with the 1.0 editor is published, every `package.json` pins
-  `@frontify/guideline-blocks-settings` to a packed build:
-  `"file:../../.tarballs/frontify-guideline-blocks-settings-<hash>.tgz"` (`file:.tarballs/…` in the root
-  `package.json`). Fondue is the published `14.0.0-rc.11`, pinned exactly in every `package.json`; no override is
-  needed.
+- Until the guideline-blocks-settings release with the 1.0 editor is published, every `package.json` that depends on
+  `@frontify/guideline-blocks-settings` pins it to a packed build:
+  `"file:../../.tarballs/frontify-guideline-blocks-settings-<hash>.tgz"`. Fondue is the published `14.0.0-rc.11`,
+  pinned exactly; no override is needed.
 - To repin, put the new `.tgz` in `.tarballs/`, delete the old one, replace every pin
   (`git grep -l frontify-guideline-blocks-settings- -- '*package.json'`), run `pnpm install` and commit the lockfile
   with the pins. The lockfile must list the package only as a `file:.tarballs/…` entry.
@@ -34,16 +33,31 @@ in use are the ones pinned in the `package.json` files and named in the version 
 - The 1.0 editor's styles come in through `@frontify/guideline-blocks-settings/rich-text-editor/styles` in the shared
   `styles.css`.
 
-## Notes from the Fondue 14.0.0-rc.11 and guideline-blocks-settings 4.0.1 bump (2026-12-22)
+## Notes from the Fondue 14.0.0-rc.11 bump (2026-12-22)
 
-- guideline-blocks-settings 4.0.1 ships the same JavaScript and types as 4.0.0. Its bundled styles are built with
-  Fondue 14.0.0-rc.6, and its peer dependency on `@frontify/app-bridge` moves to `^4.0.0`.
 - Fondue 14.0.0-rc.11 keeps Shift+Tab inside a `Flyout` when a segmented control or radio list comes first. It no
   longer ships `tokens/legacy/deprecatedBaseTokens.css`, so the shared `styles.css` no longer imports it.
 - The only source change in `@frontify/fondue-rte` 0.2.0-rc.2 is that it writes icon sizes as numbers. No block
   imports the new `@frontify/fondue/rich-text-editor` entry yet.
 - Replace `merge` from `@frontify/fondue/rte` with `joinClassNames` from `@frontify/guideline-blocks-settings` for
   joining class names. Both filter falsy values and join them with a space.
+
+## Notes from the app-bridge 4.0.1, guideline-blocks-settings 4.0.1 and frontify-cli 6.5.2 bump (2026-12-22)
+
+- app-bridge 4.0.1 is internal: `useAssetChooser`, `useTemplateChooser` and `useAssetViewer` log a failed
+  `dispatch` with `console.error` instead of leaving an unhandled rejection, `useAssetViewer().open` is stable
+  across renders, and `useBlockAssets` returns the `assets` context object itself. Nothing a customer sees changed,
+  so no release entry was added.
+- guideline-blocks-settings 4.0.1 ships the same JavaScript and types as 4.0.0. Its peer range moves to the stable
+  `@frontify/app-bridge` `^4.0.0`, and its bundled styles are built with Fondue 14.0.0-rc.6.
+- frontify-cli 6.5.2 requires `vite` `^8.3.7` and ships `terser`. The root and `packages/storybook` `vite` range
+  moved to `^8.4.5` (the version the CLI resolves to) with it, otherwise Vitest and Storybook keep an older Vite
+  next to the CLI's.
+- A newer Vite can pull a newer `postcss` than the lockfile holds, and two copies make `tsc` reject the
+  `AcceptedPlugin[]` in `packages/storybook/.storybook/main.ts`. `pnpm why postcss` must report one version;
+  `pnpm update postcss -r` dedupes it (revert the range changes it writes to the `package.json` files).
+- npm serves a release a few minutes after the brand-sdk release job finishes; `pnpm install` fails with a 404
+  until then.
 
 ## Notes from the stable 4.0.0 bump (2026-12-01)
 
