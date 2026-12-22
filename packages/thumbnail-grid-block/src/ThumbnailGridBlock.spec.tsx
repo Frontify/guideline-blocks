@@ -1,6 +1,6 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
+import { AssetDummy, emitAppBridgeBlockStubEvent, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { BorderStyle, GutterSpacing, Radius, Security } from '@frontify/guideline-blocks-settings';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -25,6 +25,7 @@ const THUMBNAIL_IMAGE_TEST_ID = 'thumbnail-image';
 const THUMBNAIL_IMAGE_PLACEHOLDER_TEST_ID = 'thumbnail-image-placeholder';
 const THUMBNAIL_ITEM_TEST_ID = 'thumbnail-item';
 const BLOCK_ITEM_WRAPPER_TEST_ID = 'block-item-wrapper';
+const BLOCK_INJECT_BUTTON_TEST_ID = 'block-inject-button';
 const BLOCK_ITEM_WRAPPER_BUTTON_TEST_ID = 'block-item-wrapper-toolbar-btn';
 const ASSET_VIEWER_BUTTON_TEST_ID = 'thumbnail-grid-block-asset-viewer-button';
 
@@ -457,6 +458,66 @@ describe('Thumbnail Grid Block', () => {
         await waitFor(() => {
             expect(screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID)).toHaveLength(2);
         });
+    });
+
+    it('should assign a chosen asset only to the item the asset chooser was last opened for', async () => {
+        const { appBridge } = renderThumbnailGridBlock({
+            editorState: true,
+            emitChosenEventsOnSubscribe: false,
+            blockSettings: {
+                ...defaultSettings,
+                items: [createThumbnail('1'), createThumbnail('2')],
+            },
+        });
+        const api = vi.fn((_: { payload: { key: string } }) => Promise.resolve());
+        appBridge.api = api as unknown as typeof appBridge.api;
+
+        const [placeholderOne, placeholderTwo] = screen.getAllByTestId(BLOCK_INJECT_BUTTON_TEST_ID);
+        await userEvent.click(placeholderOne);
+        await userEvent.click(await screen.findByText('Browse asset'));
+        await userEvent.click(placeholderTwo);
+        await userEvent.click(await screen.findByText('Browse asset'));
+        act(() => {
+            emitAppBridgeBlockStubEvent(appBridge, 'assetsChosen', { assets: [AssetDummy.with(7)] });
+        });
+
+        await waitFor(() => expect(api).toHaveBeenCalledTimes(1));
+        expect(api.mock.calls[0][0].payload.key).toBe('2');
+    });
+
+    it('should stop listening for chosen assets once an asset was chosen', async () => {
+        const unsubscribe = vi.fn();
+        const { appBridge } = renderThumbnailGridBlock({
+            editorState: true,
+            emitChosenEventsOnSubscribe: false,
+            unsubscribe,
+            blockSettings: { ...defaultSettings, items: [createThumbnail('1')] },
+        });
+        appBridge.api = vi.fn().mockResolvedValue(undefined) as unknown as typeof appBridge.api;
+
+        await userEvent.click(screen.getAllByTestId(BLOCK_INJECT_BUTTON_TEST_ID)[0]);
+        await userEvent.click(await screen.findByText('Browse asset'));
+        act(() => {
+            emitAppBridgeBlockStubEvent(appBridge, 'assetsChosen', { assets: [AssetDummy.with(7)] });
+        });
+
+        expect(unsubscribe).toHaveBeenCalledTimes(1);
+    });
+
+    it('should stop listening for chosen assets when the block unmounts', async () => {
+        const unsubscribe = vi.fn();
+        const { unmount } = renderThumbnailGridBlock({
+            editorState: true,
+            emitChosenEventsOnSubscribe: false,
+            unsubscribe,
+            blockSettings: { ...defaultSettings, items: [createThumbnail('1')] },
+        });
+
+        await userEvent.click(screen.getAllByTestId(BLOCK_INJECT_BUTTON_TEST_ID)[0]);
+        await userEvent.click(await screen.findByText('Browse asset'));
+        unmount();
+
+        expect(unsubscribe).toHaveBeenCalledTimes(1);
     });
 
     it('should move the first item to the fifth position by keyboard', async () => {
