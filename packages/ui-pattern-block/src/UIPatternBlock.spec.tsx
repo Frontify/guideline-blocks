@@ -125,6 +125,16 @@ const captionBlockSettings = () => ({
     description: JSON.stringify(captionNodes('')),
 });
 
+const storedListNodes = (tail: string) => [
+    {
+        type: 'ul',
+        children: [
+            { type: 'li', children: [{ type: 'lic', children: [{ text: 'Alpha' }] }] },
+            { type: 'li', children: [{ type: 'lic', children: [{ text: `Beta${tail}` }] }] },
+        ],
+    },
+];
+
 const readSavedLegacyValue = (settings: unknown, field: 'title' | 'description'): unknown => {
     if (!isRecord(settings)) {
         throw new TypeError(`Expected saved ${field}`);
@@ -311,6 +321,26 @@ describe('UI Pattern Block', () => {
 
         await waitFor(() => {
             expect(savedField(appBridge, 'description')).toEqual(captionNodes(TYPED_EDIT));
+        });
+    });
+
+    it('should keep all the text of a stored list title when the author types', async () => {
+        stubIntersectingObserver();
+        const { appBridge } = renderUIPatternBlock({
+            editorState: true,
+            blockSettings: { ...DEFAULT_BLOCK_SETTINGS, title: JSON.stringify(storedListNodes('')) },
+        });
+        const { titleEditor } = await getCaptionEditors();
+
+        await ignoreInitialCodeSave(appBridge);
+
+        const titleEditable = await getContentEditable(titleEditor);
+
+        await userEvent.type(titleEditable, TYPED_EDIT);
+        await blurEditor(titleEditor);
+
+        await waitFor(() => {
+            expect(savedField(appBridge, 'title')).toEqual(storedListNodes(TYPED_EDIT));
         });
     });
 
