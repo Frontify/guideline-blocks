@@ -13,7 +13,7 @@ Rules, commands and conventions are here. Reference material lives in `docs/`; r
 | `docs/testing.md`    | write a spec or story: stub options and quirks, dummies, Storybook                                    |
 | `docs/upgrading.md`  | bump `@frontify/app-bridge`, `@frontify/guideline-blocks-settings` or `@frontify/fondue`                   |
 
-**Version baseline.** `@frontify/app-bridge` 4.0.1, `@frontify/guideline-blocks-settings` 4.0.1
+**Version baseline.** `@frontify/app-bridge` 4.0.1, `@frontify/guideline-blocks-settings` 4.0.2
 (sidebar-settings 0.12; Fondue is its peer dependency, so every block pins Fondue itself, at 14.0.0-rc.11; until
 the 1.0 editor is published, guideline-blocks-settings comes from a tarball in `.tarballs/`) and
 `frontify-cli` ^6.5, as pinned in the `package.json` files. `docs/upgrading.md` is the bump procedure. Source of
