@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { DoDontType, type DoDontTitleProps } from '../types';
 
-const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem }: DoDontTitleProps) => {
+const DoDontTitle = ({ id, type, typeLabel, title, editing, headingColor, onChangeItem }: DoDontTitleProps) => {
     const [draftTitle, setDraftTitle] = useState<string | null>(null);
     const onChangeItemRef = useRef(onChangeItem);
 
@@ -29,7 +29,8 @@ const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem }: D
         return () => clearTimeout(timeout);
     }, [draftTitle, title, id]);
 
-    const typeLabel = type === DoDontType.Do ? 'Do' : "Don't";
+    // The editor is in English, so the name of the field does not follow the label of the page.
+    const editorTypeName = type === DoDontType.Do ? 'do' : "don't";
 
     const styles = {
         ...BlockStyles.heading3,
@@ -48,7 +49,7 @@ const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem }: D
                 onChange={(event) => setDraftTitle(event.target.value)}
                 onBlur={saveDraft}
                 style={styles}
-                aria-label={`Title of ${typeLabel.toLocaleLowerCase()} item `}
+                aria-label={`Title of ${editorTypeName} item `}
                 placeholder="Add a title"
                 className="tw-text-small tw-w-full [field-sizing:content] tw-overflow-hidden tw-placeholder-[var(--placeholder-color)] placeholder:tw-opacity-70 tw-bg-transparent tw-resize-none tw-text-secondary tw-break-words tw-outline-none tw-whitespace-pre-wrap"
             />
@@ -56,12 +57,12 @@ const DoDontTitle = ({ id, type, title, editing, headingColor, onChangeItem }: D
     }
 
     if (!title) {
-        return <span className="tw-sr-only">{typeLabel}: </span>;
+        return <span className="tw-sr-only">{typeLabel} </span>;
     }
 
     return (
         <h3 data-test-id="do-dont-heading" style={styles} className="tw-w-full tw-break-words tw-whitespace-pre-wrap">
-            <span className="tw-sr-only">{typeLabel}: </span>
+            <span className="tw-sr-only">{typeLabel} </span>
             {title}
         </h3>
     );
