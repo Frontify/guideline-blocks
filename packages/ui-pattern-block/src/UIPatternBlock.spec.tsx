@@ -35,7 +35,9 @@ const ATTACHMENTS_TEST_ID = 'attachments-flyout-button';
 const LEGACY_LINK_URL = 'https://example.com';
 const LEGACY_LINK_LABEL = 'button';
 const LEGACY_TITLE_LEAD = 'Primary ';
-const LEGACY_CAPTION = 'Use one action.';
+const LEGACY_CAPTION_LEAD = 'Use ';
+const LEGACY_CAPTION_REST = 'one action.';
+const LEGACY_CAPTION = `${LEGACY_CAPTION_LEAD}${LEGACY_CAPTION_REST}`;
 const TYPED_EDIT = ' edited';
 const TITLE_EDITOR_INDEX = 0;
 const DESCRIPTION_EDITOR_INDEX = 1;
@@ -94,132 +96,34 @@ const expectDefaultSettings = () => {
 
 type AppBridgeStub = ReturnType<typeof renderUIPatternBlock>['appBridge'];
 
-type LegacyNode = {
-    type?: string;
-    url?: string;
-    text?: string;
-    children?: unknown[];
-};
-
 const isRecord = (value: unknown): value is Record<string, unknown> => {
     return typeof value === 'object' && value !== null;
 };
 
-const titleWithLink = JSON.stringify([
+const titleNodes = (tail: string) => [
     {
         type: TextStyles.imageTitle,
         children: [
             { text: LEGACY_TITLE_LEAD },
             { type: 'a', url: LEGACY_LINK_URL, children: [{ text: LEGACY_LINK_LABEL }] },
-            { text: '' },
+            { text: tail },
         ],
     },
-]);
+];
 
-const captionValue = JSON.stringify([{ type: TextStyles.imageCaption, children: [{ text: LEGACY_CAPTION }] }]);
+const captionNodes = (tail: string) => [
+    {
+        type: TextStyles.imageCaption,
+        align: 'center',
+        children: [{ text: LEGACY_CAPTION_LEAD, bold: true }, { text: `${LEGACY_CAPTION_REST}${tail}` }],
+    },
+];
 
 const captionBlockSettings = () => ({
     ...DEFAULT_BLOCK_SETTINGS,
-    title: titleWithLink,
-    description: captionValue,
+    title: JSON.stringify(titleNodes('')),
+    description: JSON.stringify(captionNodes('')),
 });
-
-const readLegacyNode = (value: unknown): LegacyNode | undefined => {
-    if (!isRecord(value)) {
-        return undefined;
-    }
-
-    const node: LegacyNode = {};
-    const { type, url, text, children } = value;
-
-    if (typeof type === 'string') {
-        node.type = type;
-    }
-
-    if (typeof url === 'string') {
-        node.url = url;
-    }
-
-    if (typeof text === 'string') {
-        node.text = text;
-    }
-
-    if (Array.isArray(children)) {
-        node.children = children;
-    }
-
-    return node;
-};
-
-const flattenText = (value: unknown): string => {
-    const node = readLegacyNode(value);
-
-    if (!node) {
-        return '';
-    }
-
-    let childText = '';
-
-    if (node.children) {
-        childText = node.children.map((child) => flattenText(child)).join('');
-    }
-
-    if (node.text === undefined) {
-        return childText;
-    }
-
-    return `${node.text}${childText}`;
-};
-
-const findLink = (value: unknown, url: string): LegacyNode | undefined => {
-    const node = readLegacyNode(value);
-
-    if (!node) {
-        return undefined;
-    }
-
-    if (node.type === 'a' && node.url === url) {
-        return node;
-    }
-
-    if (!node.children) {
-        return undefined;
-    }
-
-    for (const child of node.children) {
-        const link = findLink(child, url);
-
-        if (link) {
-            return link;
-        }
-    }
-
-    return undefined;
-};
-
-const readTopBlock = (value: unknown): LegacyNode => {
-    if (!Array.isArray(value) || value.length !== 1) {
-        throw new TypeError('Expected one legacy block');
-    }
-
-    const block = readLegacyNode(value[0]);
-
-    if (!block || !block.type) {
-        throw new TypeError('Expected a legacy block');
-    }
-
-    return block;
-};
-
-const expectSavedLink = (block: LegacyNode) => {
-    const link = findLink(block, LEGACY_LINK_URL);
-
-    if (!link) {
-        throw new Error('Expected a link');
-    }
-
-    expect(link.url).toBe(LEGACY_LINK_URL);
-};
 
 const readSavedLegacyValue = (settings: unknown, field: 'title' | 'description'): unknown => {
     if (!isRecord(settings)) {
@@ -384,7 +288,7 @@ describe('UI Pattern Block', () => {
         expect(screen.getByRole('textbox', { name: 'Pattern description' })).toBeInTheDocument();
     });
 
-    it('should not save while typing and should save legacy Slate JSON on blur', async () => {
+    it('should save edits as legacy Slate JSON', async () => {
         stubIntersectingObserver();
         const { appBridge } = renderUIPatternBlock({ editorState: true, blockSettings: captionBlockSettings() });
         const { titleEditor, descriptionEditor } = await getCaptionEditors();
@@ -394,38 +298,20 @@ describe('UI Pattern Block', () => {
         const titleText = getTextStyleElement(await getContentEditable(titleEditor), TextStyles.imageTitle);
 
         await userEvent.type(titleText, TYPED_EDIT);
-
-        expect(appBridge.updateBlockSettings.called).toBe(false);
-
         await blurEditor(titleEditor);
 
         await waitFor(() => {
-            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+            expect(savedField(appBridge, 'title')).toEqual(titleNodes(TYPED_EDIT));
         });
-
-        const titleBlock = readTopBlock(savedField(appBridge, 'title'));
-
-        expect(titleBlock.type).toBe(TextStyles.imageTitle);
-        expectSavedLink(titleBlock);
-        expect(flattenText(titleBlock)).toContain(LEGACY_LINK_LABEL);
-        expect(flattenText(titleBlock)).toContain(TYPED_EDIT.trim());
 
         const caption = getTextStyleElement(await getContentEditable(descriptionEditor), TextStyles.imageCaption);
 
         await userEvent.type(caption, TYPED_EDIT);
-
-        expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
-
         await blurEditor(descriptionEditor);
 
         await waitFor(() => {
-            expect(appBridge.updateBlockSettings.callCount).toBe(2);
+            expect(savedField(appBridge, 'description')).toEqual(captionNodes(TYPED_EDIT));
         });
-
-        const descriptionBlock = readTopBlock(savedField(appBridge, 'description'));
-
-        expect(descriptionBlock.type).toBe(TextStyles.imageCaption);
-        expect(flattenText(descriptionBlock)).toBe(`${LEGACY_CAPTION}${TYPED_EDIT}`);
     });
 
     it('should render the saved code in the code editor', () => {

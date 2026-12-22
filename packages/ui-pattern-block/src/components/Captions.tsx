@@ -38,21 +38,21 @@ export const Captions = ({
     return (
         <div className={joinClassNames(['tw-flex tw-flex-col tw-gap-1 tw-w-full'])}>
             <RichTextEditor
-                isEditing={isEditing}
+                value={titleValue}
                 onTextChange={onTitleChange}
                 placeholder={TITLE_PLACEHOLDER}
                 plugins={plugins}
+                isEditing={isEditing}
                 showSerializedText={hasRichTextValue(title)}
-                value={titleValue}
                 aria-label={TITLE_LABEL}
             />
             <RichTextEditor
-                isEditing={isEditing}
+                value={descriptionValue}
                 onTextChange={onDescriptionChange}
                 placeholder={DESCRIPTION_PLACEHOLDER}
                 plugins={plugins}
+                isEditing={isEditing}
                 showSerializedText={hasRichTextValue(description)}
-                value={descriptionValue}
                 aria-label={DESCRIPTION_LABEL}
             />
         </div>
