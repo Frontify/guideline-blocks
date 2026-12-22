@@ -17,8 +17,8 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "@frontify/app-bridge": "^4.0.0",
-        "@frontify/guideline-blocks-settings": "file:../../.tarballs/frontify-guideline-blocks-settings-38aed7d9.tgz",
+        "@frontify/app-bridge": "^4.0.1",
+        "@frontify/guideline-blocks-settings": "file:../../.tarballs/frontify-guideline-blocks-settings-61f9ff3e.tgz",
         "react": "^18.3.1",
         "react-dom": "^18.3.1"
     },
@@ -40,6 +40,6 @@
         "storybook": "^10.6.4",
         "tailwindcss": "^3.4.17",
         "typescript": "^6.0.3",
-        "vite": "^8.3.4"
+        "vite": "^8.4.5"
     }
 }
