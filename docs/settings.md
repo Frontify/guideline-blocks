@@ -124,7 +124,8 @@ helper does the same by hand; prefer the hook. `manifest.json` lists `security` 
   editor: the converter keeps or normalizes legacy shapes the editor cannot hold, so no field stays read-only.
   A stored value over the legacy reader's limits (nesting that is too deep, for example) shows as unformatted
   text, in the worst case the raw stored JSON, in both modes. The first edit saves that text over the value, with
-  only a console warning. An edit that the legacy format cannot hold shows an error and is not saved.
+  only a console warning. An edit that the legacy format cannot hold shows an error and is not saved; if the
+  editor closes first, the drop is only logged.
   - **Saves 500 ms after typing stops, on blur and on unmount.** `onTextChange` fires only for a changed value,
     and once more from the unmount cleanup when the editor is still dirty, for example when leaving edit mode or
     removing an item. Two editors can therefore save in the same tick: a handler that patches an array or object
