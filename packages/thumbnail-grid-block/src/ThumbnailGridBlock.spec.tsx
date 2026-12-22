@@ -431,6 +431,38 @@ describe('Thumbnail Grid Block', () => {
         expect(savedItems[0].title).not.toContain('--');
     });
 
+    it('should keep all the text of a stored list title when the author types', async () => {
+        const storedListTitle = JSON.stringify([
+            {
+                type: 'ul',
+                children: [
+                    { type: 'li', children: [{ type: 'lic', children: [{ text: 'Alpha' }] }] },
+                    { type: 'li', children: [{ type: 'lic', children: [{ text: 'Beta' }] }] },
+                ],
+            },
+        ]);
+        const { appBridge } = renderThumbnailGridBlock({
+            editorState: true,
+            blockSettings: { items: [{ ...createThumbnail('1'), title: storedListTitle }] },
+        });
+
+        const [itemCaption] = screen.getAllByTestId(THUMBNAIL_CAPTION_TEST_ID);
+        await waitFor(() => {
+            expect(itemCaption.querySelectorAll('[contenteditable=true]')).toHaveLength(2);
+        });
+        const [titleEditor] = itemCaption.querySelectorAll<HTMLElement>('[contenteditable=true]');
+        await typeIntoEditor(titleEditor, 'Z');
+        await blurEditor(titleEditor);
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.called).toBe(true);
+        });
+        const savedItems = (appBridge.updateBlockSettings.lastCall.args[0] as { items: Thumbnail[] }).items;
+        expect(savedItems[0].title).toContain('Alpha');
+        expect(savedItems[0].title).toContain('Beta');
+        expect(savedItems[0].title).toContain('Z');
+    });
+
     it('should add an item by adding a text in the description', async () => {
         renderThumbnailGridBlock({
             editorState: true,
