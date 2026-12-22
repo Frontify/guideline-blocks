@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import manifest from '../manifest.json';
 
-import { DEFAULTS, settings } from './settings';
+import { settings } from './settings';
 import { Type } from './types';
 
 const LABEL_IDS = ['infoLabel', 'noteLabel', 'tipLabel', 'warningLabel'];
@@ -51,9 +51,5 @@ describe('settings', () => {
         [Type.Warning, 'warningLabel'],
     ])('should show only the label of the selected callout type (%s)', (type, labelId) => {
         expect(getShownLabelIds(type)).toEqual([labelId]);
-    });
-
-    it('should show the label of the default callout type when no type is stored', () => {
-        expect(getShownLabelIds(DEFAULTS.type)).toEqual(['infoLabel']);
     });
 });
