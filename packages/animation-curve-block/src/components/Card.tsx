@@ -24,6 +24,54 @@ import { type AnimationCurve, type CardProps, type SortableCardProps } from '../
 
 import { AnimationCanvas, AnimationCurveFlyout, CardText } from './';
 
+const DEFAULT_CANVAS_TITLE = 'Animation Curve';
+
+const isObject = (value: unknown): value is object => {
+    return typeof value === 'object' && value !== null;
+};
+
+const isUnknownArray = (value: unknown): value is readonly unknown[] => {
+    return Array.isArray(value);
+};
+
+const hasChildren = (value: unknown): value is { children: readonly unknown[] } => {
+    return isObject(value) && 'children' in value && isUnknownArray(value.children);
+};
+
+const hasText = (value: unknown): value is { text: string } => {
+    return isObject(value) && 'text' in value && typeof value.text === 'string';
+};
+
+const parseStoredJson: (text: string) => unknown = JSON.parse;
+
+const getCanvasTitle = (title: string): string => {
+    let parsed: unknown;
+
+    try {
+        parsed = parseStoredJson(title);
+    } catch {
+        return DEFAULT_CANVAS_TITLE;
+    }
+
+    if (!isUnknownArray(parsed)) {
+        return DEFAULT_CANVAS_TITLE;
+    }
+
+    const [firstBlock] = parsed;
+
+    if (!hasChildren(firstBlock)) {
+        return DEFAULT_CANVAS_TITLE;
+    }
+
+    const [firstLeaf] = firstBlock.children;
+
+    if (!hasText(firstLeaf) || firstLeaf.text.trim() === '') {
+        return DEFAULT_CANVAS_TITLE;
+    }
+
+    return firstLeaf.text;
+};
+
 export const Card = forwardRef<HTMLDivElement, CardProps>(
     (
         {
@@ -70,11 +118,12 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
         const { parameters, duration } = animationFunction;
 
         const onTitleChange = (title: string) => {
-            setLocalAnimationCurve({ ...localAnimationCurve, title });
+            setLocalAnimationCurve((current) => ({ ...current, title }));
             onUpdate(animationCurve.id, { title });
         };
+
         const onDescriptionChange = (description: string) => {
-            setLocalAnimationCurve({ ...localAnimationCurve, description });
+            setLocalAnimationCurve((current) => ({ ...current, description }));
             onUpdate(animationCurve.id, { description });
         };
 
@@ -165,13 +214,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
                                 gridColor={gridColor || DEFAULT_GRID_COLOR}
                                 viewBox={DEFAULT_ANIMATION_CANVAS_VIEWBOX}
                                 setCanvasHeight={setCanvasHeight}
-                                title={
-                                    // oxlint-disable-next-line typescript/no-unsafe-assignment
-                                    title && hasRichTextValue(title)
-                                        ? // oxlint-disable-next-line typescript/no-unsafe-member-access
-                                          JSON.parse(title)[0].children[0].text
-                                        : 'Animation Curve'
-                                }
+                                title={getCanvasTitle(title ?? '')}
                             />
                         </div>
                         {textShown && (

@@ -1,16 +1,20 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
+import { TextStyles, convertToRteValue, joinClassNames } from '@frontify/guideline-blocks-settings';
 import {
     RichTextEditor,
-    TextStyles,
-    convertToRteValue,
+    TextStylePluginsWithoutImage,
     getDefaultPluginsWithLinkChooser,
-    joinClassNames,
-} from '@frontify/guideline-blocks-settings';
+    getTitlePlugins,
+    legacyAutoformatPlugin,
+} from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { useMemo } from 'react';
 
-import { getTitlePlugin } from '../helpers';
 import { type CardTextProps } from '../types';
+
+const TITLE_PLUGINS = [...getTitlePlugins(TextStylePluginsWithoutImage), legacyAutoformatPlugin()];
+const TITLE_LABEL = 'Animation curve title';
+const DESCRIPTION_LABEL = 'Animation curve description';
 
 export const CardText = ({
     appBridge,
@@ -21,7 +25,6 @@ export const CardText = ({
     setTitle,
     setDescription,
 }: CardTextProps) => {
-    const titlePlugins = useMemo(() => getTitlePlugin(), []);
     const descriptionPlugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge), [appBridge]);
 
     const memoTitleRte = useMemo(() => {
@@ -31,10 +34,11 @@ export const CardText = ({
                 placeholder="Add a title"
                 onTextChange={setTitle}
                 isEditing={isEditing}
-                plugins={titlePlugins}
+                plugins={TITLE_PLUGINS}
+                aria-label={TITLE_LABEL}
             />
         );
-    }, [title, isEditing, setTitle, titlePlugins]);
+    }, [title, isEditing, setTitle]);
 
     const memoDescriptionRte = useMemo(() => {
         return (
@@ -44,6 +48,7 @@ export const CardText = ({
                 onTextChange={setDescription}
                 isEditing={isEditing}
                 plugins={descriptionPlugins}
+                aria-label={DESCRIPTION_LABEL}
             />
         );
     }, [description, isEditing, setDescription, descriptionPlugins]);

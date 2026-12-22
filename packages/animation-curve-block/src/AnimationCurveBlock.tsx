@@ -6,7 +6,7 @@ import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortab
 import { useBlockSettings, useEditorState } from '@frontify/app-bridge';
 import { type BlockProps, gutterSpacingStyleMap } from '@frontify/guideline-blocks-settings';
 import { StyleProvider, useDndSensors } from '@frontify/guideline-blocks-shared';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import blockScope from '../block-scope.json';
 
@@ -20,37 +20,49 @@ export const AnimationCurveBlock = ({ appBridge }: BlockProps) => {
     const [canvasHeight, setCanvasHeight] = useState(0);
     const { content, hasCustomSpacing, spacingCustom, spacingChoice, columns, hasBorder } = blockSettings;
     const [localItems, setLocalItems] = useState<AnimationCurve[]>(content ?? []);
+    const localItemsRef = useRef(localItems);
     const isEditing = useEditorState(appBridge);
     const gap = hasCustomSpacing ? spacingCustom : gutterSpacingStyleMap[spacingChoice];
     const gapNumber = Number.parseInt(gap ?? '0');
     const sensors = useDndSensors(gapNumber, gapNumber);
 
+    const replaceLocalItems = (items: AnimationCurve[]) => {
+        localItemsRef.current = items;
+        setLocalItems(items);
+    };
+
     const deleteAnimationCurve = (id: string) => {
-        const newContent = content.filter((animationCurve) => animationCurve.id !== id);
-        setLocalItems(newContent);
+        const newContent = localItemsRef.current.filter((animationCurve) => animationCurve.id !== id);
+        replaceLocalItems(newContent);
         // oxlint-disable-next-line typescript/no-floating-promises
         setBlockSettings({ content: newContent });
     };
 
     const updateAnimationCurve = (id: string, animationCurvePatch: AnimationCurvePatch): void => {
-        const updatedContent = content.map((item) => (item.id === id ? { ...item, ...animationCurvePatch } : item));
-        setLocalItems(updatedContent);
+        const updatedContent = localItemsRef.current.map((item) => {
+            if (item.id !== id) {
+                return item;
+            }
+
+            return { ...item, ...animationCurvePatch };
+        });
+        replaceLocalItems(updatedContent);
         // oxlint-disable-next-line typescript/no-floating-promises
         setBlockSettings({ content: updatedContent });
     };
 
     const handleDragStart = (event: DragStartEvent) => {
-        const activeCard = content.find((item) => item.id === event.active.id);
+        const activeCard = localItemsRef.current.find((item) => item.id === event.active.id);
         setActiveItem(activeCard ?? null);
     };
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
         if (over && active.id !== over.id) {
-            const oldIndex = localItems.findIndex((i) => i.id === active.id);
-            const newIndex = localItems.findIndex((i) => i.id === over.id);
-            const content = arrayMove(localItems, oldIndex, newIndex);
-            setLocalItems(content);
+            const oldIndex = localItemsRef.current.findIndex((i) => i.id === active.id);
+            const newIndex = localItemsRef.current.findIndex((i) => i.id === over.id);
+            const content = arrayMove(localItemsRef.current, oldIndex, newIndex);
+            replaceLocalItems(content);
             setActiveItem(null);
             // oxlint-disable-next-line typescript/no-floating-promises
             setBlockSettings({ content });
@@ -109,7 +121,7 @@ export const AnimationCurveBlock = ({ appBridge }: BlockProps) => {
                                 appBridge={appBridge}
                                 content={localItems}
                                 hasBorder={hasBorder}
-                                setLocalItems={setLocalItems}
+                                setLocalItems={replaceLocalItems}
                                 setBlockSettings={setBlockSettings}
                                 canvasHeight={canvasHeight}
                             />
