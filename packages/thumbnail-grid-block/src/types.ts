@@ -17,6 +17,8 @@ export type Thumbnail = {
     altText?: string;
 };
 
+export type ThumbnailPatch = Pick<Thumbnail, 'id'> & Partial<Omit<Thumbnail, 'id'>>;
+
 export enum HorizontalAlignment {
     Left = 'left',
     Center = 'center',
@@ -60,9 +62,10 @@ export type SortableThumbnailItemProps = {
     showGrabHandle: boolean;
     showDeleteButton: boolean;
     image: Asset | undefined;
-    updateItem: (updatedItem: Thumbnail) => void;
+    updateItem: (updatedItem: ThumbnailPatch) => void;
     thumbnailStyles: ThumbnailStylesProps;
     item: Thumbnail;
+    itemNumber: number;
     onOpenAssetChooser: (id: string) => void;
     onFilesSelected: (files: FileList, id: string) => void;
     onFilesUploaded: (assets: Asset[], id: string) => void;

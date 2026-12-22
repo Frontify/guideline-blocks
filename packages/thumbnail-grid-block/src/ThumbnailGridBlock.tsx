@@ -15,17 +15,25 @@ import {
 } from '@frontify/app-bridge';
 import { type BlockProps, gutterSpacingStyleMap, useBlockPrivacySettings } from '@frontify/guideline-blocks-settings';
 import { generateRandomId, StyleProvider, useDndSensors } from '@frontify/guideline-blocks-shared';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import blockScope from '../block-scope.json';
 
 import { Grid, Item, SortableItem } from './components/';
 import { getThumbnailStyles } from './helper';
-import { type Settings, type Thumbnail } from './types';
+import { type Settings, type Thumbnail, type ThumbnailPatch } from './types';
 
 const needsPlaceholder = (items: Thumbnail[], blockAssets: Record<string, Asset[]>) => {
     const lastItem = items[items.length - 1];
     return !lastItem || !!lastItem.title || !!lastItem.description || !!blockAssets[lastItem.id]?.[0];
+};
+
+const withPlaceholder = (items: Thumbnail[], blockAssets: Record<string, Asset[]>) => {
+    if (!needsPlaceholder(items, blockAssets)) {
+        return items;
+    }
+
+    return [...items, { id: generateRandomId() }];
 };
 
 export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
@@ -34,6 +42,8 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
     const [itemsState, setItemsState] = useState(blockSettings.items ?? []);
     const [draggedItem, setDraggedItem] = useState<Thumbnail | undefined>(undefined);
     const { blockAssets, updateAssetIdsFromKey, deleteAssetIdsFromKey } = useBlockAssets(appBridge);
+    const isMountedRef = useRef(true);
+    const latestStateRef = useRef({ items: itemsState, blockAssets, isEditing });
     const [uploadingItemIds, setUploadingItemIds] = useState<Record<string, string[]>>({});
     const { assetViewerEnabled: isAssetViewerEnabled } = useBlockPrivacySettings(appBridge, {
         assetViewerId: 'assetViewerEnabled',
@@ -119,6 +129,17 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
     };
 
     useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+        };
+    }, []);
+
+    useEffect(() => {
+        latestStateRef.current = { items: itemsState, blockAssets, isEditing };
+    }, [blockAssets, isEditing, itemsState]);
+
+    useEffect(() => {
         if (blockSettings.items !== itemsState && isEditing && !needsPlaceholder(itemsState, blockAssets)) {
             // oxlint-disable-next-line typescript/no-floating-promises
             setBlockSettings({ items: itemsState });
@@ -131,12 +152,41 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
         setItemsState((prev) => [...prev, ...items]);
     }, []);
 
-    const updateItems = useCallback((updatedItems: Thumbnail[]) => {
-        setItemsState((prev) => prev.map((item) => updatedItems.find((i) => i.id === item.id) ?? item));
-    }, []);
+    const updateItems = useCallback(
+        (updatedItems: ThumbnailPatch[]) => {
+            const mergePatch = (item: Thumbnail) => {
+                const patch = updatedItems.find((updatedItem) => updatedItem.id === item.id);
+
+                if (!patch) {
+                    return item;
+                }
+
+                return { ...item, ...patch };
+            };
+
+            if (!isMountedRef.current) {
+                if (!latestStateRef.current.isEditing) {
+                    return;
+                }
+
+                const nextItems = withPlaceholder(
+                    latestStateRef.current.items.map(mergePatch),
+                    latestStateRef.current.blockAssets
+                );
+
+                latestStateRef.current.items = nextItems;
+                // oxlint-disable-next-line typescript/no-floating-promises
+                setBlockSettings({ items: nextItems });
+                return;
+            }
+
+            setItemsState((prev) => prev.map(mergePatch));
+        },
+        [setBlockSettings]
+    );
 
     const updateItem = useCallback(
-        (item: Thumbnail) => {
+        (item: ThumbnailPatch) => {
             updateItems([item]);
         },
         [updateItems]
@@ -169,8 +219,10 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
     };
 
     useEffect(() => {
-        if (needsPlaceholder(itemsState, blockAssets)) {
-            addItems([{ id: generateRandomId() }]);
+        const placeholders = withPlaceholder(itemsState, blockAssets).slice(itemsState.length);
+
+        if (placeholders.length > 0) {
+            addItems(placeholders);
         }
     }, [blockAssets, itemsState, addItems]);
 
@@ -212,6 +264,7 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
                                 <SortableItem
                                     key={item.id}
                                     item={item}
+                                    itemNumber={i + 1}
                                     isAssetViewerEnabled={isAssetViewerEnabled}
                                     image={blockAssets?.[item.id]?.[0]}
                                     isLoading={getIsItemUploading(item.id)}
@@ -227,6 +280,7 @@ export const ThumbnailGridBlock = ({ appBridge }: BlockProps) => {
                             <Item
                                 key={draggedItem.id}
                                 item={draggedItem}
+                                itemNumber={itemsState.findIndex(({ id }) => id === draggedItem.id) + 1}
                                 image={blockAssets?.[draggedItem.id]?.[0]}
                                 isLoading={getIsItemUploading(draggedItem.id)}
                                 isDragging
