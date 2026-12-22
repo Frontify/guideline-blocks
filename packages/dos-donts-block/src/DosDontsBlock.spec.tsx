@@ -119,14 +119,15 @@ describe("Dos & Don'ts Block", () => {
         expect(getComputedStyle(headings[1]).color).toBe('rgb(255, 55, 90)');
     });
 
-    it('renders a dos donts block in view mode', () => {
+    it('should render empty descriptions as blank lines and no editor in view mode', async () => {
         const [DosDontsBlockWithStubs] = withAppBridgeBlockStubs(DosDontsBlock, {
             blockSettings: { columns: 2 },
         });
 
         render(<DosDontsBlockWithStubs />);
 
-        expect(screen.queryByTestId(RTE_CONTENT_HTML)).toBeNull();
+        const descriptions = await screen.findAllByTestId(RTE_CONTENT_HTML);
+        expect(descriptions.map((description) => description.textContent)).toEqual(['', '']);
         expect(screen.queryByTestId(RICH_TEXT_EDITOR)).toBeNull();
     });
 
