@@ -152,9 +152,9 @@ describe('useDoDontAssets', () => {
         uploadState.doneAll = true;
         rerender();
 
-        await waitFor(() => expect(updateAssetIdsFromKey).toHaveBeenCalledWith('item-1', [456]));
+        await waitFor(() => expect(result.current.isUploadLoading).toBe(false));
+        expect(updateAssetIdsFromKey).toHaveBeenCalledWith('item-1', [456]);
         expect(onChangeItem).toHaveBeenCalledWith('item-1', { alt: 'Uploaded alt' });
         expect(result.current.localAltText).toBe('Uploaded alt');
-        expect(result.current.isUploadLoading).toBe(false);
     });
 });

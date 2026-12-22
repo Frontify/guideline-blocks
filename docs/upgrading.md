@@ -34,12 +34,14 @@ in use are the ones pinned in the `package.json` files and named in the version 
 - The 1.0 editor's styles come in through `@frontify/guideline-blocks-settings/rich-text-editor/styles` in the shared
   `styles.css`.
 
-## Notes from the Fondue 14.0.0-rc.6 and guideline-blocks-settings 4.0.1 bump (2026-12-08)
+## Notes from the Fondue 14.0.0-rc.11 and guideline-blocks-settings 4.0.1 bump (2026-12-22)
 
-- guideline-blocks-settings 4.0.1 ships the same JavaScript and types as 4.0.0. Its bundled styles move to Fondue
-  14.0.0-rc.6, and its peer dependency on `@frontify/app-bridge` moves to `^4.0.0`.
-- `@frontify/fondue-rte` 0.2.0-rc.1 ships the same JavaScript and types as 0.2.0-rc.0. No block imports the new
-  `@frontify/fondue/rich-text-editor` entry yet.
+- guideline-blocks-settings 4.0.1 ships the same JavaScript and types as 4.0.0. Its bundled styles are built with
+  Fondue 14.0.0-rc.6, and its peer dependency on `@frontify/app-bridge` moves to `^4.0.0`.
+- Fondue 14.0.0-rc.11 keeps Shift+Tab inside a `Flyout` when a segmented control or radio list comes first. It no
+  longer ships `tokens/legacy/deprecatedBaseTokens.css`, so the shared `styles.css` no longer imports it.
+- The only source change in `@frontify/fondue-rte` 0.2.0-rc.2 is that it writes icon sizes as numbers. No block
+  imports the new `@frontify/fondue/rich-text-editor` entry yet.
 - Replace `merge` from `@frontify/fondue/rte` with `joinClassNames` from `@frontify/guideline-blocks-settings` for
   joining class names. Both filter falsy values and join them with a space.
 

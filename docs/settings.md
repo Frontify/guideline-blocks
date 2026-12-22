@@ -122,7 +122,10 @@ helper does the same by hand; prefer the hook. `manifest.json` lists `security` 
   stored settings do not change. In view mode it renders static text (`data-test-id="rte-content-html"`); in
   edit mode the editor mounts only once its container has scrolled into view. Every stored value opens in the
   editor: the converter keeps or normalizes legacy shapes the editor cannot hold, so no field stays read-only.
-  A value it cannot save back without loss shows an error and is not saved.
+  A stored value over the legacy reader's limits (nesting that is too deep, for example) shows as unformatted
+  text, in the worst case the raw stored JSON, in both modes. The first edit saves that text over the value, with
+  only a console warning. An edit that the legacy format cannot hold shows an error and is not saved; if the
+  editor closes first, the drop is only logged.
   - **Saves 500 ms after typing stops, on blur and on unmount.** `onTextChange` fires only for a changed value,
     and once more from the unmount cleanup when the editor is still dirty, for example when leaving edit mode or
     removing an item. Two editors can therefore save in the same tick: a handler that patches an array or object
@@ -135,6 +138,11 @@ helper does the same by hand; prefer the hook. `manifest.json` lists `security` 
     arrays: build title plugins once as a module constant and link plugins with `useMemo` on `appBridge`.
     `columns`/`gap` add the column-break plugin themselves. `showToolbar={false}` hides the toolbar and the `/`
     menu but keeps the plugins' keys.
+  - A plugin set that you build yourself is not limited to what legacy storage holds: pass it through
+    `withLegacyRichTextLimits` from `@frontify/fondue/rich-text-editor`, or an edit can be refused. Add
+    `linkPlugin({ kinds: ['text', 'button'] })` for the Style select in the link form. `legacyAutoformatPlugin()`
+    adds the legacy editor's typed replacements (dashes, arrows, fractions); the link-chooser preset includes it
+    and the title preset does not.
   - The root export `RichTextEditor` from `@frontify/guideline-blocks-settings` is the legacy Fondue `rte` editor.
     Use it only in blocks that have not moved yet; its plugins are typed against `@frontify/fondue/rte`.
   - Helpers from the root export: `convertToRteValue(textStyle, text, align?)`, `hasRichTextValue(value)`,
