@@ -723,12 +723,12 @@ describe("Dos & Don'ts Block", () => {
     describe('rich text body', () => {
         const legacyParagraph = (text: string) => JSON.stringify([{ type: 'p', children: [{ text }] }]);
 
-        const renderBodyBlock = (editorState: boolean, body: string) => {
+        const renderBodyBlock = (editorState: boolean, body: string, type: DoDontType = DoDontType.Do) => {
             const [DosDontsBlockWithStubs, appBridge] = withAppBridgeBlockStubs(DosDontsBlock, {
                 editorState,
                 blockSettings: {
                     columns: 2,
-                    items: [{ id: '1', title: 'Saved title', body, type: DoDontType.Do }],
+                    items: [{ id: '1', title: 'Saved title', body, type }],
                 },
             });
             const utils = render(<DosDontsBlockWithStubs />);
@@ -774,10 +774,13 @@ describe("Dos & Don'ts Block", () => {
             expect(JSON.parse(savedItems[0].body)).toEqual([{ type: 'p', children: [{ text: 'Keep this' }] }]);
         });
 
-        it('should name the description editor in edit mode', async () => {
-            renderBodyBlock(true, '');
+        it.each([
+            [DoDontType.Do, 'Description of do item'],
+            [DoDontType.Dont, "Description of don't item"],
+        ])('should name the description editor of a %s item in edit mode', async (type, label) => {
+            renderBodyBlock(true, '', type);
 
-            expect(await screen.findByRole('textbox', { name: 'Description of do item' })).toBeInTheDocument();
+            expect(await screen.findByRole('textbox', { name: label })).toBeInTheDocument();
         });
     });
 });
