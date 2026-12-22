@@ -137,6 +137,37 @@ describe('Audio Block', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('should render lists and links in the description', async () => {
+        const description = JSON.stringify([
+            {
+                type: 'p',
+                children: [
+                    { text: '' },
+                    { type: 'a', url: 'https://example.com', children: [{ text: 'Guide' }] },
+                    { text: '' },
+                ],
+            },
+            {
+                type: 'ul',
+                children: [{ type: 'li', children: [{ type: 'lic', children: [{ text: 'Item' }] }] }],
+            },
+        ]);
+        renderAudioBlock({
+            blockSettings: { description },
+            blockAssets: { [AUDIO_ID]: [AssetDummy.with(312)] },
+        });
+
+        const descriptionHtml = await within(screen.getByTestId(BLOCK_DESCRIPTION_TEST_ID)).findByTestId(
+            RTE_CONTENT_HTML_TEST_ID
+        );
+
+        expect(within(descriptionHtml).getByRole('link', { name: 'Guide' })).toHaveAttribute(
+            'href',
+            'https://example.com'
+        );
+        expect(within(descriptionHtml).getByRole('listitem')).toHaveTextContent('Item');
+    });
+
     it('should render an audio block with an audio asset in view mode with title and description', async () => {
         renderAudioBlock({
             blockSettings: { title: Title, description: Description },
@@ -229,17 +260,6 @@ describe('Audio Block', () => {
         });
 
         expect(screen.queryByTestId(VIEW_MODE_ADDONS_TEST_ID)).not.toBeInTheDocument();
-    });
-
-    it('should mount a rich text editor for the title and the description in edit mode', async () => {
-        renderAudioBlock({ editorState: true });
-
-        expect(
-            await within(screen.getByTestId(BLOCK_TITLE_TEST_ID)).findByTestId(RICH_TEXT_EDITOR_TEST_ID)
-        ).toBeInTheDocument();
-        expect(
-            await within(screen.getByTestId(BLOCK_DESCRIPTION_TEST_ID)).findByTestId(RICH_TEXT_EDITOR_TEST_ID)
-        ).toBeInTheDocument();
     });
 
     it('should name the title and description editors for assistive technology', async () => {
