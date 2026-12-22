@@ -142,6 +142,9 @@ const titleJson = (children: unknown[]) => {
 // The rich text editor saves after a debounce, so wait it out inside the act scope.
 const waitForRichTextSave = () => new Promise((resolve) => setTimeout(resolve, RICH_TEXT_SAVE_WAIT_MS));
 
+const listItemContent = (text: string) => ({ type: 'lic', children: [{ text }] });
+const listItem = (text: string) => ({ type: 'li', children: [listItemContent(text)] });
+
 const getWindowPointerListenerCalls = (spy: { mock: { calls: unknown[][] } }) =>
     spy.mock.calls.filter(([type]) => type === 'pointermove' || type === 'pointerup');
 
@@ -805,6 +808,36 @@ describe('AnimationCurve Block', () => {
         expect(canvasTitle(overlayCard)).toHaveAccessibleName('New');
 
         fireEvent.keyDown(getCardToolbar(0).dragHandle, { code: 'Escape' });
+    });
+
+    it.each([
+        ['list', [{ type: 'ul', children: [listItem('alpha'), listItem('beta')] }], ['alpha', 'beta']],
+        [
+            'list without item wrappers',
+            [{ type: 'ul', children: [listItemContent('alpha'), listItemContent('beta')] }],
+            ['alpha', 'beta'],
+        ],
+        ['ticked to-do', [{ type: 'checkbox-item', checked: true, children: [{ text: 'ticked' }] }], ['ticked']],
+    ])('should keep all text of a stored %s title when the author types', async (_label, nodes, texts) => {
+        const { appBridge } = renderAnimationCurveBlock({
+            editorState: true,
+            blockSettings: { content: [curveWithTitle(JSON.stringify(nodes))] },
+        });
+        const titleField = await findTitleField(getCard());
+
+        appBridge.updateBlockSettings.resetHistory();
+        await userEvent.click(titleField);
+        await userEvent.type(titleField, 'Z');
+        titleField.blur();
+
+        await waitFor(() => {
+            expect(readSavedText(appBridge.updateBlockSettings.lastCall.args[0], 'title')).toContain('Z');
+        });
+        const savedTitle = readSavedText(appBridge.updateBlockSettings.lastCall.args[0], 'title');
+
+        for (const text of texts) {
+            expect(savedTitle).toContain(text);
+        }
     });
 
     it('should name the title and description editors in edit mode', async () => {
