@@ -20,13 +20,23 @@ in use are the ones pinned in the `package.json` files and named in the version 
    (`pnpm exec blocks-release add --all --notes "…"`) when behaviour changes.
 4. Update the version baseline paragraph in `AGENTS.md`, and any doc that names a version or a behaviour that changed.
 
+## Notes from the Fondue 14.0.0-rc.11 bump (2026-12-22)
+
+- Fondue 14.0.0-rc.11 keeps Shift+Tab inside a `Flyout` when a segmented control or radio list comes first. It no
+  longer ships `tokens/legacy/deprecatedBaseTokens.css`, so the shared `styles.css` no longer imports it.
+- The only source change in `@frontify/fondue-rte` 0.2.0-rc.2 is that it writes icon sizes as numbers. No block
+  imports the new `@frontify/fondue/rich-text-editor` entry yet.
+- Replace `merge` from `@frontify/fondue/rte` with `joinClassNames` from `@frontify/guideline-blocks-settings` for
+  joining class names. Both filter falsy values and join them with a space.
+
 ## Notes from the app-bridge 4.0.1, guideline-blocks-settings 4.0.1 and frontify-cli 6.5.2 bump (2026-12-22)
 
 - app-bridge 4.0.1 is internal: `useAssetChooser`, `useTemplateChooser` and `useAssetViewer` log a failed
   `dispatch` with `console.error` instead of leaving an unhandled rejection, `useAssetViewer().open` is stable
   across renders, and `useBlockAssets` returns the `assets` context object itself. Nothing a customer sees changed,
   so no release entry was added.
-- guideline-blocks-settings 4.0.1 only changes its peer range to the stable `@frontify/app-bridge` `^4.0.0`.
+- guideline-blocks-settings 4.0.1 ships the same JavaScript and types as 4.0.0. Its peer range moves to the stable
+  `@frontify/app-bridge` `^4.0.0`, and its bundled styles are built with Fondue 14.0.0-rc.6.
 - frontify-cli 6.5.2 requires `vite` `^8.3.7` and ships `terser`. The root and `packages/storybook` `vite` range
   moved to `^8.4.5` (the version the CLI resolves to) with it, otherwise Vitest and Storybook keep an older Vite
   next to the CLI's.
