@@ -22,6 +22,25 @@ const CALLOUT_ICON_CUSTOM_TEST_ID = 'callout-icon-custom';
 const CALLOUT_ICON_INFO_TEST_ID = 'callout-icon-info';
 
 const HUG_CONTENTS_EDITOR_SIZE_RESET = '[&>div]:!tw-@container-normal';
+const LAST_LIST_CLASS = '[&_.rich-text-view>*>:is(ul,ol):last-child]:!tw-mb-0';
+const LAST_LIST_SELECTOR = '.rich-text-view>*>:is(ul,ol):last-child';
+const RICH_TEXT_VIEW_ROOT_SELECTOR = '.rich-text-view > *';
+
+const INTRO_PARAGRAPH = { type: 'p', children: [{ text: 'Intro' }] };
+const BULLET_LIST = { type: 'ul', children: [{ type: 'li', children: [{ text: 'Bullet item' }] }] };
+const NUMBERED_LIST = { type: 'ol', children: [{ type: 'li', children: [{ text: 'Numbered item' }] }] };
+const NESTED_BULLET_LIST = {
+    type: 'ul',
+    children: [
+        {
+            type: 'li',
+            children: [
+                { text: 'Outer item' },
+                { type: 'ul', children: [{ type: 'li', children: [{ text: 'Inner item' }] }] },
+            ],
+        },
+    ],
+};
 
 const LEGACY_HEADING = 'Callout heading';
 const LEGACY_BODY = 'Body before';
@@ -673,6 +692,47 @@ describe('Callout Block', () => {
         renderCalloutBlock({ editorState: true });
 
         expect(await screen.findByRole('textbox', { name: 'Callout text' })).toBeInTheDocument();
+    });
+
+    it.each([
+        ['a bullet list', BULLET_LIST],
+        ['a numbered list', NUMBERED_LIST],
+        ['a bullet list with a nested list', NESTED_BULLET_LIST],
+    ])('should reset the bottom margin of only the outermost last list when the text ends with %s', async (_, list) => {
+        renderCalloutBlock({
+            blockSettings: {
+                iconSwitch: false,
+                iconType: Icon.None,
+                textValue: JSON.stringify([INTRO_PARAGRAPH, list]),
+            },
+        });
+
+        const content = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        await screen.findByTestId(HTML_CONTENT_TEST_ID);
+
+        const lastLists = content.querySelectorAll(LAST_LIST_SELECTOR);
+        expect(lastLists).toHaveLength(1);
+        expect(lastLists[0].parentElement).toBe(queryOrThrow(content, RICH_TEXT_VIEW_ROOT_SELECTOR));
+        expect(content).toHaveClass(LAST_LIST_CLASS);
+    });
+
+    it('should not match the last list selector in edit mode', async () => {
+        renderCalloutBlock({
+            editorState: true,
+            blockSettings: {
+                iconSwitch: false,
+                iconType: Icon.None,
+                textValue: JSON.stringify([INTRO_PARAGRAPH, BULLET_LIST]),
+            },
+        });
+
+        const content = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
+        await waitFor(() => {
+            expect(content.querySelector('ul')).not.toBeNull();
+        });
+
+        expect(content.querySelectorAll(LAST_LIST_SELECTOR)).toHaveLength(0);
     });
 
     // TODO(vitest-migration): "renders a callout block with the content hugged" measured the rendered width

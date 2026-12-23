@@ -91,6 +91,8 @@ export const CalloutBlock = ({ appBridge }: BlockProps): ReactElement => {
 
     const textDivClassNames = joinClassNames([
         'tw-flex tw-items-center tw-min-h-5',
+        // The last list keeps its own bottom margin in view mode; `!` outranks the editor's rule for a list that ends in a nested one.
+        '[&_.rich-text-view>*>:is(ul,ol):last-child]:!tw-mb-0',
         blockSettings.width === Width.HugContents && '[&>div]:!tw-@container-normal',
     ]);
 
