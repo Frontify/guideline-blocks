@@ -34,14 +34,30 @@ export const preparePreviewAppBridge = (appBridge: AppBridgeStub): void => {
     const resolveAsset = (asset: Asset): Asset =>
         asset.previewUrl === PLACEHOLDER_URL ? (chosenAssets.get(asset.id) ?? AssetFixture.photo(asset.id)) : asset;
 
+    // `useBlockAssets` reads `context('assets').get()` through `useSyncExternalStore`, which needs the same
+    // object for as long as the assets are the same. The stub replaces its object on every change, so the
+    // resolved copy is kept for that object, and dropped when a newly chosen asset could change the result.
+    let resolvedContextAssets: { source: BlockAssets; resolved: BlockAssets } | undefined;
+
     const resolveBlockAssets = (blockAssets: BlockAssets | undefined): BlockAssets | undefined =>
         blockAssets &&
         Object.fromEntries(Object.entries(blockAssets).map(([key, assets]) => [key, assets.map(resolveAsset)]));
+
+    const resolveContextAssets = (blockAssets: BlockAssets | undefined): BlockAssets | undefined => {
+        if (!blockAssets) {
+            return undefined;
+        }
+        if (resolvedContextAssets?.source !== blockAssets) {
+            resolvedContextAssets = { source: blockAssets, resolved: resolveBlockAssets(blockAssets) ?? {} };
+        }
+        return resolvedContextAssets.resolved;
+    };
 
     const chooseAsset = (options?: AssetChooserOptions): Asset => {
         const id = nextChosenAssetId++;
         const asset = isAudioChooser(options) ? AssetFixture.audio(id) : AssetFixture.photo(id);
         chosenAssets.set(id, asset);
+        resolvedContextAssets = undefined;
         return asset;
     };
 
@@ -90,9 +106,9 @@ export const preparePreviewAppBridge = (appBridge: AppBridgeStub): void => {
             subscribe: (listener: (blockAssets: BlockAssets | undefined) => void) => () => void;
         };
         return {
-            get: () => resolveBlockAssets(assetsContext.get()),
+            get: () => resolveContextAssets(assetsContext.get()),
             subscribe: (listener: (blockAssets: BlockAssets | undefined) => void) =>
-                assetsContext.subscribe((blockAssets) => listener(resolveBlockAssets(blockAssets))),
+                assetsContext.subscribe((blockAssets) => listener(resolveContextAssets(blockAssets))),
         };
     };
 
