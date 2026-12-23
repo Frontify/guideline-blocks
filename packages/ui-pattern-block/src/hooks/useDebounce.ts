@@ -1,15 +1,12 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import debounce from 'lodash-es/debounce';
-import { useRef } from 'react';
+import { useEffect, useState } from 'react';
 
 export const useDebounce = (duration = 400) => {
-    const debouncedSaveRef = useRef(
-        debounce((callback) => {
-            // oxlint-disable-next-line typescript/no-unsafe-call
-            callback();
-        }, duration)
-    );
+    const [debounced] = useState(() => debounce((callback: () => void) => callback(), duration));
 
-    return { debounce: debouncedSaveRef.current };
+    useEffect(() => () => debounced.flush(), [debounced]);
+
+    return { debounce: debounced };
 };
