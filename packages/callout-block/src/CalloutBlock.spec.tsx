@@ -2,7 +2,10 @@
 
 import { readability } from '@ctrl/tinycolor';
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
-import { render, screen, waitFor } from '@testing-library/react';
+import { THEME_PREFIX } from '@frontify/guideline-blocks-settings';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { CalloutBlock } from './CalloutBlock';
@@ -11,11 +14,97 @@ import { ICON_ASSET_ID } from './settings';
 import { Alignment, Appearance, Icon, Padding, Type, Width } from './types';
 
 const CALLOUT_BLOCK_TEST_ID = 'callout-block';
+const CALLOUT_CONTENT_TEST_ID = 'callout-content';
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
 const HTML_CONTENT_TEST_ID = 'rte-content-html';
 const CALLOUT_ICON_WRAPPER_TEST_ID = 'callout-icon-wrapper';
 const CALLOUT_ICON_CUSTOM_TEST_ID = 'callout-icon-custom';
 const CALLOUT_ICON_INFO_TEST_ID = 'callout-icon-info';
+
+const HUG_CONTENTS_EDITOR_SIZE_RESET = '[&>div]:!tw-@container-normal';
+const LAST_LIST_CLASS = '[&_.rich-text-view>*>:is(ul,ol):last-child]:!tw-mb-0';
+const LAST_LIST_SELECTOR = '.rich-text-view>*>:is(ul,ol):last-child';
+const RICH_TEXT_VIEW_ROOT_SELECTOR = '.rich-text-view > *';
+
+const INTRO_PARAGRAPH = { type: 'p', children: [{ text: 'Intro' }] };
+const BULLET_LIST = { type: 'ul', children: [{ type: 'li', children: [{ text: 'Bullet item' }] }] };
+const NUMBERED_LIST = { type: 'ol', children: [{ type: 'li', children: [{ text: 'Numbered item' }] }] };
+const NESTED_BULLET_LIST = {
+    type: 'ul',
+    children: [
+        {
+            type: 'li',
+            children: [
+                { text: 'Outer item' },
+                { type: 'ul', children: [{ type: 'li', children: [{ text: 'Inner item' }] }] },
+            ],
+        },
+    ],
+};
+
+const LEGACY_HEADING = 'Callout heading';
+const LEGACY_BODY = 'Body before';
+const LEGACY_LINK = 'a link';
+const LEGACY_QUOTE = 'Callout quote';
+const LEGACY_LINK_URL = 'https://example.com';
+const TYPED_CALLOUT = 'Saved callout.';
+const FOCUS_SELECTION_SYNC_MS = 50;
+
+const legacySlateValue = JSON.stringify([
+    { type: 'heading1', children: [{ text: LEGACY_HEADING }] },
+    {
+        type: 'p',
+        children: [
+            { text: `${LEGACY_BODY} ` },
+            { type: 'a', url: LEGACY_LINK_URL, children: [{ text: LEGACY_LINK }] },
+            { text: ' after.' },
+        ],
+    },
+    { type: 'quote', children: [{ text: LEGACY_QUOTE }] },
+]);
+
+const COLOR_TOKENS = [
+    'heading1-color',
+    'heading2-color',
+    'heading3-color',
+    'heading4-color',
+    'custom1-color',
+    'custom2-color',
+    'custom3-color',
+    'body-color',
+    'quote-color',
+    'link-color',
+] as const;
+
+const LIST_COLOR_TOKENS = [
+    'list-bullet1-color',
+    'list-bullet2-color',
+    'list-bullet3-color',
+    'list-numbered1-color',
+    'list-numbered2-color',
+    'list-numbered3-color',
+] as const;
+
+const MARGIN_TOKENS = [
+    'body-margin-top',
+    'body-margin-bottom',
+    'heading1-margin-top',
+    'heading1-margin-bottom',
+    'heading2-margin-top',
+    'heading2-margin-bottom',
+    'heading3-margin-top',
+    'heading3-margin-bottom',
+    'heading4-margin-top',
+    'heading4-margin-bottom',
+    'custom1-margin-top',
+    'custom1-margin-bottom',
+    'custom2-margin-top',
+    'custom2-margin-bottom',
+    'custom3-margin-top',
+    'custom3-margin-bottom',
+    'quote-margin-top',
+    'quote-margin-bottom',
+] as const;
 
 /** WCAG AA contrast for normal text — asserted via TinyColor, independent of production's own contrast math. */
 const MIN_WCAG_AA_CONTRAST = 4.5;
@@ -44,31 +133,84 @@ const mockThemeSettings = (themeSettings: Record<string, string>) => {
     });
 };
 
-// RichTextEditor only mounts the editable editor once its container is reported in the viewport;
-// happy-dom's IntersectionObserver never fires, so report every observed element as intersecting.
-class IntersectingObserver {
-    private readonly callback: IntersectionObserverCallback;
-
-    constructor(callback: IntersectionObserverCallback) {
-        this.callback = callback;
-    }
-
-    observe(target: Element) {
-        this.callback(
-            [{ isIntersecting: true, target } as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver
-        );
-    }
-
-    unobserve() {}
-
-    disconnect() {}
-}
-
 const renderCalloutBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockStubs>[1] = {}) => {
     const [CalloutBlockWithStubs, appBridge] = withAppBridgeBlockStubs(CalloutBlock, appBridgeProps);
     const utils = render(<CalloutBlockWithStubs />);
     return { ...utils, appBridge };
+};
+
+const expectMarginVariables = (value: string) => {
+    const block = screen.getByTestId(CALLOUT_BLOCK_TEST_ID);
+
+    for (const token of MARGIN_TOKENS) {
+        expect(block.style.getPropertyValue(`${THEME_PREFIX}${token}`).trim()).toBe(value);
+    }
+};
+
+const queryOrThrow = <T extends Element>(root: ParentNode, selector: string): T => {
+    const element = root.querySelector<T>(selector);
+
+    if (!element) {
+        throw new Error(`Expected ${selector}`);
+    }
+
+    return element;
+};
+
+const getContentEditable = async () => {
+    const editor = await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
+
+    return waitFor(() => queryOrThrow<HTMLElement>(editor, '[contenteditable=true]'));
+};
+
+const blurEditor = async (contentEditable: HTMLElement) => {
+    await act(async () => {
+        contentEditable.blur();
+        await new Promise((resolve) => {
+            setTimeout(resolve, 0);
+        });
+    });
+};
+
+// ProseMirror writes its own selection back shortly after focus; wait so typing keeps the caret.
+const focusEditor = async (contentEditable: HTMLElement) => {
+    await act(async () => {
+        contentEditable.focus();
+        await new Promise((resolve) => {
+            setTimeout(resolve, FOCUS_SELECTION_SYNC_MS);
+        });
+    });
+};
+
+const getSavedTextValue = (appBridge: ReturnType<typeof renderCalloutBlock>['appBridge']) => {
+    expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+    const [saved] = appBridge.updateBlockSettings.lastCall.args;
+
+    if (typeof saved !== 'object' || saved === null || !('textValue' in saved) || typeof saved.textValue !== 'string') {
+        throw new Error('Expected textValue string');
+    }
+
+    return saved.textValue;
+};
+
+const expectLegacySlateSave = (appBridge: ReturnType<typeof renderCalloutBlock>['appBridge'], text: string) => {
+    expect(JSON.parse(getSavedTextValue(appBridge))).toEqual([{ type: 'p', children: [{ text }] }]);
+};
+
+const expectLegacyBlocks = (blocks: Element[]) => {
+    expect(blocks).toHaveLength(3);
+    expect(blocks[0]).toHaveTextContent(LEGACY_HEADING);
+    expect(blocks[1]).toHaveTextContent(LEGACY_BODY);
+    expect(blocks[1]).toHaveTextContent(LEGACY_LINK);
+    expect(blocks[blocks.length - 1]).toHaveTextContent(LEGACY_QUOTE);
+};
+
+const expectLegacyContent = (container: HTMLElement) => {
+    const scope = within(container);
+
+    expect(scope.getByRole('heading', { level: 1, name: LEGACY_HEADING })).toBeInTheDocument();
+    expect(scope.getByRole('link', { name: LEGACY_LINK })).toHaveAttribute('href', LEGACY_LINK_URL);
+    expect(scope.getByText(LEGACY_QUOTE).closest('blockquote')).toBeInTheDocument();
 };
 
 const expectReadableAdjustedTextColor = async (accentRgb: string) => {
@@ -100,7 +242,7 @@ const expectThemeTextColorsMatchBlockColor = async (accentRgb: string) => {
 
 describe('Callout Block', () => {
     beforeEach(() => {
-        vi.stubGlobal('IntersectionObserver', IntersectingObserver);
+        stubIntersectingObserver();
         mockThemeSettings(EXAMPLE_THEME_SETTINGS);
     });
 
@@ -367,6 +509,230 @@ describe('Callout Block', () => {
         await waitFor(() => {
             expect(block).toHaveStyle({ backgroundColor: 'rgba(222, 27, 27, 1)' });
         });
+    });
+
+    it('should render a heading, body, quote and link from legacy Slate JSON in view mode', () => {
+        renderCalloutBlock({
+            blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
+        });
+
+        const content = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        const root = queryOrThrow(
+            content,
+            ':scope > [data-test-id="rich-text-editor-container"] > [data-test-id="rte-content-html"] > div'
+        );
+
+        expectLegacyContent(content);
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+        expectLegacyBlocks([...root.children]);
+    });
+
+    it('should render a heading, body, quote and link from legacy Slate JSON in edit mode', async () => {
+        renderCalloutBlock({
+            editorState: true,
+            blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
+        });
+
+        const editor = await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
+        await waitFor(() => {
+            expect(editor).toHaveTextContent(LEGACY_HEADING);
+            expect(editor).toHaveTextContent(LEGACY_LINK);
+            expect(editor).toHaveTextContent(LEGACY_QUOTE);
+        });
+
+        const content = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        const editable = queryOrThrow(
+            content,
+            ':scope > [data-test-id="rich-text-editor-container"] [data-rte-editable]'
+        );
+
+        expectLegacyContent(content);
+        expect(screen.queryByTestId(HTML_CONTENT_TEST_ID)).not.toBeInTheDocument();
+        expectLegacyBlocks([...editable.children]);
+    });
+
+    it('should overwrite every theme colour variable', async () => {
+        renderCalloutBlock({ blockSettings: { textValue: 'This is a warning', type: Type.Warning } });
+
+        const block = screen.getByTestId(CALLOUT_BLOCK_TEST_ID);
+        await waitFor(() => {
+            const textColor = block.style.color;
+            expect(textColor).not.toBe('');
+
+            for (const token of COLOR_TOKENS) {
+                expect(block.style.getPropertyValue(`${THEME_PREFIX}${token}`).trim()).toBe(textColor);
+            }
+
+            expect(block.style.getPropertyValue(`${THEME_PREFIX}link-text-decoration`).trim()).toBe('underline');
+        });
+    });
+
+    it('should leave the list marker colours to the guideline theme', async () => {
+        renderCalloutBlock({ blockSettings: { textValue: 'This is a warning', type: Type.Warning } });
+
+        const block = screen.getByTestId(CALLOUT_BLOCK_TEST_ID);
+        await waitFor(() => {
+            expect(block.style.color).not.toBe('');
+        });
+
+        for (const token of LIST_COLOR_TOKENS) {
+            expect(block.style.getPropertyValue(`${THEME_PREFIX}${token}`)).toBe('');
+        }
+    });
+
+    it('should keep the theme margin variables when the icon is none', () => {
+        renderCalloutBlock({
+            blockSettings: { iconSwitch: false, iconType: Icon.None, textValue: legacySlateValue },
+        });
+
+        expectMarginVariables('');
+        expect(screen.queryByTestId(CALLOUT_ICON_WRAPPER_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should reset the theme margin variables when an icon is set', () => {
+        renderCalloutBlock({
+            blockSettings: { iconSwitch: false, iconType: Icon.Info, textValue: legacySlateValue },
+        });
+
+        expectMarginVariables('0px');
+        expect(screen.getByTestId(CALLOUT_ICON_INFO_TEST_ID)).toBeInTheDocument();
+    });
+
+    it('should switch the editor size container off only when the width hugs the contents', () => {
+        const { unmount } = renderCalloutBlock({
+            blockSettings: {
+                iconSwitch: false,
+                iconType: Icon.None,
+                width: Width.HugContents,
+                textValue: legacySlateValue,
+            },
+        });
+
+        const hugContent = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        const hugEditorContainer = queryOrThrow(hugContent, ':scope > [data-test-id="rich-text-editor-container"]');
+
+        expect(hugContent).toHaveClass(HUG_CONTENTS_EDITOR_SIZE_RESET);
+        expect(hugEditorContainer.tagName).toBe('DIV');
+        unmount();
+
+        renderCalloutBlock({
+            blockSettings: {
+                iconSwitch: false,
+                iconType: Icon.None,
+                width: Width.FullWidth,
+                textValue: legacySlateValue,
+            },
+        });
+
+        expect(screen.getByTestId(CALLOUT_CONTENT_TEST_ID)).not.toHaveClass(HUG_CONTENTS_EDITOR_SIZE_RESET);
+    });
+
+    it('should save legacy Slate JSON when the editor blurs', async () => {
+        const { appBridge } = renderCalloutBlock({
+            editorState: true,
+            blockSettings: { appearance: Appearance.Light, iconSwitch: false, iconType: Icon.None },
+        });
+        const contentEditable = await getContentEditable();
+        const paragraph = contentEditable.querySelector('p');
+
+        if (!paragraph) {
+            throw new Error('Expected paragraph element');
+        }
+
+        await focusEditor(contentEditable);
+        await userEvent.type(paragraph, TYPED_CALLOUT);
+
+        await waitFor(() => {
+            expect(paragraph).toHaveTextContent(TYPED_CALLOUT);
+        });
+        await blurEditor(contentEditable);
+
+        await waitFor(() => {
+            expectLegacySlateSave(appBridge, TYPED_CALLOUT);
+        });
+    });
+
+    it('should keep the heading, link and quote when typing into legacy Slate JSON and blurring', async () => {
+        const { appBridge } = renderCalloutBlock({
+            editorState: true,
+            blockSettings: {
+                appearance: Appearance.Light,
+                iconSwitch: false,
+                iconType: Icon.None,
+                textValue: legacySlateValue,
+            },
+        });
+        const contentEditable = await getContentEditable();
+        const body = queryOrThrow<HTMLElement>(contentEditable, 'p');
+
+        await waitFor(() => {
+            expect(body).toHaveTextContent(LEGACY_LINK);
+        });
+        await focusEditor(contentEditable);
+        await userEvent.type(body, TYPED_CALLOUT);
+        await blurEditor(contentEditable);
+
+        await waitFor(() => {
+            expect(JSON.parse(getSavedTextValue(appBridge))).toEqual([
+                { type: 'heading1', children: [{ text: LEGACY_HEADING }] },
+                {
+                    type: 'p',
+                    children: [
+                        { text: `${LEGACY_BODY} ` },
+                        { type: 'a', url: LEGACY_LINK_URL, children: [{ text: LEGACY_LINK }] },
+                        { text: ` after.${TYPED_CALLOUT}` },
+                    ],
+                },
+                { type: 'quote', children: [{ text: LEGACY_QUOTE }] },
+            ]);
+        });
+    });
+
+    it('should name the editor in edit mode', async () => {
+        renderCalloutBlock({ editorState: true });
+
+        expect(await screen.findByRole('textbox', { name: 'Callout text' })).toBeInTheDocument();
+    });
+
+    it.each([
+        ['a bullet list', BULLET_LIST],
+        ['a numbered list', NUMBERED_LIST],
+        ['a bullet list with a nested list', NESTED_BULLET_LIST],
+    ])('should reset the bottom margin of only the outermost last list when the text ends with %s', async (_, list) => {
+        renderCalloutBlock({
+            blockSettings: {
+                iconSwitch: false,
+                iconType: Icon.None,
+                textValue: JSON.stringify([INTRO_PARAGRAPH, list]),
+            },
+        });
+
+        const content = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        await screen.findByTestId(HTML_CONTENT_TEST_ID);
+
+        const lastLists = content.querySelectorAll(LAST_LIST_SELECTOR);
+        expect(lastLists).toHaveLength(1);
+        expect(lastLists[0].parentElement).toBe(queryOrThrow(content, RICH_TEXT_VIEW_ROOT_SELECTOR));
+        expect(content).toHaveClass(LAST_LIST_CLASS);
+    });
+
+    it('should not match the last list selector in edit mode', async () => {
+        renderCalloutBlock({
+            editorState: true,
+            blockSettings: {
+                iconSwitch: false,
+                iconType: Icon.None,
+                textValue: JSON.stringify([INTRO_PARAGRAPH, BULLET_LIST]),
+            },
+        });
+
+        const content = screen.getByTestId(CALLOUT_CONTENT_TEST_ID);
+        await screen.findByTestId(RICH_TEXT_EDITOR_TEST_ID);
+        await waitFor(() => {
+            expect(content.querySelector('ul')).not.toBeNull();
+        });
+
+        expect(content.querySelectorAll(LAST_LIST_SELECTOR)).toHaveLength(0);
     });
 
     // TODO(vitest-migration): "renders a callout block with the content hugged" measured the rendered width
