@@ -34,7 +34,7 @@
         "@codemirror/view": "^6.43.9",
         "@frontify/app-bridge": "^4.0.1",
         "@frontify/fondue": "14.0.0-rc.11",
-        "@frontify/guideline-blocks-settings": "file:../../.tarballs/frontify-guideline-blocks-settings-61f9ff3e.tgz",
+        "@frontify/guideline-blocks-settings": "file:../../.tarballs/frontify-guideline-blocks-settings-d9f70678.tgz",
         "@frontify/guideline-blocks-shared": "workspace:*",
         "@replit/codemirror-lang-csharp": "^6.2.0",
         "@uiw/codemirror-themes-all": "4.24.2",

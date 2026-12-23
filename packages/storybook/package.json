@@ -18,7 +18,7 @@
     },
     "dependencies": {
         "@frontify/app-bridge": "^4.0.1",
-        "@frontify/guideline-blocks-settings": "file:../../.tarballs/frontify-guideline-blocks-settings-61f9ff3e.tgz",
+        "@frontify/guideline-blocks-settings": "file:../../.tarballs/frontify-guideline-blocks-settings-d9f70678.tgz",
         "react": "^18.3.1",
         "react-dom": "^18.3.1"
     },
