@@ -1,11 +1,12 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
-import { Radius } from '@frontify/guideline-blocks-settings';
+import { Radius, TextStyles } from '@frontify/guideline-blocks-settings';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type CSSProperties, forwardRef } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_BLOCK_SETTINGS, getToolbarButtons } from './helpers';
 import { ATTACHMENTS_ASSET_ID } from './settings';
@@ -31,6 +32,15 @@ const RESPONSIVE_PREVIEW_DEVICE_TEST_ID = 'ui-pattern-responsive-preview-device'
 const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
 const RICH_TEXT_EDITOR_HTML_TEST_ID = 'rte-content-html';
 const ATTACHMENTS_TEST_ID = 'attachments-flyout-button';
+const LEGACY_LINK_URL = 'https://example.com';
+const LEGACY_LINK_LABEL = 'button';
+const LEGACY_TITLE_LEAD = 'Primary ';
+const LEGACY_CAPTION_LEAD = 'Use ';
+const LEGACY_CAPTION_REST = 'one action.';
+const LEGACY_CAPTION = `${LEGACY_CAPTION_LEAD}${LEGACY_CAPTION_REST}`;
+const TYPED_EDIT = ' edited';
+const TITLE_EDITOR_INDEX = 0;
+const DESCRIPTION_EDITOR_INDEX = 1;
 
 // The real preview fetches the CodeSandbox bundler over the network
 vi.mock('@codesandbox/sandpack-react', async () => {
@@ -84,8 +94,129 @@ const expectDefaultSettings = () => {
     expect(getCodePanel()).toHaveTextContent('Hello world!');
 };
 
+type AppBridgeStub = ReturnType<typeof renderUIPatternBlock>['appBridge'];
+
+const isRecord = (value: unknown): value is Record<string, unknown> => {
+    return typeof value === 'object' && value !== null;
+};
+
+const titleNodes = (tail: string) => [
+    {
+        type: TextStyles.imageTitle,
+        children: [
+            { text: LEGACY_TITLE_LEAD },
+            { type: 'a', url: LEGACY_LINK_URL, children: [{ text: LEGACY_LINK_LABEL }] },
+            { text: tail },
+        ],
+    },
+];
+
+const captionNodes = (tail: string) => [
+    {
+        type: TextStyles.imageCaption,
+        align: 'center',
+        children: [{ text: LEGACY_CAPTION_LEAD, bold: true }, { text: `${LEGACY_CAPTION_REST}${tail}` }],
+    },
+];
+
+const captionBlockSettings = () => ({
+    ...DEFAULT_BLOCK_SETTINGS,
+    title: JSON.stringify(titleNodes('')),
+    description: JSON.stringify(captionNodes('')),
+});
+
+const storedListNodes = (tail: string) => [
+    {
+        type: 'ul',
+        children: [
+            { type: 'li', children: [{ type: 'lic', children: [{ text: 'Alpha' }] }] },
+            { type: 'li', children: [{ type: 'lic', children: [{ text: `Beta${tail}` }] }] },
+        ],
+    },
+];
+
+const readSavedLegacyValue = (settings: unknown, field: 'title' | 'description'): unknown => {
+    if (!isRecord(settings)) {
+        throw new TypeError(`Expected saved ${field}`);
+    }
+
+    const value = settings[field];
+
+    if (typeof value !== 'string') {
+        throw new TypeError(`Expected saved ${field}`);
+    }
+
+    return JSON.parse(value) as unknown;
+};
+
+const savedField = (appBridge: AppBridgeStub, field: 'title' | 'description'): unknown => {
+    const settings: unknown = appBridge.updateBlockSettings.lastCall.args[0];
+
+    return readSavedLegacyValue(settings, field);
+};
+
+const getContentEditable = async (editor: HTMLElement) => {
+    return waitFor(() => {
+        const element = editor.querySelector('[contenteditable=true]');
+
+        if (!(element instanceof HTMLElement)) {
+            throw new Error('Expected contenteditable element');
+        }
+
+        return element;
+    });
+};
+
+const getTextStyleElement = (editable: HTMLElement, style: TextStyles) => {
+    const element = editable.querySelector(`[data-text-style="${style}"]`);
+
+    if (!(element instanceof HTMLElement)) {
+        throw new Error(`Expected ${style} element`);
+    }
+
+    return element;
+};
+
+const getCaptionEditors = async () => {
+    const editors = await screen.findAllByTestId(RICH_TEXT_EDITOR_TEST_ID);
+    const titleEditor = editors[TITLE_EDITOR_INDEX];
+    const descriptionEditor = editors[DESCRIPTION_EDITOR_INDEX];
+
+    if (!titleEditor || !descriptionEditor) {
+        throw new Error('Expected title and description editors');
+    }
+
+    return { titleEditor, descriptionEditor };
+};
+
+const blurEditor = async (editor: HTMLElement) => {
+    const contentEditable = await getContentEditable(editor);
+
+    contentEditable.blur();
+};
+
+// The code editor writes its initial file while mounting. Caption saves are what these tests watch.
+const ignoreInitialCodeSave = async (appBridge: AppBridgeStub) => {
+    await waitFor(() => {
+        const savedCode = appBridge.updateBlockSettings.getCalls().some((call) => {
+            const settings: unknown = call.args[0];
+
+            return isRecord(settings) && 'files' in settings;
+        });
+
+        expect(savedCode).toBe(true);
+    });
+
+    appBridge.updateBlockSettings.resetHistory();
+};
+
 describe('UI Pattern Block', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
     it('should render an empty ui pattern block with default settings in edit mode', async () => {
+        stubIntersectingObserver();
         renderUIPatternBlock({ editorState: true, blockSettings: { ...DEFAULT_BLOCK_SETTINGS } });
         expectDefaultSettings();
         await waitFor(() => expect(screen.getAllByTestId(RICH_TEXT_EDITOR_TEST_ID)).toHaveLength(2));
@@ -112,6 +243,104 @@ describe('UI Pattern Block', () => {
             const [title, description] = screen.getAllByTestId(RICH_TEXT_EDITOR_HTML_TEST_ID);
             expect(title).toHaveTextContent('Test1');
             expect(description).toHaveTextContent('Test2');
+        });
+    });
+
+    it('should render an image title link and an image caption in view mode', async () => {
+        renderUIPatternBlock({ editorState: false, blockSettings: captionBlockSettings() });
+
+        const [titleHtml, descriptionHtml] = await screen.findAllByTestId(RICH_TEXT_EDITOR_HTML_TEST_ID);
+
+        expect(titleHtml.querySelector('[data-text-style="imageTitle"]')).toBeInTheDocument();
+        expect(within(titleHtml).getByRole('link', { name: LEGACY_LINK_LABEL })).toHaveAttribute(
+            'href',
+            LEGACY_LINK_URL
+        );
+        expect(descriptionHtml.querySelector('[data-text-style="imageCaption"]')).toHaveTextContent(LEGACY_CAPTION);
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should keep an image title link and an image caption editable in edit mode', async () => {
+        stubIntersectingObserver();
+        renderUIPatternBlock({ editorState: true, blockSettings: captionBlockSettings() });
+
+        const { titleEditor, descriptionEditor } = await getCaptionEditors();
+
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_HTML_TEST_ID)).not.toBeInTheDocument();
+
+        const titleText = getTextStyleElement(await getContentEditable(titleEditor), TextStyles.imageTitle);
+        const titleLink = within(titleEditor).getByRole('link', { name: LEGACY_LINK_LABEL });
+
+        expect(titleLink).toHaveAttribute('href', LEGACY_LINK_URL);
+        expect(titleText.contains(titleLink)).toBe(true);
+
+        await userEvent.type(titleText, TYPED_EDIT);
+
+        expect(titleEditor).toHaveTextContent(`${LEGACY_TITLE_LEAD}${LEGACY_LINK_LABEL}`);
+        expect(titleEditor).toHaveTextContent(TYPED_EDIT.trim());
+        expect(within(titleEditor).getByRole('link', { name: LEGACY_LINK_LABEL })).toHaveAttribute(
+            'href',
+            LEGACY_LINK_URL
+        );
+
+        const caption = getTextStyleElement(await getContentEditable(descriptionEditor), TextStyles.imageCaption);
+
+        await userEvent.type(caption, TYPED_EDIT);
+
+        expect(caption).toHaveTextContent(`${LEGACY_CAPTION}${TYPED_EDIT}`);
+    });
+
+    it('should find the title and description editors by their accessible names in edit mode', async () => {
+        stubIntersectingObserver();
+        renderUIPatternBlock({ editorState: true, blockSettings: captionBlockSettings() });
+
+        expect(await screen.findByRole('textbox', { name: 'Pattern title' })).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Pattern description' })).toBeInTheDocument();
+    });
+
+    it('should save edits as legacy Slate JSON', async () => {
+        stubIntersectingObserver();
+        const { appBridge } = renderUIPatternBlock({ editorState: true, blockSettings: captionBlockSettings() });
+        const { titleEditor, descriptionEditor } = await getCaptionEditors();
+
+        await ignoreInitialCodeSave(appBridge);
+
+        const titleText = getTextStyleElement(await getContentEditable(titleEditor), TextStyles.imageTitle);
+
+        await userEvent.type(titleText, TYPED_EDIT);
+        await blurEditor(titleEditor);
+
+        await waitFor(() => {
+            expect(savedField(appBridge, 'title')).toEqual(titleNodes(TYPED_EDIT));
+        });
+
+        const caption = getTextStyleElement(await getContentEditable(descriptionEditor), TextStyles.imageCaption);
+
+        await userEvent.type(caption, TYPED_EDIT);
+        await blurEditor(descriptionEditor);
+
+        await waitFor(() => {
+            expect(savedField(appBridge, 'description')).toEqual(captionNodes(TYPED_EDIT));
+        });
+    });
+
+    it('should keep all the text of a stored list title when the author types', async () => {
+        stubIntersectingObserver();
+        const { appBridge } = renderUIPatternBlock({
+            editorState: true,
+            blockSettings: { ...DEFAULT_BLOCK_SETTINGS, title: JSON.stringify(storedListNodes('')) },
+        });
+        const { titleEditor } = await getCaptionEditors();
+
+        await ignoreInitialCodeSave(appBridge);
+
+        const titleEditable = await getContentEditable(titleEditor);
+
+        await userEvent.type(titleEditable, TYPED_EDIT);
+        await blurEditor(titleEditor);
+
+        await waitFor(() => {
+            expect(savedField(appBridge, 'title')).toEqual(storedListNodes(TYPED_EDIT));
         });
     });
 

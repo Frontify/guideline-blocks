@@ -1,16 +1,13 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { type AppBridgeBlock } from '@frontify/app-bridge';
+import { TextStyles, convertToRteValue, hasRichTextValue, joinClassNames } from '@frontify/guideline-blocks-settings';
 import {
+    AllTextStylePlugins,
     RichTextEditor,
-    TextStyles,
-    convertToRteValue,
-    hasRichTextValue,
-    joinClassNames,
-} from '@frontify/guideline-blocks-settings';
+    getDefaultPluginsWithLinkChooser,
+} from '@frontify/guideline-blocks-settings/rich-text-editor';
 import { type ReactElement, useMemo } from 'react';
-
-import { getCaptionPlugins } from '../helpers/plugins';
 
 interface Props {
     appBridge: AppBridgeBlock;
@@ -21,6 +18,11 @@ interface Props {
     onDescriptionChange: (newValue: string) => void;
 }
 
+const TITLE_PLACEHOLDER = 'Pattern name';
+const DESCRIPTION_PLACEHOLDER = 'Add a description here';
+const TITLE_LABEL = 'Pattern title';
+const DESCRIPTION_LABEL = 'Pattern description';
+
 export const Captions = ({
     appBridge,
     description,
@@ -29,24 +31,29 @@ export const Captions = ({
     onTitleChange,
     title,
 }: Props): ReactElement => {
-    const plugins = useMemo(() => getCaptionPlugins(appBridge), [appBridge]);
-    const commonProps = { isEditing, plugins };
+    const plugins = useMemo(() => getDefaultPluginsWithLinkChooser(appBridge, AllTextStylePlugins), [appBridge]);
+    const titleValue = title ?? convertToRteValue(TextStyles.imageTitle, '');
+    const descriptionValue = description ?? convertToRteValue(TextStyles.imageCaption, '');
 
     return (
         <div className={joinClassNames(['tw-flex tw-flex-col tw-gap-1 tw-w-full'])}>
             <RichTextEditor
-                value={title ?? convertToRteValue(TextStyles.imageTitle, '')}
+                value={titleValue}
                 onTextChange={onTitleChange}
+                placeholder={TITLE_PLACEHOLDER}
+                plugins={plugins}
+                isEditing={isEditing}
                 showSerializedText={hasRichTextValue(title)}
-                placeholder="Pattern name"
-                {...commonProps}
+                aria-label={TITLE_LABEL}
             />
             <RichTextEditor
-                value={description ?? convertToRteValue(TextStyles.imageCaption, '')}
+                value={descriptionValue}
                 onTextChange={onDescriptionChange}
+                placeholder={DESCRIPTION_PLACEHOLDER}
+                plugins={plugins}
+                isEditing={isEditing}
                 showSerializedText={hasRichTextValue(description)}
-                placeholder="Add a description here"
-                {...commonProps}
+                aria-label={DESCRIPTION_LABEL}
             />
         </div>
     );
