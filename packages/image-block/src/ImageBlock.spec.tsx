@@ -1,10 +1,11 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
-import { Security } from '@frontify/guideline-blocks-settings';
+import { Security, TextStyles, convertToRteValue } from '@frontify/guideline-blocks-settings';
+import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ImageBlock } from './ImageBlock';
 import { ATTACHMENTS_ASSET_ID, IMAGE_ID } from './settings';
@@ -23,6 +24,11 @@ const ATTACHMENTS_FLYOUT_BUTTON_TEST_ID = 'attachments-flyout-button';
 const BUTTONS_WRAPPER_TEST_ID = 'buttons-wrapper';
 const TOOLBAR_FLYOUT_TEST_ID = 'block-item-wrapper-toolbar-flyout';
 const ALT_TEXT_INPUT_TEST_ID = 'alt-text-input';
+const RTE_CONTENT_HTML_TEST_ID = 'rte-content-html';
+const RICH_TEXT_EDITOR_TEST_ID = 'rich-text-editor';
+const TITLE_PLACEHOLDER = 'Asset name';
+const DESCRIPTION_PLACEHOLDER = 'Add a description here';
+const LINK_URL = 'https://example.com';
 
 let mockContainerWidth: number | undefined;
 
@@ -43,7 +49,52 @@ const renderImageBlock = (appBridgeProps: Parameters<typeof withAppBridgeBlockSt
     return { ...utils, appBridge };
 };
 
+const requireHtmlElement = (element: Element | null, message: string): HTMLElement => {
+    if (!(element instanceof HTMLElement)) {
+        throw new TypeError(message);
+    }
+
+    return element;
+};
+
+const chooseAsset = async () => {
+    await userEvent.click(screen.getByTestId(PLACEHOLDER_TEST_ID));
+    await userEvent.click(await screen.findByText('Browse asset'));
+};
+
+const captionEditor = async () => {
+    const editors = await screen.findAllByTestId(RICH_TEXT_EDITOR_TEST_ID);
+
+    return waitFor(() => {
+        const editor = editors.find((candidate) => candidate.querySelector('.rte-textStyle__imageCaption'));
+
+        return requireHtmlElement(editor ?? null, 'Expected the caption editor');
+    });
+};
+
+const readSavedRichText = (settings: unknown, key: 'name' | 'description') => {
+    if (typeof settings !== 'object' || settings === null) {
+        throw new TypeError('Expected saved settings');
+    }
+
+    const value: unknown = Reflect.get(settings, key);
+
+    if (typeof value !== 'string') {
+        throw new TypeError(`Expected a saved ${key}`);
+    }
+
+    return JSON.parse(value) as unknown;
+};
+
 describe('Image Block', () => {
+    beforeEach(() => {
+        stubIntersectingObserver();
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
     it("should convert a chosen asset's backgroundColor string into a color object", async () => {
         const { appBridge } = renderImageBlock({ editorState: true });
 
@@ -459,5 +510,258 @@ describe('Image Block', () => {
         await waitFor(() => {
             expect(appBridge.deleteAssetIdsFromBlockAssetKey.called).toBe(true);
         });
+    });
+
+    it('should render centered image title and caption as read-only rich text in view mode', async () => {
+        renderImageBlock({
+            blockSettings: {
+                name: convertToRteValue(TextStyles.imageTitle, 'Centered title', 'center'),
+                description: convertToRteValue(TextStyles.imageCaption, 'Centered caption', 'center'),
+            },
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+
+        expect(await screen.findAllByTestId(RTE_CONTENT_HTML_TEST_ID)).toHaveLength(2);
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+
+        const title = requireHtmlElement(
+            screen.getByTestId(CAPTION_TEST_ID).querySelector('.rte-textStyle__imageTitle'),
+            'Expected an image title'
+        );
+        const description = requireHtmlElement(
+            screen.getByTestId(CAPTION_TEST_ID).querySelector('.rte-textStyle__imageCaption'),
+            'Expected an image caption'
+        );
+
+        expect(title).toHaveTextContent('Centered title');
+        expect(description).toHaveTextContent('Centered caption');
+        expect(title).toHaveStyle({ textAlign: 'center' });
+        expect(description).toHaveStyle({ textAlign: 'center' });
+    });
+
+    it('should render no caption in view mode when the title and description are empty', () => {
+        renderImageBlock({
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+
+        expect(screen.getByTestId(IMAGE_BLOCK_TEST_ID)).toBeInTheDocument();
+        expect(screen.queryByTestId(CAPTION_TEST_ID)).not.toBeInTheDocument();
+        expect(screen.queryByTestId(RTE_CONTENT_HTML_TEST_ID)).not.toBeInTheDocument();
+        expect(screen.queryByTestId(RICH_TEXT_EDITOR_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should mount title and description editors with their placeholders in edit mode', async () => {
+        renderImageBlock({
+            editorState: true,
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+
+        const editors = await screen.findAllByTestId(RICH_TEXT_EDITOR_TEST_ID);
+        expect(editors).toHaveLength(2);
+
+        await waitFor(() => {
+            const placeholders = editors.map((editor) => editor.querySelector('[data-placeholder]'));
+
+            expect(placeholders[0]).toHaveAttribute('data-placeholder', TITLE_PLACEHOLDER);
+            expect(placeholders[1]).toHaveAttribute('data-placeholder', DESCRIPTION_PLACEHOLDER);
+        });
+    });
+
+    it('should seed a centered image title in the title editor when an asset is chosen', async () => {
+        const { appBridge } = renderImageBlock({ editorState: true });
+        const seededTitle = convertToRteValue(TextStyles.imageTitle, 'A title', 'center');
+        const [initialTitleEditor] = await screen.findAllByTestId(RICH_TEXT_EDITOR_TEST_ID);
+
+        await chooseAsset();
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.calledWithMatch({ name: seededTitle })).toBe(true);
+
+            const currentTitleEditor = screen.getAllByTestId(RICH_TEXT_EDITOR_TEST_ID)[0];
+            expect(currentTitleEditor).not.toBe(initialTitleEditor);
+
+            const title = requireHtmlElement(
+                currentTitleEditor.querySelector('.rte-textStyle__imageTitle'),
+                'Expected the seeded image title'
+            );
+
+            expect(title).toHaveTextContent('A title');
+            expect(title).toHaveStyle({ textAlign: 'center' });
+            expect(currentTitleEditor.querySelector('[contenteditable="true"]')).toBeInTheDocument();
+        });
+    });
+
+    it('should keep an existing image title when an asset is chosen', async () => {
+        const keptTitle = convertToRteValue(TextStyles.imageTitle, 'Kept name', 'center');
+        const { appBridge } = renderImageBlock({
+            editorState: true,
+            blockSettings: { name: keptTitle },
+        });
+
+        await chooseAsset();
+
+        await waitFor(() => {
+            expect(screen.getByTestId(IMAGE_COMPONENT_TEST_ID)).toBeInTheDocument();
+        });
+        expect(screen.getByTestId(CAPTION_TEST_ID)).toHaveTextContent('Kept name');
+        expect(screen.getByTestId(CAPTION_TEST_ID)).not.toHaveTextContent('A title');
+
+        for (const call of appBridge.updateBlockSettings.getCalls()) {
+            expect(call.args[0]).not.toHaveProperty('name');
+        }
+    });
+
+    it('should keep a centered image caption editable in edit mode', async () => {
+        renderImageBlock({
+            editorState: true,
+            blockSettings: {
+                description: convertToRteValue(TextStyles.imageCaption, 'Centered caption', 'center'),
+            },
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+
+        const editor = await captionEditor();
+        const editable = requireHtmlElement(
+            editor.querySelector('[contenteditable="true"]'),
+            'Expected an editable caption'
+        );
+        const caption = requireHtmlElement(
+            editable.querySelector('.rte-textStyle__imageCaption'),
+            'Expected an image caption'
+        );
+
+        expect(caption).toHaveTextContent('Centered caption');
+        expect(caption).toHaveStyle({ textAlign: 'center' });
+        expect(screen.queryByTestId(RTE_CONTENT_HTML_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('should expose the image title and description editors by accessible name in edit mode', async () => {
+        renderImageBlock({
+            editorState: true,
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+
+        expect(await screen.findByLabelText('Image title')).toBeInTheDocument();
+        expect(await screen.findByLabelText('Image description')).toBeInTheDocument();
+    });
+
+    it('should keep stored links and lists in the image description editor', async () => {
+        const description = JSON.stringify([
+            {
+                type: TextStyles.imageCaption,
+                children: [{ text: '' }, { type: 'a', url: LINK_URL, children: [{ text: 'page' }] }, { text: '' }],
+            },
+            { type: 'ul', children: [{ type: 'li', children: [{ type: 'lic', children: [{ text: 'item' }] }] }] },
+        ]);
+        renderImageBlock({
+            editorState: true,
+            blockSettings: { description },
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+
+        const editor = await screen.findByLabelText('Image description');
+
+        expect(editor.querySelector('a')).toHaveAttribute('href', LINK_URL);
+        expect(editor.querySelector('ul > li')).toHaveTextContent('item');
+    });
+
+    it('should offer the image text styles in the description editor', async () => {
+        renderImageBlock({
+            editorState: true,
+            blockSettings: {
+                description: convertToRteValue(TextStyles.imageCaption, 'Centered caption', 'center'),
+            },
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+        const editor = await screen.findByLabelText('Image description');
+
+        await userEvent.tripleClick(
+            requireHtmlElement(editor.querySelector('.rte-textStyle__imageCaption'), 'Expected an image caption')
+        );
+        await userEvent.click(await screen.findByRole('button', { name: /Turn into/ }));
+
+        expect(await screen.findByRole('menuitem', { name: 'Image title' })).toBeInTheDocument();
+        expect(screen.getByRole('menuitem', { name: 'Image caption, current' })).toBeInTheDocument();
+    });
+
+    it('should save the typed image title when the editor blurs', async () => {
+        const { appBridge } = renderImageBlock({
+            editorState: true,
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+
+        const editor = await screen.findByLabelText('Image title');
+
+        await userEvent.type(
+            requireHtmlElement(editor.querySelector('.rte-textStyle__imageTitle'), 'Expected an image title'),
+            'A title'
+        );
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        });
+        expect(readSavedRichText(appBridge.updateBlockSettings.lastCall.args[0], 'name')).toEqual([
+            {
+                type: TextStyles.imageTitle,
+                align: 'center',
+                children: [{ text: 'A title' }],
+            },
+        ]);
+    });
+
+    it('should keep all text of a stored list in the image title when the author types', async () => {
+        const name = JSON.stringify([
+            {
+                type: 'ul',
+                children: [
+                    { type: 'li', children: [{ type: 'lic', children: [{ text: 'first' }] }] },
+                    { type: 'li', children: [{ type: 'lic', children: [{ text: 'second' }] }] },
+                ],
+            },
+        ]);
+        const { appBridge } = renderImageBlock({
+            editorState: true,
+            blockSettings: { name },
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+        const editor = await screen.findByLabelText('Image title');
+
+        await userEvent.type(requireHtmlElement(editor.lastElementChild, 'Expected title content'), ' typed');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        });
+        expect(readSavedRichText(appBridge.updateBlockSettings.lastCall.args[0], 'name')).toMatchObject([
+            { children: [{ text: 'first' }] },
+            { children: [{ text: 'second typed' }] },
+        ]);
+    });
+
+    it('should save a centered image caption when the editor blurs', async () => {
+        const { appBridge } = renderImageBlock({
+            editorState: true,
+            blockAssets: { [IMAGE_ID]: [AssetDummy.with(1)] },
+        });
+        const editor = await captionEditor();
+        const caption = requireHtmlElement(
+            editor.querySelector('.rte-textStyle__imageCaption'),
+            'Expected an image caption'
+        );
+
+        await userEvent.type(caption, 'A caption');
+        await userEvent.tab();
+
+        await waitFor(() => {
+            expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
+        });
+        expect(readSavedRichText(appBridge.updateBlockSettings.lastCall.args[0], 'description')).toEqual([
+            {
+                type: TextStyles.imageCaption,
+                align: 'center',
+                children: [{ text: 'A caption' }],
+            },
+        ]);
     });
 });
