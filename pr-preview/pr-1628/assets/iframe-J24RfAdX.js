@@ -1,1 +1,0 @@
-import{t as e}from"./iframe-BK4k_MWD.js";e();
