@@ -20,4 +20,3 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@frontify/app-bridge@4.0.1'
   - '@frontify/frontify-cli@6.5.2'
-  - '@frontify/guideline-blocks-settings@4.0.1'
