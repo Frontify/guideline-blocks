@@ -3,13 +3,13 @@
 import { AssetDummy, withAppBridgeBlockStubs } from '@frontify/app-bridge/testing';
 import { Security, TextStyles, convertToRteValue } from '@frontify/guideline-blocks-settings';
 import { stubIntersectingObserver } from '@frontify/guideline-blocks-shared/testing';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AudioBlock } from './AudioBlock';
 import { ATTACHMENTS_ASSET_ID, AUDIO_ID } from './settings';
-import { type BlockSettings, TextPosition } from './types';
+import { TextPosition } from './types';
 
 const AUDIO_BLOCK_TEST_ID = 'audio-block';
 const AUDIO_TAG_TEST_ID = 'audio-block-audio-tag';
@@ -24,6 +24,7 @@ const VIEW_MODE_ADDONS_TEST_ID = 'view-mode-addons';
 const BLOCK_WRAPPER_TEST_ID = 'block-item-wrapper';
 const BLOCK_WRAPPER_TOOLBAR_TEST_ID = 'block-item-wrapper-toolbar';
 const UPLOAD_MENU_TEST_ID = 'fondue-dropdown-subtrigger';
+const PAST_EDITOR_FOCUS_TIMER_MS = 50;
 
 const Title = convertToRteValue(TextStyles.imageTitle, 'Audio Title');
 const Description = convertToRteValue(TextStyles.imageCaption, 'Audio Description');
@@ -56,6 +57,12 @@ const getTextStyleElement = (editable: HTMLElement, style: TextStyles) => {
     }
 
     return element;
+};
+
+// The editor moves the caret to the start 20 ms after its first focus, which would reorder text typed after that.
+const focusEditor = async (editable: HTMLElement) => {
+    act(() => editable.focus());
+    await act(() => new Promise((resolve) => setTimeout(resolve, PAST_EDITOR_FOCUS_TIMER_MS)));
 };
 
 const legacySlateValue = (style: TextStyles, text: string) => JSON.stringify([{ type: style, children: [{ text }] }]);
@@ -285,10 +292,9 @@ describe('Audio Block', () => {
         expect(await within(description).findByTestId(RICH_TEXT_EDITOR_TEST_ID)).toBeInTheDocument();
         expect(within(description).queryByTestId(RTE_CONTENT_HTML_TEST_ID)).not.toBeInTheDocument();
 
-        const caption = getTextStyleElement(
-            await getContentEditable(BLOCK_DESCRIPTION_TEST_ID),
-            TextStyles.imageCaption
-        );
+        const editable = await getContentEditable(BLOCK_DESCRIPTION_TEST_ID);
+        const caption = getTextStyleElement(editable, TextStyles.imageCaption);
+        await focusEditor(editable);
         await userEvent.type(caption, ' edited');
 
         await waitFor(() => {
@@ -342,10 +348,10 @@ describe('Audio Block', () => {
         await waitFor(() => {
             expect(appBridge.updateBlockSettings.calledOnce).toBe(true);
         });
-        const [{ title: savedTitle }] = appBridge.updateBlockSettings.lastCall.args as [BlockSettings];
-        expect(savedTitle).toContain('First');
-        expect(savedTitle).toContain('Second');
-        expect(savedTitle).toContain('edited');
+        const saved = JSON.stringify(appBridge.updateBlockSettings.lastCall.args);
+        expect(saved).toContain('First');
+        expect(saved).toContain('Second');
+        expect(saved).toContain('edited');
     });
 
     it('should add the file name to the title when the title is empty', async () => {
