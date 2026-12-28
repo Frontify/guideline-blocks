@@ -118,7 +118,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/oxfmt-config':
         specifier: ^0.0.2
         version: 0.0.2(oxfmt@0.52.0)
@@ -194,7 +194,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -267,7 +267,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -343,7 +343,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -419,7 +419,7 @@ importers:
         version: 4.2.2
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -552,7 +552,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -634,7 +634,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -722,7 +722,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -804,7 +804,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -877,7 +877,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -956,7 +956,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -1041,7 +1041,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -1117,7 +1117,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -1287,7 +1287,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -1430,7 +1430,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -1503,7 +1503,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -1585,7 +1585,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -1670,7 +1670,7 @@ importers:
         version: 7.29.16(supports-color@8.1.1)
       '@frontify/frontify-cli':
         specifier: ^6.5.2
-        version: 6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
+        version: 6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)
       '@frontify/guideline-blocks-release':
         specifier: workspace:*
         version: link:../release-cli
@@ -2389,8 +2389,8 @@ packages:
       react: ^18
       react-dom: ^18
 
-  '@frontify/frontify-cli@6.5.2':
-    resolution: {integrity: sha512-/EwCFEa+eATg7oZH+tipKMnKQU4sGB1BwvMnHgYhAYQrW3J6XjKEZL05Fthn5RHCECQxFAb7zPpyJafSxImbDg==}
+  '@frontify/frontify-cli@6.5.3':
+    resolution: {integrity: sha512-s4CfbMzaDmRLRYJFYTh4Mx17Nee+P6b/TeatxC1ikQerql3YdBLx2GFxSpg8VUmlASkj9u0oA8YoGMkAz5VyOg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -8603,7 +8603,7 @@ snapshots:
       - tailwindcss
       - zustand
 
-  '@frontify/frontify-cli@6.5.2(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)':
+  '@frontify/frontify-cli@6.5.3(@types/node@25.6.0)(jiti@2.7.0)(yaml@2.8.3)':
     dependencies:
       '@fastify/cors': 11.3.0
       '@vitejs/plugin-react': 6.1.2(vite@8.4.5(@types/node@25.6.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.8.3))
