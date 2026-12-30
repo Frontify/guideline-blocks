@@ -1,7 +1,6 @@
 /* (c) Copyright Frontify Ltd., all rights reserved. */
 
-import { merge } from '@frontify/fondue/rte';
-import { getBorderStyles, radiusStyleMap, toRgbaString } from '@frontify/guideline-blocks-settings';
+import { getBorderStyles, joinClassNames, radiusStyleMap, toRgbaString } from '@frontify/guideline-blocks-settings';
 import { type CSSProperties } from 'react';
 
 import { DEFAULTS } from '../settings';
@@ -46,7 +45,7 @@ export const getThumbnailStyles = (blockSettings: Settings): ThumbnailStylesProp
         : mapVerticalAlignment[verticalImageAlignment];
     const width = hasCustomImageWidth ? customImageWidth : imageWidthPreset;
     const imageStyles = getImageStyle(blockSettings);
-    const captionPositionClassNames = merge([
+    const captionPositionClassNames = joinClassNames([
         'tw-flex tw-gap-3 tw-h-full tw-w-full',
         mapCaptionPositionClasses[imagePosition],
     ]);

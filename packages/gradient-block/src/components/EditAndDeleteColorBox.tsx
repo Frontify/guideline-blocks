@@ -2,7 +2,7 @@
 
 import { Button } from '@frontify/fondue/components';
 import { IconPen, IconTrashBin } from '@frontify/fondue/icons';
-import { merge } from '@frontify/fondue/rte';
+import { joinClassNames } from '@frontify/guideline-blocks-settings';
 
 import { type EditAndDeleteColorBoxProps, type GradientColor } from '../types';
 
@@ -21,7 +21,7 @@ export const EditAndDeleteColorBox = ({
     return (
         <div
             data-test-id="edit-and-delete-color-box"
-            className={merge([
+            className={joinClassNames([
                 'tw-flex tw-mt-2.5 tw-border tw-border-highlight tw-rounded-medium tw-bg-white',
                 isAlmostOverflowing ? '-tw-ml-8' : '-tw-ml-4',
             ])}
