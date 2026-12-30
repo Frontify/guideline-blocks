@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-DUjHZjTj.js";var t,e;function r(){return(r=n((()=>{t=()=>`id-${e()}`,e=()=>Number(crypto.getRandomValues(new Uint32Array(1)).join(``))})))()}export{r as n,t};
