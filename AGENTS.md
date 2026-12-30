@@ -13,8 +13,9 @@ Rules, commands and conventions are here. Reference material lives in `docs/`; r
 | `docs/testing.md`    | write a spec or story: stub options and quirks, dummies, Storybook                                    |
 | `docs/upgrading.md`  | bump `@frontify/app-bridge`, `@frontify/guideline-blocks-settings` or `@frontify/fondue`                   |
 
-**Version baseline.** `@frontify/app-bridge` 4.0.1, `@frontify/guideline-blocks-settings` 4.0.1
-(sidebar-settings 0.12; Fondue is its peer dependency, so every block pins Fondue itself, at 14.0.0-rc.11) and
+**Version baseline.** `@frontify/app-bridge` 4.0.1, `@frontify/guideline-blocks-settings` 4.0.2
+(sidebar-settings 0.12; Fondue is its peer dependency, so every block pins Fondue itself, at 14.0.0-rc.11; until
+the 1.0 editor is published, guideline-blocks-settings comes from a tarball in `.tarballs/`) and
 `frontify-cli` ^6.5, as pinned in the `package.json` files. `docs/upgrading.md` is the bump procedure. Source of
 truth for the APIs is `../brand-sdk` (`main` branch) when it is checked out next to this
 repo, otherwise the installed types in
@@ -124,10 +125,11 @@ processing finish, so keep a local `isLoading` in between. Downloads: `useBlockP
 trio, `DownloadButton` only when `assetDownloadEnabled`, `dispatch(downloadAsset(asset))`. `Asset.previewUrl`
 contains `{width}`: render through `ResponsiveImage`.
 
-**Rich text and lists.** `RichTextEditor` stores a JSON string. `useMemo` the plugins and `useCallback` the handlers
-(re-creating them remounts the editor), re-key the editor to push a derived value, build values with
-`convertToRteValue(TextStyles.x, text)`. Lists keep ids from `generateRandomId()` and sort with `@dnd-kit` +
-`useDndSensors`.
+**Rich text and lists.** `RichTextEditor` from `@frontify/guideline-blocks-settings/rich-text-editor` stores legacy
+Slate JSON and saves 500 ms after typing stops, on blur and on unmount, so handlers that patch arrays read the latest
+state from a ref. Build plugins once (`getTitlePlugins`, `getDefaultPluginsWithLinkChooser`), keep handlers in
+`useCallback`, build values with `convertToRteValue(TextStyles.x, text)`. Lists keep ids from `generateRandomId()`
+and sort with `@dnd-kit` + `useDndSensors`. Editor details are in `docs/settings.md`.
 
 **Styling.** Tailwind prefix `tw-`, preflight off, `content-box`. Width-dependent layout uses container queries
 (`tw-@container` on the root, `@sm:` 440px, `@md:` 740px, `@lg:` 1240px), never viewport breakpoints. Theme text

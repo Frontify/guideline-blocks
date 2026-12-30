@@ -15,13 +15,15 @@ in `<StyleProvider scope={…}>`.
   `@sm:` 440px, `@md:` 740px, `@lg:` 1240px). The root `tailwind.config.js` adds blank-state colours and
   `inner-line` shadows for empty states. Use container variants, not viewport breakpoints: a block does not
   know how wide its column is.
-- Fondue 14: components from `@frontify/fondue/components`, icons from `@frontify/fondue/icons`, legacy RTE
-  plugins from `@frontify/fondue/rte`, Tailwind preset from `@frontify/fondue/tokens/tailwind`. The subpaths are
-  unchanged from 13. Use `joinClassNames` from `@frontify/guideline-blocks-settings` to join conditional class
-  names. Do not import `merge` from `@frontify/fondue/rte`.
+- Fondue 14: components from `@frontify/fondue/components`, icons from `@frontify/fondue/icons`, Tailwind preset
+  from `@frontify/fondue/tokens/tailwind`. The rich text editor comes from
+  `@frontify/guideline-blocks-settings/rich-text-editor` (see `docs/settings.md`); `@frontify/fondue/rte` is only
+  for blocks still on the legacy editor. Use `joinClassNames` from `@frontify/guideline-blocks-settings` to join
+  conditional class names.
 - **`<StyleProvider scope={blockScope.scope}>` must be the root of every block.** It is Fondue's
   `ThemeProvider` with `className = scope` and imports `packages/shared/src/components/StyleProvider/styles.css`
-  (guideline-blocks-settings styles, Fondue component/RTE/token CSS, and the Tailwind layers). Without the
+  (guideline-blocks-settings styles, its rich text editor styles, Fondue component/RTE/token CSS, and the Tailwind
+  layers). Without the
   scope class on an ancestor, no `tw-` utility applies.
 - `postcss/scope.js` rewrites every rule in the block's `style.css`: `:root` → `.<scope>` (CSS variables become
   block-local), selectors containing `tw-` → `.<scope> <selector>` (utilities beat host styles), class-less
@@ -38,8 +40,7 @@ in `<StyleProvider scope={…}>`.
 - Theme typography and colours come from the guideline theme as `--f-theme-settings-*` variables; use
   `BlockStyles[TextStyles.p]` and friends instead of hard-coding fonts, and Fondue tokens
   (`--color-line-mid`, `tw-text-text-weak`, …) for chrome. guideline-blocks-settings no longer ships Fondue's
-  deprecated `--text-color`/`--line-color`/`--box-neutral-color` variables; no block uses them. The shared
-  `styles.css` still imports Fondue's `deprecatedBaseTokens.css` (present in 14) and can drop it.
+  deprecated `--text-color`/`--line-color`/`--box-neutral-color` variables; no block uses them.
 - Images: `Asset.previewUrl`/`genericUrl` contain a `{width}` placeholder and accept `format`/`quality`
   params. `ResponsiveImage` + `useImageContainer()` (ResizeObserver, rounds widths up to the next 100px, requests
   up to 2× DPR) handle that; GIFs use `originUrl` to keep looping. Test id `responsive-image`.

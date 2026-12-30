@@ -18,7 +18,7 @@
     "dependencies": {
         "@frontify/app-bridge": "^4.0.1",
         "@frontify/fondue": "14.0.0-rc.11",
-        "@frontify/guideline-blocks-settings": "4.0.1",
+        "@frontify/guideline-blocks-settings": "file:../../.tarballs/frontify-guideline-blocks-settings-d9f70678.tgz",
         "@frontify/guideline-blocks-shared": "workspace:*",
         "@react-aria/live-announcer": "^3.4.4",
         "react": "^18.3.1",
